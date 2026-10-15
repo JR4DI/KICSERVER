@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Waiting Screen</title>
+<meta name="gfx-out-ms" content="500">
+<!--
+  WAITING SCREEN + TIMER  (fullscreen, 1920x1080 16:9)
+  Fields: title, socials, waiting_kicker, subtitle, ticker   Timer: control panel / Companion
+-->
+<link rel="stylesheet" href="/theme.css">
+<style>
+  .center { position: absolute; left: 0; right: 0; top: 250px; text-align: center; }
+  .headline { font-size: 190px; margin-top: 24px; }
+
+  .timer-box {
+    display: inline-flex; align-items: center; gap: 48px; margin-top: 56px;
+    padding: 26px 80px; transform: skewX(-10deg);
+    border-left: 10px solid var(--c-accent);
+  }
+  .timer-box > * { transform: skewX(10deg); }
+  .timer-box .label {
+    font-family: var(--f-display); font-size: 40px; font-weight: 500; letter-spacing: 8px; line-height: 1.1;
+    text-align: left; color: var(--c-muted);
+  }
+  .timer-box .timer-digits { font-size: 210px; min-width: 520px; }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <div class="scene-bg anim-fade">
+      <img src="/brand/bg.png" alt="" onerror="this.remove()">
+      <video src="/brand/bg.webm" muted loop autoplay playsinline onerror="this.remove()"></video>
+    </div>
+
+    <div class="topbar anim-fade" style="--d:.2">
+      <img class="logo" src="/brand/logo.png" alt="" onerror="this.remove()">
+      <span class="event" data-field="title"></span>
+      <span class="spacer"></span>
+      <span class="socials" data-field="socials"></span>
+    </div>
+
+    <div class="center">
+      <div class="kicker anim" style="--d:.25" data-field="waiting_kicker">WE'LL BE LIVE SHORTLY</div>
+      <div class="headline anim" style="--d:.35" data-field="subtitle">STARTING SOON</div>
+      <div class="timer-box panel anim-pop" style="--d:.55">
+        <div class="label">STARTING<br>IN</div>
+        <div class="timer-digits" data-timer data-timer-done="00:00">05:00</div>
+      </div>
+    </div>
+
+    <div class="ticker anim-fade" style="--d:.6">
+      <div class="tag">INFO</div>
+      <div class="text" data-field="ticker"></div>
+    </div>
+  </div>
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+</body>
+</html>

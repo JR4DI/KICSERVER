@@ -1,0 +1,110 @@
+/* =========================================================================
+   SHARED BROADCAST THEME — used by every scene.
+   Change brand colours / fonts here once and all scenes follow.
+   Brand files (optional, picked up automatically if present):
+     /public/brand/logo.png   event logo
+     /public/brand/bg.png     fullscreen background still
+     /public/brand/bg.webm    fullscreen looping background video
+   ========================================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Barlow+Condensed:wght@500;600;700&display=swap');
+
+:root {
+  --c-bg: #070a16;           /* base background */
+  --c-panel: rgba(13, 19, 42, .82);
+  --c-panel-solid: #0d132a;
+  --c-line: rgba(255, 255, 255, .12);
+  --c-text: #ffffff;
+  --c-muted: rgba(255, 255, 255, .62);
+  --c-accent: #ff3b5c;       /* primary brand colour */
+  --c-accent-2: #2f7bff;     /* secondary brand colour */
+  --c-gold: #ffc542;         /* prize / champion */
+  --c-glow-1: rgba(47, 123, 255, .45);  /* background glow, top-left */
+  --c-glow-2: rgba(255, 59, 92, .38);   /* background glow, bottom-right */
+  --f-display: 'Oswald', 'Arial Narrow', sans-serif;
+  --f-body: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --ease: cubic-bezier(.2, .9, .3, 1);
+}
+
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+
+/* 16:9 stage — always designed at 1920x1080, scaled to fit by /gfx.js */
+.gfx-stage {
+  position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+  font-family: var(--f-body); color: var(--c-text);
+  visibility: hidden;
+}
+.gfx-visible .gfx-stage { visibility: visible; }
+img[data-field-src]:not([src]) { display: none; }
+
+/* ---------- fullscreen background ---------- */
+.scene-bg {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  background:
+    radial-gradient(1100px 700px at 15% 0%, var(--c-glow-1), transparent 65%),
+    radial-gradient(900px 650px at 100% 100%, var(--c-glow-2), transparent 65%),
+    var(--c-bg);
+}
+.scene-bg::after {
+  content: ''; position: absolute; top: -200px; right: -200px; bottom: -200px; left: -200px;
+  background: repeating-linear-gradient(115deg, rgba(255,255,255,.035) 0 2px, transparent 2px 34px);
+  animation: bg-drift 30s linear infinite;
+}
+.scene-bg img, .scene-bg video { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+@keyframes bg-drift { to { transform: translateX(200px); } }
+
+/* ---------- common pieces ---------- */
+.topbar {
+  position: absolute; top: 56px; left: 96px; right: 96px; height: 72px;
+  display: flex; align-items: center; gap: 24px;
+}
+.topbar .logo { height: 72px; width: auto; }
+.topbar .event { font-family: var(--f-display); font-size: 34px; font-weight: 500; letter-spacing: 6px; text-transform: uppercase; }
+.topbar .spacer { flex: 1; }
+.topbar .socials { font-size: 28px; font-weight: 600; letter-spacing: 3px; color: var(--c-muted); }
+
+.kicker {
+  display: inline-flex; align-items: center; gap: 18px;
+  font-family: var(--f-display); font-size: 30px; font-weight: 500; letter-spacing: 10px; text-transform: uppercase; color: var(--c-muted);
+}
+.kicker::before, .kicker::after { content: ''; width: 60px; height: 3px; background: var(--c-accent); }
+
+.headline {
+  font-family: var(--f-display); font-weight: 700; text-transform: uppercase; line-height: .95; letter-spacing: 4px;
+}
+
+.panel { background: var(--c-panel); border: 1px solid var(--c-line); backdrop-filter: blur(6px); }
+
+.timer-digits {
+  font-family: var(--f-display); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: 4px;
+}
+.gfx-timer-done .timer-digits { color: var(--c-accent); animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+
+.ticker {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 64px;
+  display: flex; align-items: center; overflow: hidden;
+  background: rgba(7, 10, 22, .9); border-top: 3px solid var(--c-accent);
+  font-size: 30px; font-weight: 600; letter-spacing: 2px;
+}
+.ticker .tag {
+  height: 100%; display: flex; align-items: center; padding: 0 32px;
+  background: var(--c-accent); font-family: var(--f-display); font-weight: 700; letter-spacing: 4px;
+}
+.ticker .text { padding-left: 32px; white-space: nowrap; }
+
+/* ---------- animation helpers ----------
+   Add class="anim" (rise) / "anim-fade" / "anim-left" / "anim-right" and an
+   optional delay in seconds:  style="--d:.3"                               */
+.gfx-in .anim       { animation: rise .8s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
+.gfx-in .anim-fade  { animation: fade-in .8s ease-out both; animation-delay: calc(var(--d, 0) * 1s); }
+.gfx-in .anim-left  { animation: from-left .8s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
+.gfx-in .anim-right { animation: from-right .8s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
+.gfx-in .anim-pop   { animation: pop .7s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
+.gfx-out .gfx-stage { animation: fade-out .5s ease-in both; }
+
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(60px); } }
+@keyframes from-left { from { opacity: 0; transform: translateX(-120px); } }
+@keyframes from-right { from { opacity: 0; transform: translateX(120px); } }
+@keyframes pop { from { opacity: 0; transform: scale(.85); } }

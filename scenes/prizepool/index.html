@@ -1,0 +1,86 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Prize Pool</title>
+<meta name="gfx-out-ms" content="500">
+<!--
+  PRIZE POOL  (fullscreen, 1920x1080 16:9)
+  Fields: title, socials, prize_total, prize_1 .. prize_4, prize_mvp
+-->
+<link rel="stylesheet" href="/theme.css">
+<style>
+  .center { position: absolute; left: 0; right: 0; top: 190px; text-align: center; }
+  .total { font-size: 200px; color: var(--c-gold); margin-top: 18px; text-shadow: 0 10px 60px rgba(255,197,66,.35); }
+
+  .cards {
+    position: absolute; left: 96px; right: 96px; top: 560px; height: 360px;
+    display: flex; align-items: flex-end; justify-content: center; gap: 32px;
+  }
+  .card {
+    --tone: var(--c-accent-2);
+    width: 380px; height: 300px; padding: 28px 34px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    border-top: 8px solid var(--tone);
+  }
+  .card.first { width: 480px; height: 360px; --tone: var(--c-gold); background: linear-gradient(180deg, rgba(255,197,66,.18), var(--c-panel) 60%); }
+  .card.second { --tone: #cfd6e6; }
+  .card.third { --tone: #d58b54; }
+  .rank { font-family: var(--f-display); font-weight: 700; font-size: 110px; line-height: .9; color: var(--tone); }
+  .rank sup { font-size: .38em; vertical-align: top; margin-left: 6px; letter-spacing: 2px; }
+  .first .rank { font-size: 140px; }
+  .place { font-family: var(--f-display); font-size: 30px; font-weight: 500; letter-spacing: 6px; color: var(--c-muted); }
+  .amount { font-family: var(--f-display); font-size: 64px; font-weight: 700; letter-spacing: 2px; }
+  .first .amount { font-size: 80px; color: var(--c-gold); }
+
+  .mvp {
+    position: absolute; left: 0; right: 0; top: 962px; text-align: center;
+    font-family: var(--f-display); font-size: 34px; letter-spacing: 6px; color: var(--c-muted);
+  }
+  .mvp b { color: var(--c-text); margin-left: 14px; }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <div class="scene-bg anim-fade">
+      <img src="/brand/bg.png" alt="" onerror="this.remove()">
+      <video src="/brand/bg.webm" muted loop autoplay playsinline onerror="this.remove()"></video>
+    </div>
+
+    <div class="topbar anim-fade" style="--d:.2">
+      <img class="logo" src="/brand/logo.png" alt="" onerror="this.remove()">
+      <span class="event" data-field="title"></span>
+      <span class="spacer"></span>
+      <span class="socials" data-field="socials"></span>
+    </div>
+
+    <div class="center">
+      <div class="kicker anim" style="--d:.25">TOTAL PRIZE POOL</div>
+      <div class="headline total anim-pop" style="--d:.35" data-field="prize_total">$100,000</div>
+    </div>
+
+    <div class="cards">
+      <div class="card panel first anim" style="--d:.55">
+        <div class="rank">1<sup>ST</sup></div>
+        <div><div class="place">CHAMPION</div><div class="amount" data-field="prize_1"></div></div>
+      </div>
+      <div class="card panel second anim" style="--d:.65">
+        <div class="rank">2<sup>ND</sup></div>
+        <div><div class="place">RUNNER-UP</div><div class="amount" data-field="prize_2"></div></div>
+      </div>
+      <div class="card panel third anim" style="--d:.75">
+        <div class="rank">3<sup>RD</sup></div>
+        <div><div class="place">THIRD PLACE</div><div class="amount" data-field="prize_3"></div></div>
+      </div>
+      <div class="card panel anim" style="--d:.85">
+        <div class="rank">4<sup>TH</sup></div>
+        <div><div class="place">FOURTH PLACE</div><div class="amount" data-field="prize_4"></div></div>
+      </div>
+    </div>
+
+    <div class="mvp anim-fade" style="--d:1">MVP AWARD <b data-field="prize_mvp"></b></div>
+  </div>
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+</body>
+</html>

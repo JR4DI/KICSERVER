@@ -1,0 +1,342 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GFX Control</title>
+<style>
+  :root {
+    --bg: #0d0f14; --panel: #161a22; --line: #262c38; --text: #e6e9ef; --muted: #8b93a5;
+    --live: #e11d48; --ok: #22c55e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, Segoe UI, sans-serif; }
+  header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0; letter-spacing: .5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #555; }
+  .dot.on { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  #conn { color: var(--muted); font-size: 12px; }
+  header .spacer { flex: 1; }
+  header a { color: var(--muted); font-size: 12px; text-decoration: none; }
+  header a:hover { color: var(--text); }
+
+  main { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(340px, 1fr); gap: 20px; padding: 20px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 16px; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 20px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin: 0 0 12px; }
+  h3 { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #c7d2fe; margin: 16px 0 8px; }
+  h3:first-child { margin-top: 0; }
+
+  /* 16:9 program preview */
+  .preview { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 6px; overflow: hidden;
+    background: repeating-conic-gradient(#1b1f28 0 25%, #14171e 0 50%) 0 0 / 24px 24px; }
+  .preview iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; pointer-events: none; }
+
+  .scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  .scene { border: 2px solid var(--line); border-radius: 10px; padding: 14px; background: #10131a; transition: border-color .15s, box-shadow .15s; }
+  .scene.live { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 0 20px -6px var(--c); }
+  .scene .name { font-weight: 600; font-size: 15px; }
+  .scene .meta { color: var(--muted); font-size: 12px; margin: 2px 0 12px; }
+  .scene .badge { float: right; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: #262c38; color: var(--muted); }
+  .scene.live .badge { background: var(--c); color: #fff; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  button { flex: 1; border: 1px solid var(--line); background: #1d2230; color: var(--text); padding: 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
+  button:hover { background: #262c3c; }
+  button.take { background: var(--c, var(--live)); border-color: transparent; color: #fff; }
+  button.take:hover { filter: brightness(1.1); }
+  button.danger { background: #3a1018; border-color: #5a1a26; color: #ffb3c0; }
+  .toolbar { display: flex; gap: 8px; margin-top: 12px; }
+
+  /* timer */
+  .timer-display { font: 700 64px/1 ui-monospace, Consolas, monospace; text-align: center; padding: 10px 0 14px; font-variant-numeric: tabular-nums; }
+  .timer-display.running { color: var(--ok); }
+  .timer-display.done { color: var(--live); }
+  .timer-set { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-top: 8px; }
+  .timer-set label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 3px; }
+
+  .fields { display: grid; gap: 8px; }
+  .field { display: grid; grid-template-columns: 120px 1fr 30px; gap: 6px; align-items: center; }
+  .field label { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+  input { width: 100%; background: #0d1017; border: 1px solid var(--line); color: var(--text); padding: 8px 10px; border-radius: 6px; font: inherit; }
+  input:focus { outline: none; border-color: #3b82f6; }
+  input.dirty { border-color: #f59e0b; }
+  .field .x { padding: 6px 0; background: transparent; color: var(--muted); }
+  .add { display: grid; grid-template-columns: 120px 1fr auto; gap: 6px; margin-top: 10px; }
+
+  .api { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+  .api div { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .api span { width: 130px; flex: none; color: var(--muted); }
+  .api code { flex: 1; word-break: break-all; color: #c7d2fe; }
+  .api button { flex: 0 0 auto; padding: 4px 8px; font-size: 11px; }
+  .hint { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+</style>
+<script>window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
+<script src="/hub.js"></script>
+</head>
+<body>
+<header>
+  <span class="dot" id="dot"></span>
+  <h1>HTML GFX CONTROL</h1>
+  <span id="conn">connecting…</span>
+  <span class="spacer"></span>
+  <a href="/output" target="_blank">Open output ↗</a>
+</header>
+
+<main>
+  <div>
+    <section>
+      <h2>Program preview · 16:9</h2>
+      <div class="preview" id="preview"><iframe src="/output" title="Program output"></iframe></div>
+    </section>
+    <section>
+      <h2>Scenes</h2>
+      <div class="scenes" id="scenes"></div>
+      <div class="toolbar"><button class="danger" onclick="api('/api/hide-all')">CLEAR ALL</button></div>
+    </section>
+    <section>
+      <h2>Browser source URLs · vMix / OBS</h2>
+      <p class="hint">vMix: <b>Add Input → Web Browser</b>, paste a URL, size <b>1920×1080</b>. Each URL updates live when a button is pressed. Use the network IP when vMix runs on another PC.</p>
+      <div class="api" id="urls"></div>
+    </section>
+    <section>
+      <h2>Bitfocus Companion</h2>
+      <p class="hint">Companion → Connections → add <b>Generic: HTTP Requests</b> with the Base URL below. Then give buttons a <b>GET</b> action with one of these paths.</p>
+      <div class="api" id="api"></div>
+    </section>
+  </div>
+
+  <div>
+    <section>
+      <h2>Countdown timer</h2>
+      <div class="timer-display" id="timerDisplay">--:--</div>
+      <div class="row">
+        <button class="take" style="--c:#16a34a" onclick="api('/api/timer/start')">START</button>
+        <button onclick="api('/api/timer/pause')">PAUSE</button>
+        <button onclick="api('/api/timer/reset')">RESET</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button onclick="api('/api/timer/add?sec=-60')">−1:00</button>
+        <button onclick="api('/api/timer/add?sec=-10')">−0:10</button>
+        <button onclick="api('/api/timer/add?sec=10')">+0:10</button>
+        <button onclick="api('/api/timer/add?sec=60')">+1:00</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <button onclick="api('/api/timer/set?min=3')">3:00</button>
+        <button onclick="api('/api/timer/set?min=5')">5:00</button>
+        <button onclick="api('/api/timer/set?min=10')">10:00</button>
+        <button onclick="api('/api/timer/set?min=15')">15:00</button>
+      </div>
+      <div class="timer-set">
+        <div><label>Minutes</label><input id="tMin" type="number" min="0" value="5"></div>
+        <div><label>Seconds</label><input id="tSec" type="number" min="0" max="59" value="0"></div>
+        <div><label>&nbsp;</label><button onclick="setTimer()">SET</button></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Data fields</h2>
+      <p class="hint">Edit, then press Enter or UPDATE. Scenes show these with <code>data-field="name"</code>.</p>
+      <div class="fields" id="fields"></div>
+      <div class="toolbar"><button class="take" onclick="pushFields()">UPDATE</button></div>
+      <div class="add">
+        <input id="newKey" placeholder="field name">
+        <input id="newVal" placeholder="value">
+        <button onclick="addField()">Add</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let state = { scenes: [], data: {}, timer: null };
+
+  function api(path, opts) {
+    return fetch(path, opts).then(r => r.json()).catch(() => {});
+  }
+  function post(body) {
+    return { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  }
+
+  // ---- preview scaling ----
+  const preview = $('preview');
+  new ResizeObserver(() => {
+    preview.querySelector('iframe').style.transform = `scale(${preview.clientWidth / 1920})`;
+  }).observe(preview);
+
+  // ---- scenes ----
+  function renderScenes() {
+    const el = $('scenes');
+    el.innerHTML = '';
+    for (const s of state.scenes) {
+      const card = document.createElement('div');
+      card.className = 'scene' + (s.visible ? ' live' : '');
+      card.style.setProperty('--c', s.color);
+      card.innerHTML = `
+        <span class="badge">${s.visible ? 'ON AIR' : 'OFF'}</span>
+        <div class="name"></div>
+        <div class="meta"></div>
+        <div class="row">
+          <button class="take">SHOW</button>
+          <button>HIDE</button>
+        </div>`;
+      card.querySelector('.name').textContent = s.label;
+      card.querySelector('.meta').textContent = s.name;
+      const [show, hide] = card.querySelectorAll('button');
+      show.onclick = () => api(`/api/scenes/${encodeURIComponent(s.name)}/show`);
+      hide.onclick = () => api(`/api/scenes/${encodeURIComponent(s.name)}/hide`);
+      el.appendChild(card);
+    }
+  }
+
+  // ---- timer ----
+  function renderTimer() {
+    const t = state.timer;
+    if (!t) return;
+    const ms = t.running ? Math.max(0, t.endsAt - GFXHub.serverNow()) : t.remaining;
+    const total = Math.ceil(ms / 1000);
+    const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    const pad = n => String(n).padStart(2, '0');
+    const d = $('timerDisplay');
+    d.textContent = h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    d.className = 'timer-display' + (ms <= 0 ? ' done' : t.running ? ' running' : '');
+  }
+  setInterval(renderTimer, 100);
+
+  function setTimer() {
+    const min = Number($('tMin').value) || 0, sec = Number($('tSec').value) || 0;
+    api(`/api/timer/set?min=${min}&sec=${sec}`);
+  }
+
+  // ---- data fields, grouped by prefix (prize_..., fmt_...) ----
+  const GROUPS = { general: 'General', waiting: 'Waiting screen', prize: 'Prize pool', fmt: 'Tournament format' };
+  const groupOf = k => (k.includes('_') ? k.split('_')[0] : 'general');
+
+  function renderFields() {
+    const el = $('fields');
+    const keys = Object.keys(state.data);
+    // keep inputs the operator is editing; rebuild only when the key set changes
+    if (el.dataset.keys !== keys.join('\n')) {
+      el.dataset.keys = keys.join('\n');
+      el.innerHTML = '';
+      const groups = {};
+      for (const k of keys) (groups[groupOf(k)] = groups[groupOf(k)] || []).push(k);
+      const order = Object.keys(groups).sort((a, b) => {
+        const ia = Object.keys(GROUPS).indexOf(a), ib = Object.keys(GROUPS).indexOf(b);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+      });
+      for (const g of order) {
+        const h = document.createElement('h3');
+        h.textContent = GROUPS[g] || g;
+        el.appendChild(h);
+        for (const k of groups[g]) {
+          const row = document.createElement('div');
+          row.className = 'field';
+          row.innerHTML = `<label></label><input><button class="x" title="Remove">✕</button>`;
+          row.querySelector('label').textContent = row.querySelector('label').title = k;
+          const input = row.querySelector('input');
+          input.dataset.key = k;
+          input.oninput = () => input.classList.toggle('dirty', input.value !== state.data[k]);
+          input.onkeydown = e => { if (e.key === 'Enter') pushFields(); };
+          row.querySelector('.x').onclick = () => api('/api/data', post({ [k]: null }));
+          el.appendChild(row);
+        }
+      }
+    }
+    el.querySelectorAll('input').forEach(i => {
+      if (!i.classList.contains('dirty')) i.value = state.data[i.dataset.key] ?? '';
+    });
+  }
+
+  function pushFields() {
+    const out = {};
+    $('fields').querySelectorAll('input.dirty').forEach(i => { out[i.dataset.key] = i.value; i.classList.remove('dirty'); });
+    if (Object.keys(out).length) api('/api/data', post(out));
+  }
+
+  function addField() {
+    const k = $('newKey').value.trim();
+    if (!k) return;
+    api('/api/data', post({ [k]: $('newVal').value }));
+    $('newKey').value = $('newVal').value = '';
+  }
+
+  // ---- companion reference ----
+  function renderApi() {
+    const ips = (state.server && state.server.ips) || [];
+    const port = (state.server && state.server.port) || location.port;
+    const rows = ips.length ? ips.map(ip => ['Base URL', `http://${ip}:${port}`]) : [['Base URL', location.origin]];
+    for (const s of state.scenes) {
+      rows.push([`${s.label}`, `/api/scenes/${s.name}/show`]);
+      rows.push(['', `/api/scenes/${s.name}/hide`]);
+      rows.push(['', `/api/scenes/${s.name}/toggle`]);
+    }
+    rows.push(['Clear all', '/api/hide-all']);
+    rows.push(['Timer start', '/api/timer/start']);
+    rows.push(['Timer start 5 min', '/api/timer/start?min=5']);
+    rows.push(['Timer pause', '/api/timer/pause']);
+    rows.push(['Timer start/pause', '/api/timer/toggle']);
+    rows.push(['Timer reset', '/api/timer/reset']);
+    rows.push(['Timer set 10 min', '/api/timer/set?min=10']);
+    rows.push(['Timer +1 min', '/api/timer/add?min=1']);
+    rows.push(['Timer −1 min', '/api/timer/add?min=-1']);
+    rows.push(['Set field', '/api/data/set?teamA=ONIC']);
+    rows.push(['Stage highlight', '/api/data/set?fmt_current=2']);
+    rows.push(['Score A +1', '/api/data/increment/scoreA']);
+    rows.push(['Score A −1', '/api/data/increment/scoreA?by=-1']);
+    renderRows($('api'), rows);
+
+    // full browser-source URLs, network IP first (works from other PCs), then localhost
+    const bases = ips.map(ip => `http://${ip}:${port}`).concat(`http://localhost:${port}`);
+    const urls = [];
+    bases.forEach((base, i) => {
+      if (i) urls.push(['—', '']);
+      urls.push(['All scenes', `${base}/output`]);
+      for (const s of state.scenes) urls.push([s.label, `${base}/scenes/${s.name}/`]);
+    });
+    renderRows($('urls'), urls, true);
+  }
+
+  function renderRows(el, rows, withOpen) {
+    el.innerHTML = '';
+    for (const [label, value] of rows) {
+      const d = document.createElement('div');
+      if (!value) { d.innerHTML = '<span></span>'; d.style.borderBottom = '0'; el.appendChild(d); continue; }
+      d.innerHTML = `<span></span><code></code>${withOpen ? '<button>Open</button>' : ''}<button>Copy</button>`;
+      d.children[0].textContent = label;
+      d.children[1].textContent = value;
+      const btns = d.querySelectorAll('button');
+      if (withOpen) btns[0].onclick = () => window.open(value, '_blank');
+      btns[btns.length - 1].onclick = e => {
+        copy(value);
+        e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy', 900);
+      };
+      el.appendChild(d);
+    }
+  }
+
+  // clipboard API needs https or localhost; fall back when opened via network IP
+  function copy(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    const t = document.createElement('textarea');
+    t.value = text; document.body.appendChild(t); t.select();
+    document.execCommand('copy'); t.remove();
+  }
+
+  // ---- live connection ----
+  GFXHub.onStatus(on => {
+    $('dot').classList.toggle('on', on);
+    $('conn').textContent = on ? 'connected' : 'reconnecting…';
+  });
+  let apiKey = '';
+  GFXHub.subscribe(s => {
+    state = s;
+    renderScenes();
+    renderFields();
+    renderTimer();
+    const k = state.scenes.map(x => x.name).join() + (state.server ? state.server.ips.join() : '');
+    if (k !== apiKey) { apiKey = k; renderApi(); }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "label": "In-Game Overlay",
+  "group": "main",
+  "layer": 10,
+  "order": 5,
+  "color": "#22c55e"
+}

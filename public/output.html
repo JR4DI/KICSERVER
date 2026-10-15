@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>GFX Output</title>
+<!-- All-in-one output: stacks every scene as a transparent layer.
+     Add this ONE browser source (1920x1080) in OBS / vMix / Wirecast. -->
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  iframe { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+</style>
+<script src="/hub.js"></script>
+</head>
+<body>
+<script>
+  let current = '';
+  function build(scenes) {
+    const ordered = [...scenes].sort((a, b) => a.layer - b.layer);
+    const key = ordered.map(s => s.name + ':' + s.layer).join('|');
+    if (key === current) return;
+    current = key;
+    document.body.querySelectorAll('iframe').forEach(f => f.remove());
+    ordered.forEach((s, i) => {
+      const f = document.createElement('iframe');
+      f.src = '/scenes/' + encodeURIComponent(s.name) + '/';
+      f.style.zIndex = i + 1;
+      f.setAttribute('allow', 'autoplay');
+      document.body.appendChild(f);
+    });
+  }
+  // rebuild only when the scene list changes (new scene folder added, etc.)
+  GFXHub.subscribe(state => build(state.scenes || []));
+</script>
+</body>
+</html>

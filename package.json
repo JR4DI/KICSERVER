@@ -1,0 +1,11 @@
+{
+  "name": "htmlgfx",
+  "version": "1.0.0",
+  "description": "HTML broadcast graphics server with Bitfocus Companion control",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

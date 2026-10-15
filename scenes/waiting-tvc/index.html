@@ -1,0 +1,144 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Waiting TVC + Timer</title>
+<meta name="gfx-out-ms" content="500">
+<!--
+  WAITING TVC + TIMER  (fullscreen, 1920x1080 16:9)
+  Drop commercials into  scenes/waiting-tvc/assets/tvc/  (.mp4 / .webm, or .png / .jpg stills).
+  They play in filename order (01_sponsor.mp4, 02_promo.mp4 ...) and loop.
+  New files are picked up at the end of each loop, no restart needed.
+  Fields: title, socials, subtitle, teamA, teamB, ticker
+-->
+<link rel="stylesheet" href="/theme.css">
+<style>
+  /* 16:9 TVC window */
+  .tvc {
+    position: absolute; left: 96px; top: 196px; width: 1216px; height: 684px;
+    background: #000; border: 2px solid var(--c-line); box-shadow: 0 30px 80px rgba(0,0,0,.55);
+    overflow: hidden;
+  }
+  .tvc::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--c-accent); z-index: 3; }
+  .tvc video, .tvc img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .tvc .empty {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    color: var(--c-muted); font-size: 30px; letter-spacing: 2px; text-align: center;
+    background: repeating-linear-gradient(45deg, #0b1022 0 24px, #0e1430 24px 48px);
+  }
+  .tvc .empty b { font-family: var(--f-display); font-size: 64px; color: var(--c-text); letter-spacing: 8px; }
+  .tvc .empty code { font-size: 24px; color: var(--c-accent); }
+
+  /* side column */
+  .side {
+    position: absolute; left: 1360px; right: 96px; top: 196px; height: 684px;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+  .side .panel { padding: 30px 36px; border-left: 6px solid var(--c-accent); }
+  .side .label { font-family: var(--f-display); font-size: 28px; font-weight: 500; letter-spacing: 8px; color: var(--c-muted); }
+  .side .timer-digits { font-size: 150px; margin-top: 6px; }
+  .side .headline { font-size: 76px; }
+  .side .vs { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-family: var(--f-display); font-size: 52px; font-weight: 700; text-transform: uppercase; line-height: 1.05; }
+  .side .vs i { font-style: normal; font-size: 30px; color: var(--c-accent); letter-spacing: 6px; }
+  .side .grow { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <div class="scene-bg anim-fade">
+      <img src="/brand/bg.png" alt="" onerror="this.remove()">
+      <video src="/brand/bg.webm" muted loop autoplay playsinline onerror="this.remove()"></video>
+    </div>
+
+    <div class="topbar anim-fade" style="--d:.2">
+      <img class="logo" src="/brand/logo.png" alt="" onerror="this.remove()">
+      <span class="event" data-field="title"></span>
+      <span class="spacer"></span>
+      <span class="socials" data-field="socials"></span>
+    </div>
+
+    <div class="tvc anim-left" style="--d:.25">
+      <div class="empty" id="tvcEmpty">
+        <b>TVC</b>
+        Drop commercial videos into
+        <code>scenes/waiting-tvc/assets/tvc/</code>
+      </div>
+      <video id="tvcVideo" playsinline style="display:none"></video>
+      <img id="tvcImage" alt="" style="display:none">
+    </div>
+
+    <div class="side">
+      <div class="panel anim-right" style="--d:.35">
+        <div class="label">STARTING IN</div>
+        <div class="timer-digits" data-timer data-timer-done="00:00">05:00</div>
+      </div>
+      <div class="panel grow anim-right" style="--d:.45">
+        <div class="headline" data-field="subtitle">STARTING SOON</div>
+      </div>
+      <div class="panel anim-right" style="--d:.55">
+        <div class="label">UP NEXT</div>
+        <div class="vs"><span data-field="teamA"></span><i>VS</i><span data-field="teamB"></span></div>
+      </div>
+    </div>
+
+    <div class="ticker anim-fade" style="--d:.6">
+      <div class="tag">INFO</div>
+      <div class="text" data-field="ticker"></div>
+    </div>
+  </div>
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+  <script>
+    // ---- TVC playlist ----
+    const IMAGE_SECONDS = 10; // how long a still image ad stays up
+    const video = document.getElementById('tvcVideo');
+    const image = document.getElementById('tvcImage');
+    const empty = document.getElementById('tvcEmpty');
+    let list = [], idx = -1, stillTimer = null, pauseTimer = null;
+
+    async function refresh() {
+      try { list = (await (await fetch('/api/media/waiting-tvc?dir=tvc')).json()).files || []; }
+      catch (e) { list = []; }
+      empty.style.display = list.length ? 'none' : '';
+    }
+
+    async function next() {
+      clearTimeout(stillTimer);
+      if (!GFX.visible) return;
+      if (++idx >= list.length) { idx = 0; await refresh(); }
+      if (!list.length) { video.style.display = image.style.display = 'none'; return; }
+      const src = list[idx];
+      if (/\.(png|jpe?g|webp|gif)$/i.test(src)) {
+        video.pause(); video.style.display = 'none';
+        image.src = src; image.style.display = '';
+        stillTimer = setTimeout(next, IMAGE_SECONDS * 1000);
+      } else {
+        image.style.display = 'none'; video.style.display = '';
+        video.src = src;
+        video.muted = GFX.isPreview; // sound on air, silent in the control preview
+        video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+      }
+    }
+
+    video.addEventListener('ended', next);
+    video.addEventListener('error', () => { stillTimer = setTimeout(next, 1000); });
+
+    // keep the rotation going between airings so every sponsor gets airtime
+    addEventListener('gfx:show', async () => {
+      clearTimeout(pauseTimer);
+      await refresh();
+      if (idx >= list.length) idx = -1;
+      if (idx >= 0 && video.style.display === '' && video.getAttribute('src')) {
+        video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+      } else {
+        if (idx >= 0) idx--; // re-show the item that was up when we went off air
+        next();
+      }
+    });
+    addEventListener('gfx:hide', () => {
+      pauseTimer = setTimeout(() => { video.pause(); clearTimeout(stillTimer); }, 500);
+    });
+    refresh();
+  </script>
+</body>
+</html>

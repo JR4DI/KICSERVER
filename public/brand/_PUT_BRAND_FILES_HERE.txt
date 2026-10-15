@@ -1,0 +1,5 @@
+Optional brand files used by all fullscreen scenes:
+  logo.png  - event logo (top-left)
+  bg.png    - background still
+  bg.webm   - looping background video (wins over bg.png)
+Team logos can live here too, e.g. /brand/onic.png, then set field logoA to /brand/onic.png

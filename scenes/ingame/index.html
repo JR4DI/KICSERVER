@@ -1,0 +1,85 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>In-Game Overlay</title>
+<meta name="gfx-out-ms" content="600">
+<!--
+  IN-GAME OVERLAY  (1920x1080 16:9, transparent so gameplay shows through)
+  Fields: teamA, teamB, scoreA, scoreB, logoA, logoB (image URL, e.g. /brand/teamA.png), round, ticker
+  Tip: export your creatives' frame as a transparent PNG to ./assets/frame.png — it is layered underneath.
+-->
+<link rel="stylesheet" href="/theme.css">
+<style>
+  .frame { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; }
+
+  /* ---- top scorebar ---- */
+  .scorebar {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: stretch; height: 76px;
+    filter: drop-shadow(0 6px 14px rgba(0,0,0,.55));
+  }
+  .team {
+    width: 380px; display: flex; align-items: center; gap: 16px; padding: 0 26px;
+    background: var(--c-panel-solid);
+    font-family: var(--f-display); font-size: 36px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; white-space: nowrap;
+  }
+  .team.a { justify-content: flex-end; clip-path: polygon(28px 0, 100% 0, 100% 100%, 0 100%); }
+  .team.b { justify-content: flex-start; clip-path: polygon(0 0, 100% 0, calc(100% - 28px) 100%, 0 100%); }
+  .team img { height: 52px; width: 52px; object-fit: contain; }
+  .bar-a { width: 8px; background: var(--c-accent-2); }
+  .bar-b { width: 8px; background: var(--c-accent); }
+  .score {
+    width: 84px; display: flex; align-items: center; justify-content: center;
+    font-family: var(--f-display); font-size: 48px; font-weight: 700; font-variant-numeric: tabular-nums;
+    background: #1a2244;
+  }
+  .round {
+    position: absolute; top: 76px; left: 50%; transform: translateX(-50%);
+    padding: 5px 26px; background: var(--c-accent); white-space: nowrap;
+    font-family: var(--f-display); font-size: 22px; font-weight: 500; letter-spacing: 5px;
+  }
+
+  /* slimmer ticker than fullscreen scenes, keeps clear of game HUD */
+  .ticker { height: 46px; font-size: 24px; }
+  .ticker .tag { padding: 0 24px; }
+
+  /* ---- IN / OUT (custom, overrides the theme's default fade) ---- */
+  .gfx-in .scorebar { animation: drop-in .7s var(--ease) both; }
+  .gfx-in .round { animation: fade-in .4s .45s both; }
+  .gfx-in .ticker { animation: slide-up .7s .2s var(--ease) both; }
+  .gfx-in .frame { animation: fade-in .5s both; }
+  .gfx-out .gfx-stage { animation: none; }
+  .gfx-out .scorebar { animation: drop-out .5s ease-in both; }
+  .gfx-out .round, .gfx-out .frame { animation: fade-out .3s both; }
+  .gfx-out .ticker { animation: slide-down .5s ease-in both; }
+
+  @keyframes drop-in { from { transform: translate(-50%, -110%); } }
+  @keyframes drop-out { to { transform: translate(-50%, -110%); } }
+  @keyframes slide-up { from { transform: translateY(100%); } }
+  @keyframes slide-down { to { transform: translateY(100%); } }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <img class="frame" src="assets/frame.png" alt="" onerror="this.remove()">
+
+    <div class="scorebar">
+      <div class="team a"><span data-field="teamA"></span><img data-field-src="logoA" alt=""></div>
+      <div class="bar-a"></div>
+      <div class="score" data-field="scoreA">0</div>
+      <div class="score" data-field="scoreB">0</div>
+      <div class="bar-b"></div>
+      <div class="team b"><img data-field-src="logoB" alt=""><span data-field="teamB"></span></div>
+    </div>
+    <div class="round" data-field="round"></div>
+
+    <div class="ticker">
+      <div class="tag">LIVE</div>
+      <div class="text" data-field="ticker"></div>
+    </div>
+  </div>
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+</body>
+</html>
