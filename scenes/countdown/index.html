@@ -1,0 +1,99 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Big Countdown</title>
+<meta name="gfx-out-ms" content="600">
+<!--
+  BIG COUNTDOWN  (fullscreen 1920x1080) — from KIC2026-A01-BIG COUNTDOWN-NEW.psd
+  Background : /brand/bg-loop.mp4  (KIC2026-H02-BGLOOP, shared fullscreen BG loop)
+  Overlay    : assets/*.png exported from the PSD (art = character key art, logo, side decor, shadows)
+  Timer      : control panel / Companion  (data-timer)
+  Optional data fields (defaults live in this file):
+    countdown_label  "SHOW STARTING IN"
+    countdown_stage  "GROUP STAGE"
+    countdown_day    "DAY 1"
+-->
+<style>
+  @font-face { font-family: 'KICDigits'; src: url('/fonts/kic/KIC2025-Bold.ttf') format('truetype'); font-display: block; }
+  @font-face { font-family: 'Radikal'; font-weight: 700; src: url('/fonts/kic/Radikal-Bold.otf') format('opentype'); font-display: block; }
+  @font-face { font-family: 'Radikal'; font-weight: 400; src: url('/fonts/kic/Radikal.otf') format('opentype'); font-display: block; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  .gfx-stage {
+    position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+    background: #0a0f2a; visibility: hidden;
+    font-family: 'Radikal', Arial, sans-serif; color: #fdefc2;
+  }
+  .gfx-visible .gfx-stage { visibility: visible; }
+  .layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+  video.bg { object-fit: cover; }
+  .logo { position: absolute; left: 0; top: 20px; width: 280px; height: 150px; }
+  .mult { mix-blend-mode: multiply; }
+
+  /* digits: gold gradient from the PSD (cream top -> gold bottom). Fixed-width cells so the layout never jumps. */
+  .digits {
+    position: absolute; left: 82px; top: 718px; width: 527px; height: 266px;
+    display: flex; justify-content: center; align-items: flex-start; gap: 23.5px;
+  }
+  .digits .c { position: relative; width: 98px; height: 266px; flex: none; }
+  .digits .c.sep { width: 42px; }
+  .digits .c span {
+    position: absolute; left: 50%; top: 0; font-family: 'KICDigits', Impact, sans-serif; font-size: var(--fs, 380px); line-height: 1; white-space: nowrap;
+    transform: translate(-50%, var(--dy, -48px)) scaleX(var(--sx, .96));
+    background: linear-gradient(180deg, #fffbea 0%, #fdf2ca 45%, #f7e2a1 70%, #ecd181 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .digits { filter: drop-shadow(0 6px 10px rgba(5, 8, 30, .45)); }
+  .label {
+    position: absolute; left: 82px; top: 660px; width: 527px; text-align: center;
+    font-weight: 700; font-size: 31px; letter-spacing: 1px; line-height: 36px; text-transform: uppercase;
+    color: #fcedbd; text-shadow: 0 2px 8px rgba(5, 8, 30, .6);
+  }
+  .meta { position: absolute; top: 1003px; font-size: 24px; font-weight: 400; line-height: 28px; text-transform: uppercase; color: #fdf0c2; text-shadow: 0 2px 6px rgba(5, 8, 30, .6); }
+  .meta.stage { left: 82px; }
+  .meta.day { right: 1311px; text-align: right; }   /* right edge at x=609 */
+
+  /* intro */
+  .gfx-in .a { animation: rise .8s cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(var(--d, 0) * 1s); }
+  .gfx-in .f { animation: fade .8s ease both; animation-delay: calc(var(--d, 0) * 1s); }
+  .gfx-out .a, .gfx-out .f { animation: fade .5s ease reverse both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <video class="layer bg" src="/brand/bg-loop.mp4" autoplay muted loop playsinline preload="auto" data-gfx-restart></video>
+    <img class="layer" src="assets/art.png" alt="">
+    <img class="layer mult" src="assets/shadow-multiply.png" alt="">
+    <img class="layer" src="assets/shadow.png" alt="" style="opacity:.58">
+    <img class="layer f" style="--d:.2" src="assets/side-decor.png" alt="">
+    <img class="logo f" style="--d:.1" src="assets/logo.png" alt="">
+
+    <div class="label a" style="--d:.2" data-field="countdown_label">SHOW STARTING IN</div>
+    <div class="digits a" id="digits" style="--d:.35"></div>
+    <span id="tsrc" data-timer data-timer-done="00:00" style="display:none">05:00</span>
+    <div class="meta stage a" style="--d:.5" data-field="countdown_stage">GROUP STAGE</div>
+    <img class="layer f" style="--d:.55" src="assets/dash-decor.png" alt="">
+    <div class="meta day a" style="--d:.5" data-field="countdown_day">DAY 1</div>
+  </div>
+  <script>
+    // gfx.js writes the countdown into #tsrc; mirror it into fixed-width glyph cells
+    (function () {
+      var src = document.getElementById('tsrc'), box = document.getElementById('digits'), last = '';
+      function render() {
+        var t = src.textContent; if (t === last) return; last = t;
+        box.innerHTML = '';
+        for (var i = 0; i < t.length; i++) {
+          var c = document.createElement('div'); c.className = 'c' + (t[i] === ':' ? ' sep' : '');
+          var sp = document.createElement('span'); sp.textContent = t[i]; c.appendChild(sp); box.appendChild(c);
+        }
+      }
+      new MutationObserver(render).observe(src, { childList: true, characterData: true, subtree: true });
+      render();
+    })();
+  </script>
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+</body>
+</html>

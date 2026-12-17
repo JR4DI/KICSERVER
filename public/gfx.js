@@ -27,7 +27,7 @@
   let hideTimer = null;
   let timer = null;
 
-  function setVisible(v) {
+  function setVisible(v, immediate) {
     if (forceShow) v = true;
     if (v === isVisible) return;
     isVisible = v;
@@ -41,6 +41,11 @@
         try { el.currentTime = 0; el.play().catch(() => {}); } catch (e) {}
       });
       window.dispatchEvent(new Event('gfx:show'));
+    } else if (immediate) {
+      // another scene of the same group took over: cut straight away so the two never stack
+      root.classList.remove('gfx-in', 'gfx-out', 'gfx-visible');
+      document.querySelectorAll('video[data-gfx-restart]').forEach(el => el.pause());
+      window.dispatchEvent(new Event('gfx:hide'));
     } else {
       root.classList.remove('gfx-in');
       root.classList.add('gfx-out');
@@ -103,7 +108,8 @@
       timer = state.timer || null;
       renderTimer();
       const me = (state.scenes || []).find(s => s.name === sceneName);
-      setVisible(!!(me && me.visible));
+      const replaced = !!(me && !me.visible && me.group && (state.scenes || []).some(s => s.name !== me.name && s.group === me.group && s.visible));
+      setVisible(!!(me && me.visible), replaced);
     });
     addEventListener('pagehide', unsubscribe);
   }

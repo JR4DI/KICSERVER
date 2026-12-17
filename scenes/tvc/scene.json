@@ -1,0 +1,8 @@
+{
+  "label": "Waiting Screen TVC",
+  "group": "main",
+  "layer": 20,
+  "order": 1,
+  "color": "#38bdf8",
+  "type": "fullscreen"
+}

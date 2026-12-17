@@ -1,0 +1,222 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Waiting Screen TVC</title>
+<meta name="gfx-out-ms" content="600">
+<!--
+  WAITING SCREEN TVC (fullscreen 1920x1080) — from KIC2026-A02-WAITING SCREEN TVC.psd  (Group Stage layout)
+  Background : /brand/bg-loop.mp4
+  TVC window : plays assets/tvc/*  (see _PUT_TVC_HERE.txt), placeholder art when empty
+  Match-ups  : edited in the control panel ("Waiting TVC match-ups"); stored as data fields:
+      tvc_stage, tvc_day, tvc_label, and for n = 1..4:
+      m<n>_on (0 hides row), m<n>_title, m<n>_a, m<n>_b, m<n>_time, m<n>_score (e.g. "3-2": replaces the time once the match is done), m<n>_next (1 = highlight: shows NEXT in cyan + cyan pill), m<n>_tz, m<n>_acc, m<n>_bcc (flag override), m<n>_alogo, m<n>_blogo (logo file in assets/teams, "none", or blank = by team code)
+  Teams      : teams.json (code + country). Logos: assets/teams/<CODE>.png (optional).
+  Timer      : control panel / Companion
+-->
+<style>
+  @font-face { font-family: 'KICDigits'; src: url('/fonts/kic/KIC2025-Bold.ttf') format('truetype'); font-display: block; }
+  @font-face { font-family: 'Radikal'; font-weight: 700; src: url('/fonts/kic/Radikal-Bold.otf') format('opentype'); font-display: block; }
+  @font-face { font-family: 'Radikal'; font-weight: 500; src: url('/fonts/kic/Radikal-Medium.otf') format('opentype'); font-display: block; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  .gfx-stage {
+    position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden;
+    visibility: hidden; font-family: 'Radikal', Arial, sans-serif; color: #fff;
+  }
+  .gfx-visible .gfx-stage { visibility: visible; }
+  .abs { position: absolute; }
+  /* the BG loop has a see-through hole where the TVC goes (vMix/OBS input underneath). Inner window = 652,301 -> 1830,966 */
+  video.bg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover;
+    clip-path: polygon(evenodd, 0 0, 1920px 0, 1920px 1080px, 0 1080px, 0 0, 652px 301px, 1830px 301px, 1830px 966px, 652px 966px, 652px 301px); }
+
+  /* header */
+  .hdr-logo { left: 170px; top: 70px; width: 190px; height: 140px; }
+  .stage { left: 640px; top: 123px; font-weight: 700; font-size: 36px; line-height: 42px; text-transform: uppercase; white-space: nowrap; }
+  .day { left: 638px; top: 164px; font-weight: 700; font-size: 62px; line-height: 76px; text-transform: uppercase; white-space: nowrap;
+    background: linear-gradient(180deg, #fff 30%, #8fe6ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .si-label { right: 444px; top: 154px; width: 300px; text-align: right; font-weight: 700; font-size: 37px; line-height: 44px; color: #fceebd; text-transform: uppercase; text-shadow: 0 2px 8px rgba(5,8,30,.5); }
+  .big { left: 1533px; top: 100px; width: 298px; height: 151px; display: flex; justify-content: center; gap: 13.3px; filter: drop-shadow(0 4px 8px rgba(5,8,30,.45)); }
+  .big .c { position: relative; width: 55.6px; height: 151px; flex: none; }
+  .big .c.sep { width: 23.9px; }
+  .big .c span {
+    position: absolute; left: 50%; top: 0; font-family: 'KICDigits', Impact, sans-serif; font-size: 216px; line-height: 1; white-space: nowrap;
+    transform: translate(-50%, -27px) scaleX(.96);
+    background: linear-gradient(180deg, #fffbea 0%, #fdf2ca 45%, #f7e2a1 70%, #ecd181 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+
+  /* match panel */
+  .panel { left: 93px; top: 287px; width: 535px; height: 696px; }
+  .row { position: absolute; left: 0; width: 720px; height: 140px; }
+  .row .pill { position: absolute; left: 278px; top: -3px; width: 164px; height: 42px; }
+  .row .ptxt { position: absolute; left: 278px; top: -3px; width: 164px; line-height: 42px; text-align: center; font-weight: 500; font-size: 17px; color: #fff; text-transform: uppercase; white-space: nowrap; }
+  .row.next .ptxt { color: #04122e; }
+  .row.done .tz { display: none; }
+  .row.next .time { color: #60ffff; text-shadow: 0 0 14px rgba(96,255,255,.45); }
+  .row .time { position: absolute; left: 238px; width: 240px; top: 42px; height: 62px; display: flex; justify-content: center; font-family: 'KICDigits', Impact, sans-serif; font-size: 88px; line-height: 88px; white-space: nowrap; }
+  .row .time span { display: block; transform: translateY(-14px); }
+  .row .tz { position: absolute; left: 278px; width: 164px; top: 109px; text-align: center; font-weight: 500; font-size: 16px; line-height: 18px; text-transform: uppercase; }
+  .row .logo { position: absolute; top: 1px; width: 76px; height: 76px; object-fit: contain; }
+  .row .logo.l { left: 169px; } .row .logo.r { left: 462px; }
+  .row .nm { position: absolute; top: 86px; width: 150px; text-align: center; font-weight: 700; font-size: 35px; line-height: 40px; white-space: nowrap; }
+  .row .nm.l { left: 132px; } .row .nm.r { left: 426px; }
+  .row .flag { position: absolute; top: 26px; height: 24px; }
+  .row .flag.l { left: 120px; } .row .flag.r { left: 568px; }
+  .row.off { display: none; }
+
+  /* TVC window */
+  .tvc { left: 650px; top: 299px; width: 1182px; height: 669px; box-sizing: border-box; border: 2px solid #ecd9a0; overflow: hidden; background: transparent; }
+  .tvc video, .tvc img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+
+  /* intro / outro */
+  .gfx-in .a { animation: rise .8s cubic-bezier(.2,.9,.3,1) both; animation-delay: calc(var(--d, 0) * 1s); }
+  .gfx-in .f { animation: fade .8s ease both; animation-delay: calc(var(--d, 0) * 1s); }
+  .gfx-out .a, .gfx-out .f { animation: fade .5s ease reverse both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <video class="bg" src="/brand/bg-loop.mp4" autoplay muted loop playsinline preload="auto" data-gfx-restart></video>
+
+    <img class="abs hdr-logo f" style="--d:.1" src="assets/logo-full.png" alt="">
+    <div class="abs stage a" style="--d:.2" id="stage">GROUP STAGE</div>
+    <div class="abs day a" style="--d:.28" id="day">DAY 1</div>
+    <div class="abs si-label a" style="--d:.3" id="label">STARTING IN</div>
+    <div class="abs big a" style="--d:.35" id="big"></div>
+    <span id="tsrc" data-timer data-timer-done="00:00" style="display:none">05:00</span>
+
+    <img class="abs panel f" style="--d:.2" src="assets/panel-gs.png" alt="">
+    <div id="rows" class="abs a" style="left:0;top:0;--d:.4"></div>
+
+    <div class="abs tvc f" style="--d:.5">
+      <video id="tvcVideo" playsinline style="display:none"></video>
+      <img id="tvcImage" alt="" style="display:none">
+    </div>
+  </div>
+
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+  <script>
+    // ---------------- defaults (shown until the control panel sets values) ----------------
+    const DEF = { tvc_stage: 'GROUP STAGE', tvc_day: 'DAY 1', tvc_label: 'STARTING IN' };
+    const DEF_M = [
+      ['MATCH 1 - BO3', 'NS', 'DMT', '13:00'], ['MATCH 2 - BO3', 'NS', 'DMT', '14:00'],
+      ['MATCH 3 - BO3', 'NS', 'DMT', '15:00'], ['MATCH 4 - BO3', 'NS', 'DMT', '16:00'],
+    ];
+    const ROW_TOP = [329, 491, 654, 816];
+    let TEAMS = {};
+    let last = {};
+
+    fetch('teams.json').then(r => r.json()).then(j => {
+      (j.teams || []).forEach(t => TEAMS[String(t.code).toUpperCase()] = t);
+      draw(last);
+    }).catch(() => {});
+
+    const rowsEl = document.getElementById('rows');
+    const rows = ROW_TOP.map((top, i) => {
+      const el = document.createElement('div');
+      el.className = 'row'; el.style.top = top + 'px';
+      el.innerHTML =
+        '<img class="pill" alt="">' + '<div class="ptxt"></div>' +
+        '<div class="time"></div><div class="tz"></div>' +
+        '<img class="flag l" alt=""><img class="flag r" alt="">' +
+        '<img class="logo l" alt=""><img class="logo r" alt="">' +
+        '<div class="nm l"></div><div class="nm r"></div>';
+      rowsEl.appendChild(el);
+      const q = s => el.querySelector(s);
+      ['.logo.l', '.logo.r', '.flag.l', '.flag.r'].forEach(s => {
+        const im = q(s);
+        im.onerror = () => { im.style.display = 'none'; };
+        im.onload = () => { im.style.display = ''; };
+      });
+      return { el, pill: q('.pill'), ptxt: q('.ptxt'), time: q('.time'), tz: q('.tz'),
+        fl: q('.flag.l'), fr: q('.flag.r'), ll: q('.logo.l'), lr: q('.logo.r'), nl: q('.nm.l'), nr: q('.nm.r') };
+    });
+
+    function setSrc(img, src) { if (!src) { img.style.display = 'none'; img.removeAttribute('src'); return; } if (img.getAttribute('src') !== src) img.setAttribute('src', src); }
+    function setText(el, t) { if (el.textContent !== t) el.textContent = t; }
+    function setTime(el, t) { // fixed-pitch is not needed here; just text
+      if (el.dataset.t === t) return; el.dataset.t = t; el.innerHTML = ''; const s = document.createElement('span'); s.textContent = t; el.appendChild(s);
+    }
+
+    function draw(d) {
+      last = d;
+      const v = (k, def) => (k in d && d[k] !== '') ? d[k] : def;
+      setText(document.getElementById('stage'), v('tvc_stage', DEF.tvc_stage));
+      setText(document.getElementById('day'), v('tvc_day', DEF.tvc_day));
+      setText(document.getElementById('label'), v('tvc_label', DEF.tvc_label));
+      rows.forEach((r, i) => {
+        const n = i + 1, def = DEF_M[i];
+        const get = (k, dv) => (('m' + n + '_' + k) in d) ? d['m' + n + '_' + k] : dv;
+        const on = get('on', '1') !== '0';
+        r.el.classList.toggle('off', !on);
+        const a = String(get('a', def[1])).trim(), b = String(get('b', def[2])).trim();
+        const time = String(get('time', def[3])).trim();
+        const score = String(get('score', '')).trim();
+        const next = get('next', i === 0 ? '1' : '0') === '1' && !score;
+        r.el.classList.toggle('done', !!score);
+        r.el.classList.toggle('next', next);
+        setSrc(r.pill, next ? 'assets/pill1.png' : 'assets/pill2.png');
+        setText(r.ptxt, get('title', def[0]));
+        setTime(r.time, score ? score : next ? 'NEXT' : time);
+        setText(r.tz, get('tz', 'GMT +8'));
+        setText(r.nl, a); setText(r.nr, b);
+        const ta = TEAMS[a.toUpperCase()] || {}, tb = TEAMS[b.toUpperCase()] || {};
+        const cca = get('acc', '') || ta.country || '', ccb = get('bcc', '') || tb.country || '';
+        const flag = c => (c && c !== 'none') ? 'assets/flags/' + c + '.png' : '';
+        setSrc(r.fl, flag(cca)); setSrc(r.fr, flag(ccb));
+        const logo = (sel, code) => sel === 'none' ? '' : sel ? 'assets/teams/' + encodeURIComponent(sel) : (code ? 'assets/teams/' + encodeURIComponent(code.toUpperCase()) + '.png' : '');
+        setSrc(r.ll, logo(get('alogo', ''), a)); setSrc(r.lr, logo(get('blogo', ''), b));
+      });
+    }
+    window.addEventListener('gfx:data', e => draw(e.detail || {}));
+    draw({});
+
+    // ---------------- big countdown: mirror #tsrc into fixed-width glyph cells ----------------
+    (function () {
+      const src = document.getElementById('tsrc'), box = document.getElementById('big'); let t0 = '';
+      function render() {
+        const t = src.textContent; if (t === t0) return; t0 = t; box.innerHTML = '';
+        for (const ch of t) {
+          const c = document.createElement('div'); c.className = 'c' + (ch === ':' ? ' sep' : '');
+          const sp = document.createElement('span'); sp.textContent = ch; c.appendChild(sp); box.appendChild(c);
+        }
+      }
+      new MutationObserver(render).observe(src, { childList: true, characterData: true, subtree: true });
+      render();
+    })();
+
+    // ---------------- TVC playlist ----------------
+    (function () {
+      const video = document.getElementById('tvcVideo'), image = document.getElementById('tvcImage');
+      let list = [], idx = -1, stillTimer = null, pauseTimer = null;
+      const IMG = /\.(png|jpe?g|webp|gif)$/i;
+      async function load() {
+        try { list = (await (await fetch('/api/media/tvc?dir=tvc')).json()).files || []; } catch (e) { list = []; }
+        idx = -1; next();
+      }
+      function next() {
+        clearTimeout(stillTimer);
+        if (!list.length) { video.pause(); video.style.display = image.style.display = 'none'; return; }
+        idx = (idx + 1) % list.length;
+        const src = list[idx];
+        if (IMG.test(src)) {
+          video.pause(); video.style.display = 'none';
+          image.src = src; image.style.display = '';
+          stillTimer = setTimeout(next, 10000);
+        } else {
+          image.style.display = 'none'; video.style.display = '';
+          video.src = src; video.muted = GFX.isPreview;
+          video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+        }
+      }
+      video.addEventListener('ended', next);
+      video.addEventListener('error', () => { stillTimer = setTimeout(next, 1000); });
+      window.addEventListener('gfx:show', () => { clearTimeout(pauseTimer); load(); });
+      window.addEventListener('gfx:hide', () => { pauseTimer = setTimeout(() => { video.pause(); clearTimeout(stillTimer); }, 600); });
+      if (GFX.visible) load();
+    })();
+  </script>
+</body>
+</html>

@@ -3,5 +3,6 @@
   "group": "main",
   "layer": 20,
   "order": 3,
-  "color": "#f5b301"
+  "color": "#f5b301",
+  "hidden": true
 }

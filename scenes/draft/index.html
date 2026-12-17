@@ -1,0 +1,188 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Drafting</title>
+<meta name="gfx-out-ms" content="700">
+<!--
+  DRAFTING  (1920x1080 16:9) — Honda Street Jam
+  Transparent cut-outs for feeds layered underneath in vMix/OBS (measured from the designer's file):
+    centre window   x 394, y 326, 1132 x 634
+    bans            5 circles per team, Ø74, centred on y 76
+                    team A x 71 / 176 / 291 / 398 / 508     team B x 1411 / 1521 / 1627 / 1743 / 1848
+    picks           5 cards per team, 326 x 164 with a 53px chamfer on the corner facing the centre
+                    team A x 0–326, team B x 1594–1920; rows at y 157 / 328 / 501 / 673 / 847
+  The holes are an SVG mask written in this file: no clip-path: path() and no script,
+  so they are see-through in vMix's older browser too.
+  Fields: teamA, teamB, game_bestof, game_winsA, game_winsB  (shared with In-Game / Post-Game)
+-->
+<link rel="stylesheet" href="/theme.css">
+<style>
+  :root { --red: #e3202a; --navy: #0b2a55; }
+
+  .layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
+
+  .abs { position: absolute; }
+
+  /* team pills: brush + white rim, name + win markers centred inside */
+  .pill { top: 195px; width: 390px; height: 112px; }
+  .pill-a { left: 400px; }
+  .pill-b { left: 1132px; }
+  .pill img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .pill .rim { filter: brightness(0) invert(1); transform: translate(-6px, 7px) scale(1.035, 1.12); opacity: .95; }
+  .pill .row {
+    position: absolute; left: 34px; right: 34px; top: 0; bottom: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pill .row > * + * { margin-left: 24px; }   /* margins, not flex gap: vMix's browser is older */
+  .pill .name { font-family: var(--f-brush); font-size: 68px; line-height: 1; color: #fff; white-space: nowrap; }
+  .pips { display: flex; align-items: center; font-family: var(--f-brush); font-size: 72px; line-height: 1; }
+  .pip + .pip { margin-left: 4px; }
+  .pip { width: 21px; text-align: center; color: #fff; -webkit-text-stroke: 2px currentColor; transition: color .3s; }
+  .pip.win { color: var(--red); }
+
+  /* centre logo with dark halo */
+  .halo { left: 800px; top: -10px; width: 320px; height: 340px;
+    background: radial-gradient(closest-side, rgba(1, 6, 20, .9), rgba(1, 6, 20, .55) 60%, rgba(1, 6, 20, 0)); }
+  .logo { left: 829px; top: 36px; width: 262px; height: auto; }
+
+  /* ---------- IN / OUT ---------- */
+  .gfx-out .gfx-stage { animation: none; }
+  .gfx-in .bg       { animation: fade-in .5s ease-out both; }
+  .gfx-in .outlines { animation: fade-in .6s .15s ease-out both; }
+  .gfx-in .halo     { animation: fade-in .6s .2s both; }
+  .gfx-in .logo     { animation: logo-in .7s .25s var(--ease) both; }
+  .gfx-in .pill-a   { animation: from-left .7s .45s var(--ease) both; }
+  .gfx-in .pill-b   { animation: from-right .7s .45s var(--ease) both; }
+  .gfx-in .pill img { animation: wipe-in .6s .5s var(--ease) both; }
+  .gfx-in .pill-b img { animation-name: wipe-in-r; }
+
+  .gfx-out .pill, .gfx-out .logo, .gfx-out .halo { animation: fade-out .25s ease-in both; }
+  .gfx-out .outlines { animation: fade-out .3s .15s ease-in both; }
+  .gfx-out .bg       { animation: fade-out .4s .3s ease-in both; }
+
+  @keyframes logo-in { from { opacity: 0; transform: translateY(-60px) scale(.6) rotate(-12deg); } 70% { transform: translateY(4px) scale(1.06) rotate(2deg); } }
+  @keyframes wipe-in   { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-20px -20px -20px -20px); } }
+  @keyframes wipe-in-r { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(-20px -20px -20px -20px); } }
+
+  /* win change */
+  .pip.pop { animation: pip-pop .5s var(--ease); }
+  @keyframes pip-pop { 0% { transform: scale(2.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <!-- background + ban-bar brushes, with every slot cut out by the mask -->
+    <svg class="layer bg" width="1920" height="1080" viewBox="0 0 1920 1080"
+         xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+      <defs>
+        <!-- all see-through slots; filled black inside the mask, stroked navy for the outlines -->
+        <g id="slots">
+          <rect x="394" y="326" width="1132" height="634"/>
+          <circle cx="70.5" cy="75.5" r="37"/>  <circle cx="175.5" cy="75.5" r="37"/> <circle cx="291" cy="75.5" r="37"/>
+          <circle cx="397.5" cy="75.5" r="37"/> <circle cx="507.5" cy="75.5" r="37"/>
+          <circle cx="1410.5" cy="75.5" r="37"/> <circle cx="1520.5" cy="75.5" r="37"/> <circle cx="1626.5" cy="75.5" r="37"/>
+          <circle cx="1742.5" cy="75.5" r="37"/> <circle cx="1847.5" cy="75.5" r="37"/>
+          <polygon points="0,157 273,157 326,210 326,321 0,321"/>
+          <polygon points="0,328 273,328 326,381 326,492 0,492"/>
+          <polygon points="0,501 273,501 326,554 326,665 0,665"/>
+          <polygon points="0,673 273,673 326,726 326,837 0,837"/>
+          <polygon points="0,847 273,847 326,900 326,1011 0,1011"/>
+          <polygon points="1647,156 1920,156 1920,320 1594,320 1594,209"/>
+          <polygon points="1647,327 1920,327 1920,491 1594,491 1594,380"/>
+          <polygon points="1647,501 1920,501 1920,664 1594,664 1594,554"/>
+          <polygon points="1647,673 1920,673 1920,837 1594,837 1594,726"/>
+          <polygon points="1647,847 1920,847 1920,1011 1594,1011 1594,900"/>
+        </g>
+        <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+          <rect x="0" y="0" width="1920" height="1080" fill="#fff"/>
+          <use href="#slots" xlink:href="#slots" fill="#000"/>
+        </mask>
+        <linearGradient id="tint" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#04102c" stop-opacity=".72"/>
+          <stop offset=".3" stop-color="#04102c" stop-opacity=".4"/>
+          <stop offset=".75" stop-color="#04102c" stop-opacity=".3"/>
+          <stop offset="1" stop-color="#04102c" stop-opacity=".6"/>
+        </linearGradient>
+        <!-- recolours the navy brush to the lighter ban-bar blue (45,77,119) -->
+        <filter id="banblue" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="0 0 0 0 .176  0 0 0 0 .302  0 0 0 0 .467  0 0 0 1 0"/>
+        </filter>
+      </defs>
+      <g mask="url(#cut)">
+        <image href="/brand/bg-arena.webp" xlink:href="/brand/bg-arena.webp" x="0" y="0" width="1920" height="1080" preserveAspectRatio="xMidYMid slice"/>
+        <rect x="0" y="0" width="1920" height="1080" fill="url(#tint)"/>
+        <rect x="0" y="0" width="1920" height="1080" fill="#08245a" fill-opacity=".25"/>
+        <!-- ban bars (brush), behind the ban circles -->
+        <image href="/brand/timer-brush.png" xlink:href="/brand/timer-brush.png" x="-20" y="4" width="690" height="142" preserveAspectRatio="none" filter="url(#banblue)"/>
+        <image href="/brand/timer-brush.png" xlink:href="/brand/timer-brush.png" x="1250" y="4" width="690" height="142" preserveAspectRatio="none" filter="url(#banblue)" transform="translate(3190 0) scale(-1 1)"/>
+      </g>
+    </svg>
+
+    <!-- navy outlines around every slot -->
+    <svg class="layer outlines" width="1920" height="1080" viewBox="0 0 1920 1080"
+         xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+      <use href="#slots" xlink:href="#slots" fill="none" stroke="#0b2a55" stroke-width="5"/>
+    </svg>
+
+    <div class="abs halo"></div>
+    <img class="abs logo" src="/brand/logo.png" alt="">
+
+    <div class="abs pill pill-a">
+      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
+      <div class="row"><span class="name" data-field="teamA">RORA</span><div class="pips" id="pipsA"></div></div>
+    </div>
+    <div class="abs pill pill-b">
+      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
+      <div class="row"><div class="pips" id="pipsB"></div><span class="name" data-field="teamB">RORA</span></div>
+    </div>
+  </div>
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+  <script>
+    const pipsA = document.getElementById('pipsA');
+    const pipsB = document.getElementById('pipsB');
+    let first = true;
+
+    // wins fill starting next to the team name: A from the left, B from the right (as in the key art)
+    function renderPips(el, total, wins, fromRight) {
+      if (el.children.length !== total) {
+        el.innerHTML = '';
+        for (let i = 0; i < total; i++) {
+          const p = document.createElement('span');
+          p.className = 'pip';
+          p.textContent = 'I';
+          el.appendChild(p);
+        }
+      }
+      [].forEach.call(el.children, (p, i) => {
+        const win = fromRight ? i >= total - wins : i < wins;
+        if (win && !p.classList.contains('win') && !first) {
+          p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+        }
+        p.classList.toggle('win', win);
+      });
+    }
+
+    // shrink team names so name + markers fit inside the pill
+    function fitName(pill) {
+      const row = pill.querySelector('.row'), name = pill.querySelector('.name'), pips = pill.querySelector('.pips');
+      name.style.fontSize = '68px';
+      const room = row.clientWidth - pips.offsetWidth - 24;
+      if (name.offsetWidth > room) name.style.fontSize = Math.floor(68 * room / name.offsetWidth) + 'px';
+    }
+    const fitAll = () => [].forEach.call(document.querySelectorAll('.pill'), fitName);
+    document.fonts.ready.then(fitAll);
+
+    addEventListener('gfx:data', e => {
+      const d = e.detail;
+      const total = Math.ceil((Math.max(1, parseInt(d.game_bestof, 10) || 3)) / 2);
+      const clamp = v => Math.min(total, Math.max(0, parseInt(v, 10) || 0));
+      renderPips(pipsA, total, clamp(d.game_winsA), false);
+      renderPips(pipsB, total, clamp(d.game_winsB), true);
+      fitAll();
+      first = false;
+    });
+  </script>
+</body>
+</html>

@@ -5,53 +5,76 @@
 <title>Waiting Screen</title>
 <meta name="gfx-out-ms" content="500">
 <!--
-  WAITING SCREEN + TIMER  (fullscreen, 1920x1080 16:9)
-  Fields: title, socials, waiting_kicker, subtitle, ticker   Timer: control panel / Companion
+  WAITING SCREEN + TIMER  (fullscreen, 1920x1080 16:9) — Honda Street Jam design
+  Logo:   /brand/logo.png  (Street Jam lockup incl. Honda badge, transparent PNG)
+          If it's missing, a "STREET JAM" text fallback is shown instead.
+  Fonts:  Ocean Rush (brush label), Anton (digits)  — see public/fonts
+  Fields: waiting_label (optional, default "STARTING IN")   Timer: control panel / Companion
 -->
 <link rel="stylesheet" href="/theme.css">
 <style>
-  .center { position: absolute; left: 0; right: 0; top: 250px; text-align: center; }
-  .headline { font-size: 190px; margin-top: 24px; }
+  /* dark pool behind the logo, like the key art */
+  .vignette {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
+    background:
+      radial-gradient(520px 420px at 50% 32%, rgba(2, 6, 18, .78), rgba(2, 6, 18, 0) 100%),
+      linear-gradient(180deg, rgba(2, 6, 18, 0) 60%, rgba(2, 6, 18, .45) 100%);
+  }
 
-  .timer-box {
-    display: inline-flex; align-items: center; gap: 48px; margin-top: 56px;
-    padding: 26px 80px; transform: skewX(-10deg);
-    border-left: 10px solid var(--c-accent);
+  /* dark halo hugging the logo, as in the key art */
+  .logo-glow {
+    position: absolute; left: 952px; top: 330px; width: 860px; height: 760px; transform: translate(-50%, -50%);
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgba(1, 4, 14, .92) 0%, rgba(1, 4, 14, .82) 45%, rgba(1, 4, 14, .45) 72%, rgba(1, 4, 14, 0) 100%);
   }
-  .timer-box > * { transform: skewX(10deg); }
-  .timer-box .label {
-    font-family: var(--f-display); font-size: 40px; font-weight: 500; letter-spacing: 8px; line-height: 1.1;
-    text-align: left; color: var(--c-muted);
+
+  /* logo at native size (554x538), placed exactly as in the key art */
+  .logo-wrap {
+    position: absolute; left: 675px; top: 47px; width: 554px; height: 538px;
+    display: flex; align-items: center; justify-content: center;
   }
-  .timer-box .timer-digits { font-size: 210px; min-width: 520px; }
+  .logo-wrap img { width: 554px; height: 538px; display: block; }
+  .logo-fallback { display: none; text-align: center; color: #fff; line-height: .85; }
+  .logo-fallback b { display: block; font-family: var(--f-brush); font-weight: 400; font-size: 210px; transform: rotate(-4deg); }
+  .logo-fallback span { display: block; margin-top: 30px; font-family: var(--f-anton); font-size: 44px; letter-spacing: 10px; }
+  .no-logo .logo-fallback { display: block; }
+
+  /* brush-stroke timer banner: /brand/timer-brush.png at native size (761x228) */
+  .banner { position: absolute; left: 580px; top: 688px; width: 761px; height: 228px; }
+  .banner .brush { position: absolute; left: 0; top: 0; width: 761px; height: 228px; display: block; }
+  .banner .txt {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff;
+  }
+  /* sizes from the PSD (300 ppi): label 9.54pt = 39.75px, digits 17.87pt = 74.5px */
+  .banner .txt { padding-bottom: 26px; }
+  .banner .label { font-family: var(--f-brush); font-size: 39.75px; line-height: 1; }
+  .banner .timer-digits { font-family: var(--f-anton); font-weight: 400; font-size: 74.5px; letter-spacing: 0; margin-top: 10px; }
+  .gfx-timer-done .banner .timer-digits { color: #fff; }
+
+  .gfx-in .wipe { animation: wipe .9s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
+  @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 </style>
 </head>
 <body>
   <div class="gfx-stage">
     <div class="scene-bg anim-fade">
-      <img src="/brand/bg.png" alt="" onerror="this.remove()">
-      <video src="/brand/bg.webm" muted loop autoplay playsinline onerror="this.remove()"></video>
+      <img class="photo" src="/brand/bg-arena.webp" alt="" onerror="this.remove()">
+    </div>
+    <div class="vignette anim-fade"></div>
+    <div class="logo-glow anim-fade" style="--d:.15"></div>
+
+    <div class="logo-wrap anim-pop" style="--d:.25">
+      <img src="/brand/logo.png" alt="" onerror="document.documentElement.classList.add('no-logo'); this.remove()">
+      <div class="logo-fallback"><b>STREET JAM</b><span>RIDERS CONVENTION</span></div>
     </div>
 
-    <div class="topbar anim-fade" style="--d:.2">
-      <img class="logo" src="/brand/logo.png" alt="" onerror="this.remove()">
-      <span class="event" data-field="title"></span>
-      <span class="spacer"></span>
-      <span class="socials" data-field="socials"></span>
-    </div>
-
-    <div class="center">
-      <div class="kicker anim" style="--d:.25" data-field="waiting_kicker">WE'LL BE LIVE SHORTLY</div>
-      <div class="headline anim" style="--d:.35" data-field="subtitle">STARTING SOON</div>
-      <div class="timer-box panel anim-pop" style="--d:.55">
-        <div class="label">STARTING<br>IN</div>
-        <div class="timer-digits" data-timer data-timer-done="00:00">05:00</div>
+    <div class="banner">
+      <img class="brush wipe" style="--d:.5" src="/brand/timer-brush.png" alt="">
+      <div class="txt">
+        <div class="label anim" style="--d:.75" data-field="waiting_label">STARTING IN</div>
+        <div class="timer-digits anim" style="--d:.85" data-timer data-timer-done="00:00">05:00</div>
       </div>
-    </div>
-
-    <div class="ticker anim-fade" style="--d:.6">
-      <div class="tag">INFO</div>
-      <div class="text" data-field="ticker"></div>
     </div>
   </div>
   <script src="/hub.js"></script>

@@ -1,0 +1,8 @@
+{
+  "label": "Thank You / End Slate",
+  "group": "main",
+  "layer": 20,
+  "order": 8,
+  "color": "#64748b",
+  "type": "fullscreen"
+}

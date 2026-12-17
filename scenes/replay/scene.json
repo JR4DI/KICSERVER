@@ -1,0 +1,8 @@
+{
+  "label": "Instant Replay",
+  "group": "main",
+  "layer": 20,
+  "order": 7,
+  "color": "#38bdf8",
+  "hidden": true
+}

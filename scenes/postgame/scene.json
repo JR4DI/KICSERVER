@@ -1,0 +1,8 @@
+{
+  "label": "Post-Game",
+  "group": "main",
+  "layer": 20,
+  "order": 6,
+  "color": "#e3202a",
+  "hidden": true
+}

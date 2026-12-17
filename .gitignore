@@ -1,0 +1,7 @@
+# server save temp files and backups of an unreadable data.json
+data.json.*.tmp
+data.json.broken-*
+
+# separate data file used by the Claude preview server
+.claude/preview-data.json
+.claude/preview-data.json.*

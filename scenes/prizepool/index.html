@@ -3,84 +3,121 @@
 <head>
 <meta charset="utf-8">
 <title>Prize Pool</title>
-<meta name="gfx-out-ms" content="500">
+<meta name="gfx-out-ms" content="600">
 <!--
-  PRIZE POOL  (fullscreen, 1920x1080 16:9)
-  Fields: title, socials, prize_total, prize_1 .. prize_4, prize_mvp
+  PRIZE POOL  (fullscreen, 1920x1080 16:9) — Honda Street Jam
+  Fields:
+    prize_1            Champion          ₱5,000 + TROPHY
+    prize_2            1st Runner Up     ₱4,000 + TROPHY
+    prize_3            2nd Runner Up     ₱3,000 + TROPHY
+    prize_cons         Consolation       ₱1,000 + CERTIFICATE
+    prize_cons_note    4TH TO 8TH PLACE
+  Brush banners: /brand/timer-brush.png (navy) with a white copy behind it for the dry-brush rim.
 -->
 <link rel="stylesheet" href="/theme.css">
 <style>
-  .center { position: absolute; left: 0; right: 0; top: 190px; text-align: center; }
-  .total { font-size: 200px; color: var(--c-gold); margin-top: 18px; text-shadow: 0 10px 60px rgba(255,197,66,.35); }
+  .tint {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
+    background:
+      radial-gradient(900px 520px at 50% 34%, rgba(2, 8, 24, .55), rgba(2, 8, 24, 0) 100%),
+      linear-gradient(180deg, rgba(3, 10, 30, .55) 0%, rgba(3, 10, 30, .15) 45%, rgba(3, 10, 30, .55) 100%);
+  }
 
-  .cards {
-    position: absolute; left: 96px; right: 96px; top: 560px; height: 360px;
-    display: flex; align-items: flex-end; justify-content: center; gap: 32px;
-  }
-  .card {
-    --tone: var(--c-accent-2);
-    width: 380px; height: 300px; padding: 28px 34px;
-    display: flex; flex-direction: column; justify-content: space-between;
-    border-top: 8px solid var(--tone);
-  }
-  .card.first { width: 480px; height: 360px; --tone: var(--c-gold); background: linear-gradient(180deg, rgba(255,197,66,.18), var(--c-panel) 60%); }
-  .card.second { --tone: #cfd6e6; }
-  .card.third { --tone: #d58b54; }
-  .rank { font-family: var(--f-display); font-weight: 700; font-size: 110px; line-height: .9; color: var(--tone); }
-  .rank sup { font-size: .38em; vertical-align: top; margin-left: 6px; letter-spacing: 2px; }
-  .first .rank { font-size: 140px; }
-  .place { font-family: var(--f-display); font-size: 30px; font-weight: 500; letter-spacing: 6px; color: var(--c-muted); }
-  .amount { font-family: var(--f-display); font-size: 64px; font-weight: 700; letter-spacing: 2px; }
-  .first .amount { font-size: 80px; color: var(--c-gold); }
+  .abs { position: absolute; }
+  .logo { left: 20px; top: 35px; width: 192px; height: auto; }
 
-  .mvp {
-    position: absolute; left: 0; right: 0; top: 962px; text-align: center;
-    font-family: var(--f-display); font-size: 34px; letter-spacing: 6px; color: var(--c-muted);
+  /* brush banner: white rim copy + navy brush + label */
+  .bb { position: absolute; }
+  .bb img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .bb .rim { filter: brightness(0) invert(1); transform: translate(-6px, 7px) scale(1.035, 1.12); opacity: .95; }
+  .bb .label {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center;
+    font-family: var(--f-brush); line-height: 1; color: #fff; white-space: nowrap; padding-bottom: 4px;
   }
-  .mvp b { color: var(--c-text); margin-left: 14px; }
+
+  .title    { left: 580px; top: 150px; width: 760px; height: 142px; }
+  .title .label { font-size: 96px; }
+
+  .amount {
+    position: absolute; text-align: center; white-space: nowrap; color: #fff;
+    font-family: var(--f-anton); line-height: 1; text-shadow: 0 6px 24px rgba(0, 0, 0, .55);
+  }
+
+  /* champion, centred on its own — the hero of the screen */
+  .champ    { left: 650px; top: 380px; width: 620px; height: 112px; }
+  .champ .label { font-size: 72px; }
+  .champ-amt { left: 460px; width: 1000px; top: 516px; font-size: 76px; }
+
+  /* bottom row: 1st RU · 2nd RU · consolation */
+  .tier { top: 700px; width: 445px; height: 90px; }
+  .tier .label { font-size: 54px; }
+  .t1 { left: 198px; }  .t2 { left: 738px; }  .t3 { left: 1277px; }
+  .tier-amt { top: 808px; width: 520px; font-size: 50px; }
+  .a1 { left: 160px; }  .a2 { left: 700px; }  .a3 { left: 1239px; }
+  .note { top: 872px; left: 1239px; width: 520px; font-size: 26px; letter-spacing: 2px; color: rgba(255, 255, 255, .78); text-shadow: 0 4px 16px rgba(0, 0, 0, .6); }
+
+  /* ---------- IN / OUT ---------- */
+  .gfx-in .bb img:not(.rim) { animation: wipe-in .6s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
+  .gfx-in .bb .rim  { animation: wipe-in .6s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s - .06s); }
+  .gfx-in .bb .label { animation: pop .6s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s + .25s); }
+  .gfx-in .amount   { animation: rise .7s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
+  .gfx-in .logo     { animation: logo-in .8s .2s var(--ease) both; }
+  @keyframes wipe-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-20px -20px -20px -20px); } }
+  @keyframes logo-in { from { opacity: 0; transform: translateY(-50px) rotate(-10deg) scale(.7); } }
 </style>
 </head>
 <body>
   <div class="gfx-stage">
     <div class="scene-bg anim-fade">
-      <img src="/brand/bg.png" alt="" onerror="this.remove()">
-      <video src="/brand/bg.webm" muted loop autoplay playsinline onerror="this.remove()"></video>
+      <img class="photo" src="/brand/bg-arena.webp" alt="" onerror="this.remove()">
+    </div>
+    <div class="tint anim-fade"></div>
+
+    <img class="abs logo" src="/brand/logo.png" alt="">
+
+    <div class="bb title" style="--d:.3">
+      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
+      <div class="label">PRIZE POOL</div>
     </div>
 
-    <div class="topbar anim-fade" style="--d:.2">
-      <img class="logo" src="/brand/logo.png" alt="" onerror="this.remove()">
-      <span class="event" data-field="title"></span>
-      <span class="spacer"></span>
-      <span class="socials" data-field="socials"></span>
+    <div class="bb champ" style="--d:.6">
+      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
+      <div class="label">CHAMPION</div>
     </div>
+    <div class="amount champ-amt" style="--d:.85" data-field="prize_1">₱5,000 + TROPHY</div>
 
-    <div class="center">
-      <div class="kicker anim" style="--d:.25">TOTAL PRIZE POOL</div>
-      <div class="headline total anim-pop" style="--d:.35" data-field="prize_total">$100,000</div>
+    <div class="bb tier t1" style="--d:1.15">
+      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
+      <div class="label">1ST RUNNER UP</div>
     </div>
-
-    <div class="cards">
-      <div class="card panel first anim" style="--d:.55">
-        <div class="rank">1<sup>ST</sup></div>
-        <div><div class="place">CHAMPION</div><div class="amount" data-field="prize_1"></div></div>
-      </div>
-      <div class="card panel second anim" style="--d:.65">
-        <div class="rank">2<sup>ND</sup></div>
-        <div><div class="place">RUNNER-UP</div><div class="amount" data-field="prize_2"></div></div>
-      </div>
-      <div class="card panel third anim" style="--d:.75">
-        <div class="rank">3<sup>RD</sup></div>
-        <div><div class="place">THIRD PLACE</div><div class="amount" data-field="prize_3"></div></div>
-      </div>
-      <div class="card panel anim" style="--d:.85">
-        <div class="rank">4<sup>TH</sup></div>
-        <div><div class="place">FOURTH PLACE</div><div class="amount" data-field="prize_4"></div></div>
-      </div>
+    <div class="bb tier t2" style="--d:1.25">
+      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
+      <div class="label">2ND RUNNER UP</div>
     </div>
-
-    <div class="mvp anim-fade" style="--d:1">MVP AWARD <b data-field="prize_mvp"></b></div>
+    <div class="bb tier t3" style="--d:1.35">
+      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
+      <div class="label">CONSOLATION</div>
+    </div>
+    <div class="amount tier-amt a1" style="--d:1.35" data-field="prize_2">₱4,000 + TROPHY</div>
+    <div class="amount tier-amt a2" style="--d:1.45" data-field="prize_3">₱3,000 + TROPHY</div>
+    <div class="amount tier-amt a3" style="--d:1.55" data-field="prize_cons">₱1,000 + CERTIFICATE</div>
+    <div class="amount note" style="--d:1.65" data-field="prize_cons_note">4TH TO 8TH PLACE</div>
   </div>
   <script src="/hub.js"></script>
   <script src="/gfx.js"></script>
+  <script>
+    // keep long amounts inside their column
+    function fit(el) {
+      el.style.fontSize = '';
+      const base = parseFloat(getComputedStyle(el).fontSize);
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const k = el.getBoundingClientRect().width / range.getBoundingClientRect().width;
+      if (k < 1) el.style.fontSize = Math.floor(base * k) + 'px';
+    }
+    const fitAll = () => document.querySelectorAll('.amount').forEach(fit);
+    document.fonts.ready.then(fitAll);
+    addEventListener('gfx:data', fitAll);
+  </script>
 </body>
 </html>

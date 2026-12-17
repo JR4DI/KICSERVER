@@ -1,0 +1,8 @@
+{
+  "_help": "KWS (girls) team list for the control-panel dropdown. code = text shown on screen. country = CN | ID | MY | PH (flag). Logo: drop assets/teams/<CODE>.png (transparent PNG). Teams not listed can still be typed in the panel.",
+  "teams": [
+    { "code": "BTR", "country": "ID" },
+    { "code": "AG",  "country": "MY" },
+    { "code": "TBC", "country": "" }
+  ]
+}

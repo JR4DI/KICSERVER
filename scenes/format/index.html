@@ -3,111 +3,303 @@
 <head>
 <meta charset="utf-8">
 <title>Tournament Format</title>
-<meta name="gfx-out-ms" content="500">
+<meta name="gfx-out-ms" content="600">
 <!--
-  TOURNAMENT FORMAT  (fullscreen, 1920x1080 16:9)
-  Fields: title, socials, fmt_title, fmt_subtitle,
-          fmt_1_name / fmt_1_date / fmt_1_desc  (same for 2 and 3),
-          fmt_current  (1, 2 or 3 — highlights the current stage; blank for none),
-          fmt_note
+  TOURNAMENT FORMAT / BRACKET  (fullscreen, 1920x1080 16:9) — Honda Street Jam
+  8-team single elimination: Elimination Round (4 matches) → Semi-Finals → Finals, plus Battle for Third.
+
+  Fields — format:
+    fmt_title, fmt_subtitle
+    fmt_1_name / fmt_1_bo   (Elimination Round / BEST OF 1)
+    fmt_2_name / fmt_2_bo   (Semi-Finals / BEST OF 1)
+    fmt_3_name / fmt_3_bo   (Finals / BEST OF 1)
+    fmt_third / fmt_third_bo  (Battle for Third / BEST OF 1)
+    fmt_current             blank/auto → "NOW" tag follows the bracket (Elimination Round until all 4 matches
+                            are decided, then Semi-Finals, then Finals; hidden once final and third are done).
+                            1, 2 or 3 forces a stage; "none" hides it.
+  Fields — bracket:
+    br_team1 … br_team8     elimination-round pairings: 1v2, 3v4, 5v6, 7v8
+    br_q1 … br_q4           elimination-round results, e.g. "1-0"   (top team first)
+    br_s1, br_s2            semi-final results  (s1 = winners of q1/q2, s2 = q3/q4)
+    br_f                    final result         (champion is shown above the final)
+    br_t                    battle for third     (semi-final losers)
+  A team advances once it reaches the wins needed for that stage's best-of.
 -->
 <link rel="stylesheet" href="/theme.css">
 <style>
-  .center { position: absolute; left: 0; right: 0; top: 190px; text-align: center; }
-  .headline { font-size: 130px; margin-top: 18px; }
+  :root { --red: #e3202a; --gold: #ffc95c; --row: rgba(10, 36, 78, .92); --row-2: rgba(6, 22, 52, .95); }
 
-  .stages {
-    position: absolute; left: 96px; right: 96px; top: 470px; height: 420px;
-    display: flex; align-items: stretch; justify-content: center;
-  }
-  .stage {
-    position: relative; width: 500px; padding: 36px 40px;
-    display: flex; flex-direction: column; gap: 16px;
-    border-top: 6px solid var(--c-line);
-    transition: border-color .4s, box-shadow .4s, transform .4s;
-  }
-  .stage.current { border-top-color: var(--c-accent); box-shadow: 0 0 0 2px var(--c-accent), 0 30px 80px -20px rgba(255,59,92,.55); }
-  .stage .num {
-    position: absolute; right: 30px; top: 18px;
-    font-family: var(--f-display); font-weight: 700; font-size: 120px; line-height: 1;
-    color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,.18);
-  }
-  .stage .date {
-    align-self: flex-start; padding: 6px 16px; background: var(--c-accent-2);
-    font-family: var(--f-display); font-size: 24px; font-weight: 500; letter-spacing: 4px;
-  }
-  .stage.current .date { background: var(--c-accent); }
-  .stage .name { font-family: var(--f-display); font-size: 64px; font-weight: 700; line-height: 1; text-transform: uppercase; margin-top: 70px; }
-  .stage .desc { font-size: 32px; font-weight: 500; line-height: 1.3; color: var(--c-muted); }
-  .stage .now {
-    display: none; position: absolute; left: 40px; top: -22px; padding: 4px 14px;
-    background: var(--c-accent); font-family: var(--f-display); font-size: 22px; letter-spacing: 4px;
-  }
-  .stage.current .now { display: block; }
-
-  .arrow { width: 88px; display: flex; align-items: center; justify-content: center; }
-  .arrow::before {
-    content: ''; width: 30px; height: 30px; border-top: 6px solid var(--c-accent); border-right: 6px solid var(--c-accent);
-    transform: rotate(45deg);
+  .tint {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(3, 10, 30, .55) 0%, rgba(3, 10, 30, .45) 30%, rgba(3, 10, 30, .62) 100%);
   }
 
-  .note { position: absolute; left: 0; right: 0; top: 962px; text-align: center; font-size: 30px; letter-spacing: 4px; color: var(--c-muted); }
+  .abs { position: absolute; }
+  .logo { left: 20px; top: 35px; width: 192px; height: auto; }
+
+  /* brush banner: white rim copy + navy brush + label */
+  .bb { position: absolute; }
+  .bb img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .bb .rim { filter: brightness(0) invert(1); transform: translate(-6px, 6px) scale(1.035, 1.12); opacity: .95; }
+  .bb .label {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center;
+    font-family: var(--f-brush); line-height: 1; color: #fff; white-space: nowrap; padding-bottom: 3px;
+  }
+  .title { left: 580px; top: 38px; width: 760px; height: 122px; }
+  .title .label { font-size: 82px; }
+
+  .subtitle {
+    left: 260px; width: 1400px; top: 172px; text-align: center; white-space: nowrap;
+    font-family: var(--f-anton); font-size: 40px; line-height: 1; color: #fff; letter-spacing: 1px;
+    text-shadow: 0 6px 24px rgba(0, 0, 0, .55);
+  }
+
+  /* stage headers above each column */
+  .head { top: 232px; width: 400px; height: 74px; }
+  .head .label { font-size: 44px; }
+  .bo {
+    top: 314px; width: 400px; text-align: center; font-family: var(--f-anton); font-size: 28px; line-height: 1;
+    color: rgba(255, 255, 255, .85); letter-spacing: 2px; text-shadow: 0 4px 16px rgba(0, 0, 0, .6);
+  }
+  .now {
+    position: absolute; right: -14px; top: -14px; padding: 4px 12px; display: none;
+    background: var(--red); color: #fff; font-family: var(--f-anton); font-size: 22px; letter-spacing: 2px; line-height: 1;
+    transform: rotate(4deg); box-shadow: 0 6px 16px rgba(0, 0, 0, .4);
+  }
+  .head.current .now { display: block; }
+
+  .c1 { left: 150px; }  .c2 { left: 760px; }  .c3 { left: 1370px; }
+
+  /* match boxes */
+  .match { position: absolute; width: 400px; display: flex; flex-direction: column;
+    filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .45)); }
+  .slot + .slot { margin-top: 4px; }   /* margins, not flex gap: vMix's browser is older */
+  .slot { display: flex; height: 50px; background: var(--row); border-left: 5px solid rgba(255, 255, 255, .35); }
+  .slot .team {
+    flex: 1; min-width: 0; display: flex; align-items: center; padding: 0 16px; overflow: hidden;
+    font-family: var(--f-anton); font-size: 28px; line-height: 1; color: #fff; white-space: nowrap; letter-spacing: .5px;
+  }
+  .slot .sc {
+    width: 64px; display: flex; align-items: center; justify-content: center; background: var(--row-2);
+    font-family: var(--f-anton); font-size: 30px; line-height: 1; color: rgba(255, 255, 255, .85);
+  }
+  .slot.tbd .team { color: rgba(255, 255, 255, .45); }
+  .slot.win { border-left-color: var(--red); }
+  .slot.win .sc { background: var(--red); color: #fff; }
+  .slot.lose { opacity: .5; }
+
+  .mtag { position: absolute; font-family: var(--f-anton); font-size: 22px; line-height: 1; letter-spacing: 2px;
+    color: rgba(255, 255, 255, .8); text-shadow: 0 3px 10px rgba(0, 0, 0, .6); white-space: nowrap; }
+
+  /* champion box above the final */
+  .champ { left: 1370px; top: 476px; width: 400px; height: 96px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, rgba(255, 201, 92, .25), rgba(10, 36, 78, .92));
+    border: 2px solid var(--gold); box-shadow: 0 0 30px rgba(255, 201, 92, .25); }
+  .champ .k { font-family: var(--f-brush); font-size: 30px; line-height: 1; color: var(--gold); }
+  .champ .v { margin-top: 6px; }
+  .champ .v { font-family: var(--f-anton); font-size: 36px; line-height: 1; color: #fff; white-space: nowrap; }
+  .champ.tbd .v { color: rgba(255, 255, 255, .45); }
+
+  .lines { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; pointer-events: none; }
+  .lines path { fill: none; stroke: rgba(255, 255, 255, .7); stroke-width: 3; stroke-linejoin: round; }
+  .lines path.lit { stroke: var(--red); }
+
+  /* ---------- IN ---------- */
+  .gfx-in .bb img:not(.rim) { animation: wipe-in .6s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
+  .gfx-in .bb .rim  { animation: wipe-in .6s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s - .06s); }
+  .gfx-in .bb .label { animation: pop .6s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s + .25s); }
+  .gfx-in .logo     { animation: logo-in .8s .2s var(--ease) both; }
+  .gfx-in .match, .gfx-in .mtag, .gfx-in .champ { animation: from-left .6s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
+  .gfx-in .lines path { stroke-dasharray: 400; animation: draw .7s ease-out both; animation-delay: calc(var(--d, 0) * 1s); }
+  @keyframes wipe-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-20px -20px -20px -20px); } }
+  @keyframes logo-in { from { opacity: 0; transform: translateY(-50px) rotate(-10deg) scale(.7); } }
+  @keyframes draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+
+  /* result change */
+  .flash { animation: flash .7s var(--ease) !important; }
+  @keyframes flash { 0% { transform: scale(1); } 35% { transform: scale(1.06); filter: brightness(1.6); } 100% { transform: scale(1); } }
 </style>
 </head>
 <body>
   <div class="gfx-stage">
     <div class="scene-bg anim-fade">
-      <img src="/brand/bg.png" alt="" onerror="this.remove()">
-      <video src="/brand/bg.webm" muted loop autoplay playsinline onerror="this.remove()"></video>
+      <img class="photo" src="/brand/bg-arena.webp" alt="" onerror="this.remove()">
     </div>
+    <div class="tint anim-fade"></div>
 
-    <div class="topbar anim-fade" style="--d:.2">
-      <img class="logo" src="/brand/logo.png" alt="" onerror="this.remove()">
-      <span class="event" data-field="title"></span>
-      <span class="spacer"></span>
-      <span class="socials" data-field="socials"></span>
+    <img class="abs logo" src="/brand/logo.png" alt="">
+
+    <div class="bb title" style="--d:.25">
+      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
+      <div class="label" data-field="fmt_title">TOURNAMENT FORMAT</div>
     </div>
+    <div class="abs subtitle anim" style="--d:.55" data-field="fmt_subtitle">8 TEAMS · SINGLE ELIMINATION</div>
 
-    <div class="center">
-      <div class="kicker anim" style="--d:.25" data-field="fmt_subtitle"></div>
-      <div class="headline anim" style="--d:.35" data-field="fmt_title">TOURNAMENT FORMAT</div>
+    <div class="bb head c1" style="--d:.7" data-stage="1">
+      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
+      <div class="label" data-field="fmt_1_name">ELIMINATION ROUND</div><div class="now">NOW</div>
     </div>
-
-    <div class="stages">
-      <div class="stage panel anim" style="--d:.5" data-stage="1">
-        <div class="now">NOW</div>
-        <div class="num">01</div>
-        <div class="date" data-field="fmt_1_date"></div>
-        <div class="name" data-field="fmt_1_name"></div>
-        <div class="desc" data-field="fmt_1_desc"></div>
-      </div>
-      <div class="arrow anim-fade" style="--d:.65"></div>
-      <div class="stage panel anim" style="--d:.7" data-stage="2">
-        <div class="now">NOW</div>
-        <div class="num">02</div>
-        <div class="date" data-field="fmt_2_date"></div>
-        <div class="name" data-field="fmt_2_name"></div>
-        <div class="desc" data-field="fmt_2_desc"></div>
-      </div>
-      <div class="arrow anim-fade" style="--d:.85"></div>
-      <div class="stage panel anim" style="--d:.9" data-stage="3">
-        <div class="now">NOW</div>
-        <div class="num">03</div>
-        <div class="date" data-field="fmt_3_date"></div>
-        <div class="name" data-field="fmt_3_name"></div>
-        <div class="desc" data-field="fmt_3_desc"></div>
-      </div>
+    <div class="bb head c2" style="--d:.8" data-stage="2">
+      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
+      <div class="label" data-field="fmt_2_name">SEMI-FINALS</div><div class="now">NOW</div>
     </div>
+    <div class="bb head c3" style="--d:.9" data-stage="3">
+      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
+      <div class="label" data-field="fmt_3_name">FINALS</div><div class="now">NOW</div>
+    </div>
+    <div class="abs bo c1 anim" style="--d:.95" data-field="fmt_1_bo">BEST OF 1</div>
+    <div class="abs bo c2 anim" style="--d:1.05" data-field="fmt_2_bo">BEST OF 1</div>
+    <div class="abs bo c3 anim" style="--d:1.15" data-field="fmt_3_bo">BEST OF 1</div>
 
-    <div class="note anim-fade" style="--d:1.1" data-field="fmt_note"></div>
+    <svg class="lines" id="lines"></svg>
+    <div id="bracket"></div>
+
+    <div class="abs champ tbd" id="champ" style="--d:1.9">
+      <div class="k">CHAMPION</div><div class="v" id="champName">TBD</div>
+    </div>
+    <div class="abs mtag" id="thirdTag" style="left:1370px; top:796px; --d:1.9">
+      <span data-field="fmt_third">BATTLE FOR THIRD</span> · <span data-field="fmt_third_bo">BEST OF 1</span>
+    </div>
   </div>
   <script src="/hub.js"></script>
   <script src="/gfx.js"></script>
   <script>
-    addEventListener('gfx:data', e => {
-      const current = String(e.detail.fmt_current || '').trim();
+    // ---- layout (stage px) ----
+    const W = 400, H = 104;                       // match box: 2 slots of 50px + 4px gap
+    const X = { 1: 150, 2: 760, 3: 1370 };
+    const MATCHES = {
+      q1: { col: 1, top: 380, stage: 1, d: 1.1 },
+      q2: { col: 1, top: 530, stage: 1, d: 1.2 },
+      q3: { col: 1, top: 680, stage: 1, d: 1.3 },
+      q4: { col: 1, top: 830, stage: 1, d: 1.4 },
+      s1: { col: 2, top: 455, stage: 2, d: 1.55 },
+      s2: { col: 2, top: 755, stage: 2, d: 1.65 },
+      f:  { col: 3, top: 605, stage: 3, d: 1.8 },
+      t:  { col: 3, top: 830, stage: 3, d: 1.95, third: true },
+    };
+    // connector lines: [from, to]
+    const LINKS = [['q1', 's1'], ['q2', 's1'], ['q3', 's2'], ['q4', 's2'], ['s1', 'f'], ['s2', 'f']];
+
+    const bracket = document.getElementById('bracket');
+    const lines = document.getElementById('lines');
+    const els = {};
+
+    for (const [id, m] of Object.entries(MATCHES)) {
+      const box = document.createElement('div');
+      box.className = 'match';
+      box.style.cssText = `left:${X[m.col]}px; top:${m.top}px; --d:${m.d}`;
+      box.innerHTML = '<div class="slot"><div class="team"></div><div class="sc"></div></div>'
+                    + '<div class="slot"><div class="team"></div><div class="sc"></div></div>';
+      bracket.appendChild(box);
+      els[id] = box;
+    }
+
+    const midY = id => MATCHES[id].top + H / 2;
+    for (const [a, b] of LINKS) {
+      const x1 = X[MATCHES[a].col] + W, x2 = X[MATCHES[b].col], xm = (x1 + x2) / 2;
+      const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', `M${x1} ${midY(a)} H${xm} V${midY(b)} H${x2}`);
+      p.style.setProperty('--d', MATCHES[b].d - .1);
+      p.dataset.from = a;
+      lines.appendChild(p);
+    }
+
+    // ---- results → winners ----
+    const need = bo => Math.ceil((parseInt(String(bo).replace(/\D/g, ''), 10) || 1) / 2);
+    function parse(res) {
+      const m = /^\s*(\d+)\s*[-:]\s*(\d+)\s*$/.exec(res || '');
+      return m ? [Number(m[1]), Number(m[2])] : null;
+    }
+
+    let prevRes = null;
+    function render(d) {
+      const team = i => (d['br_team' + i] || '').trim();
+      const bo = { 1: d.fmt_1_bo, 2: d.fmt_2_bo, 3: d.fmt_3_bo, third: d.fmt_third_bo || d.fmt_3_bo };
+      const out = {};   // id -> { teams, score, win: 0|1|null }
+
+      function play(id, teams) {
+        const m = MATCHES[id];
+        const score = parse(d['br_' + id]);
+        const n = need(m.third ? bo.third : bo[m.stage]);
+        let win = null;
+        if (score && teams[0] && teams[1]) {
+          if (score[0] >= n && score[0] > score[1]) win = 0;
+          else if (score[1] >= n && score[1] > score[0]) win = 1;
+        }
+        out[id] = { teams, score, win };
+      }
+      const W_ = id => out[id].win == null ? '' : out[id].teams[out[id].win];
+      const L_ = id => out[id].win == null ? '' : out[id].teams[1 - out[id].win];
+
+      play('q1', [team(1), team(2)]); play('q2', [team(3), team(4)]);
+      play('q3', [team(5), team(6)]); play('q4', [team(7), team(8)]);
+      play('s1', [W_('q1'), W_('q2')]); play('s2', [W_('q3'), W_('q4')]);
+      play('f',  [W_('s1'), W_('s2')]);
+      play('t',  [L_('s1'), L_('s2')]);
+
+      for (const [id, r] of Object.entries(out)) {
+        const slots = els[id].querySelectorAll('.slot');
+        slots.forEach((s, i) => {
+          s.querySelector('.team').textContent = r.teams[i] || 'TBD';
+          s.querySelector('.sc').textContent = r.score ? r.score[i] : '';
+          s.classList.toggle('tbd', !r.teams[i]);
+          s.classList.toggle('win', r.win === i);
+          s.classList.toggle('lose', r.win === 1 - i);
+        });
+      }
+      lines.querySelectorAll('path').forEach(p => p.classList.toggle('lit', out[p.dataset.from].win != null));
+
+      const champ = W_('f');
+      document.getElementById('champName').textContent = champ || 'TBD';
+      document.getElementById('champ').classList.toggle('tbd', !champ);
+
+      // flash matches whose result just changed
+      if (prevRes) for (const id of Object.keys(MATCHES)) {
+        if ((d['br_' + id] || '') !== prevRes[id]) {
+          const el = els[id]; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+        }
+      }
+      prevRes = {}; Object.keys(MATCHES).forEach(id => { prevRes[id] = d['br_' + id] || ''; });
+
+      // NOW tag: follows the bracket unless fmt_current forces a stage (1/2/3) or hides it (none)
+      const done = id => out[id].win != null;
+      const auto = !['q1', 'q2', 'q3', 'q4'].every(done) ? '1'
+                 : !['s1', 's2'].every(done) ? '2'
+                 : !['f', 't'].every(done) ? '3' : '';
+      const forced = String(d.fmt_current || '').trim().toLowerCase();
+      const current = forced === 'none' ? '' : /^[123]$/.test(forced) ? forced : auto;
       document.querySelectorAll('[data-stage]').forEach(el => el.classList.toggle('current', el.dataset.stage === current));
-    });
+      fitTeams();
+    }
+
+    // shrink long team names to fit their slot
+    function fitTeams() {
+      document.querySelectorAll('.slot .team').forEach(el => {
+        el.style.fontSize = '';
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const room = el.getBoundingClientRect().width - 32 * (el.getBoundingClientRect().width / el.offsetWidth);
+        const k = room / range.getBoundingClientRect().width;
+        if (k < 1) el.style.fontSize = Math.floor(28 * k) + 'px';
+      });
+    }
+
+    // keep stage names inside the solid part of their brush (the ragged ends take ~12%)
+    function fitHeads() {
+      document.querySelectorAll('.head .label').forEach(el => {
+        el.style.fontSize = '';
+        const base = parseFloat(getComputedStyle(el).fontSize);
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const k = (el.getBoundingClientRect().width * .82) / range.getBoundingClientRect().width;
+        if (k < 1) el.style.fontSize = Math.floor(base * k) + 'px';
+      });
+    }
+
+    addEventListener('gfx:data', e => { render(e.detail); fitHeads(); });
+    document.fonts.ready.then(() => { fitTeams(); fitHeads(); });
   </script>
 </body>
 </html>

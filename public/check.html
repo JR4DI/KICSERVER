@@ -1,0 +1,62 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Browser check</title>
+<!--
+  Open http://<this-pc-ip>:3000/check.html as a vMix Web Browser input (or OBS browser source)
+  to see which browser engine it uses and whether the features the scenes rely on work there.
+-->
+<style>
+  html, body { margin: 0; background: #0b1020; color: #fff; font: 28px/1.4 Segoe UI, system-ui, sans-serif; }
+  .wrap { padding: 40px 60px; }
+  h1 { font-size: 44px; margin: 0 0 10px; }
+  .ua { font: 20px/1.4 Consolas, monospace; color: #9fb0d0; word-break: break-all; margin-bottom: 26px; }
+  .ver { font-size: 64px; font-weight: 800; margin-bottom: 20px; }
+  .row { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid #1d2742; }
+  .row b { width: 90px; font-size: 26px; }
+  .ok { color: #4ade80; } .bad { color: #f87171; }
+  small { color: #9fb0d0; font-size: 20px; margin-left: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>GFX browser check</h1>
+  <div class="ver" id="ver"></div>
+  <div class="ua" id="ua"></div>
+  <div id="list"></div>
+</div>
+<script>
+  var ua = navigator.userAgent;
+  var m = /Chrome\/(\d+)/.exec(ua);
+  document.getElementById('ua').textContent = ua;
+  document.getElementById('ver').textContent = m ? 'Chromium ' + m[1] : 'Not Chromium';
+
+  function flexGap() {
+    var d = document.createElement('div');
+    d.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute';
+    d.appendChild(document.createElement('div')); d.appendChild(document.createElement('div'));
+    document.body.appendChild(d);
+    var ok = d.scrollHeight === 1; d.remove(); return ok;
+  }
+  var checks = [
+    ['WebSocket (live updates)', !!window.WebSocket, 'required'],
+    ['CSS clip-path: inset()', CSS.supports('clip-path', 'inset(0 1px 0 0)') || CSS.supports('-webkit-clip-path', 'inset(0 1px 0 0)'), 'used by wipes'],
+    ['CSS -webkit-mask', CSS.supports('-webkit-mask', 'linear-gradient(#000,#000)'), 'in-game medallion'],
+    ['WebP images', document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp') === 0, 'background'],
+    ['Local fonts (FontFace)', !!window.FontFace, 'Anton / Ocean Rush'],
+    ['Flexbox gap', flexGap(), 'not needed any more (info only)'],
+    ['clip-path: path()', CSS.supports('clip-path', 'path("M0 0 H1 V1 Z")'), 'not needed any more (info only)'],
+  ];
+  var list = document.getElementById('list');
+  checks.forEach(function (c) {
+    var row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = '<b class="' + (c[1] ? 'ok' : 'bad') + '">' + (c[1] ? 'OK' : 'NO') + '</b><span></span><small></small>';
+    row.children[1].textContent = c[0];
+    row.children[2].textContent = c[2];
+    list.appendChild(row);
+  });
+</script>
+</body>
+</html>

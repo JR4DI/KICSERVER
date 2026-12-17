@@ -1,0 +1,2 @@
+Put TVC videos (.mp4 / .webm) or stills (.png / .jpg, shown 10 s) in this folder.
+They play in filename order, looping. With nothing here the placeholder key art is shown.

@@ -1,0 +1,197 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Post-Game</title>
+<meta name="gfx-out-ms" content="800">
+<!--
+  POST-GAME  (1920x1080 16:9) — Honda Street Jam
+  The centre window (x 133–1786, y 252–954) is fully transparent: layer the game feed underneath in vMix/OBS.
+  Fields:
+    teamA, teamB              team names (in the brush pills)
+    post_scoreA, post_scoreB  big numbers either side of the logo
+    game_bestof               1, 3, 5, 7 … → win markers per team = ceil(bestOf / 2)   (shared with In-Game)
+    game_winsA, game_winsB    series wins (red markers, filled from the team name outward)
+-->
+<link rel="stylesheet" href="/theme.css">
+<style>
+  :root { --red: #e3202a; --navy: #0b2a55; }
+
+  /* background = plain strips around the transparent window(s), written in the HTML below.
+     No clip-path and no script, so the window is see-through in vMix's older browser too. */
+  .surround { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .surround .strip { position: absolute; overflow: hidden; }
+  .surround .full { position: absolute; width: 1920px; height: 1080px; }
+  .surround .photo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+  .surround .tint {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    background:
+      linear-gradient(180deg, rgba(4, 16, 44, .72) 0%, rgba(4, 16, 44, .35) 30%, rgba(4, 16, 44, .25) 75%, rgba(4, 16, 44, .55) 100%),
+      rgba(8, 28, 72, .35);
+  }
+
+  /* game window frame */
+  .window {
+    position: absolute; left: 131px; top: 250px; width: 1657px; height: 706px; box-sizing: border-box;
+    border: 3px solid var(--navy); box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 20px 60px rgba(0, 0, 0, .55);
+    pointer-events: none;
+  }
+
+  .abs { position: absolute; }
+
+  /* team pills: brush stroke with name + win markers centred inside */
+  .pill { top: 98px; width: 385px; height: 117px; }
+  .pill-a { left: 172px; }
+  .pill-b { left: 1363px; }
+  .pill .brush { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .pill .row {
+    position: absolute; left: 30px; right: 30px; top: 0; bottom: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .pill .row > * + * { margin-left: 22px; }   /* margins, not flex gap: vMix's browser is older */
+  .pill .name { font-family: var(--f-brush); font-size: 74px; line-height: 1; color: #fff; white-space: nowrap; }
+  .pips { display: flex; align-items: center; font-family: var(--f-brush); font-size: 80px; line-height: 1; }
+  .pip + .pip { margin-left: 4px; }
+  .pip { width: 22px; text-align: center; color: #fff; -webkit-text-stroke: 2px currentColor; transition: color .3s; }
+  .pip.win { color: var(--red); }
+
+  /* big scores */
+  .big {
+    top: 70px; width: 260px; height: 170px; display: flex; align-items: center; justify-content: center;
+    font-family: var(--f-brush); font-size: 170px; line-height: 1; color: #fff; white-space: nowrap;
+    text-shadow: 0 8px 30px rgba(0, 0, 0, .45);
+  }
+  .big-a { left: 613px; }   /* centre x 743 */
+  .big-b { left: 1042px; }  /* centre x 1172 */
+
+  /* centre logo with dark halo */
+  .halo { left: 805px; top: -20px; width: 300px; height: 290px;
+    background: radial-gradient(closest-side, rgba(1, 6, 20, .85), rgba(1, 6, 20, .5) 60%, rgba(1, 6, 20, 0)); }
+  .logo { left: 855px; top: 24px; width: 200px; height: auto; }
+
+  /* ---------- IN / OUT ---------- */
+  .gfx-out .gfx-stage { animation: none; }
+
+  .gfx-in .surround { animation: fade-in .5s ease-out both; }
+  .gfx-in .window   { animation: frame-in .7s .15s var(--ease) both; }
+  .gfx-in .halo     { animation: fade-in .6s .2s both; }
+  .gfx-in .logo     { animation: logo-in .7s .25s var(--ease) both; }
+  .gfx-in .pill-a   { animation: from-left .7s .45s var(--ease) both; }
+  .gfx-in .pill-b   { animation: from-right .7s .45s var(--ease) both; }
+  .gfx-in .pill .brush { animation: wipe-in .6s .5s var(--ease) both; }
+  .gfx-in .pill-b .brush { animation-name: wipe-in-r; }
+  .gfx-in .big      { animation: big-in .7s .65s var(--ease) both; }
+
+  .gfx-out .big, .gfx-out .pill { animation: fade-out .25s ease-in both; }
+  .gfx-out .logo, .gfx-out .halo { animation: fade-out .3s .15s ease-in both; }
+  .gfx-out .window { animation: frame-out .4s .2s ease-in both; }
+  .gfx-out .surround { animation: fade-out .4s .35s ease-in both; }
+
+  @keyframes frame-in  { from { opacity: 0; transform: scale(1.04); } }
+  @keyframes frame-out { to { opacity: 0; transform: scale(1.04); } }
+  @keyframes logo-in { from { opacity: 0; transform: translateY(-60px) scale(.6) rotate(-12deg); } 70% { transform: translateY(4px) scale(1.06) rotate(2deg); } }
+  @keyframes big-in  { from { opacity: 0; transform: scale(1.8); filter: blur(6px); } }
+  @keyframes wipe-in   { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes wipe-in-r { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+
+  /* score / win change */
+  .bump { animation: bump .6s var(--ease) !important; }
+  @keyframes bump { 0% { transform: scale(1); } 30% { transform: scale(1.25); color: var(--red); } 100% { transform: scale(1); } }
+  .pip.pop { animation: pip-pop .5s var(--ease); }
+  @keyframes pip-pop { 0% { transform: scale(2.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <!-- background as plain strips around the transparent window(s): no script or clip-path needed -->
+    <div class="surround">
+      <div class="strip" style="left:0px; top:0px; width:1920px; height:252px"><div class="full" style="left:0px; top:0px"><img class="photo" src="/brand/bg-arena.webp" alt=""><div class="tint"></div></div></div>
+      <div class="strip" style="left:0px; top:252px; width:133px; height:702px"><div class="full" style="left:0px; top:-252px"><img class="photo" src="/brand/bg-arena.webp" alt=""><div class="tint"></div></div></div>
+      <div class="strip" style="left:1786px; top:252px; width:134px; height:702px"><div class="full" style="left:-1786px; top:-252px"><img class="photo" src="/brand/bg-arena.webp" alt=""><div class="tint"></div></div></div>
+      <div class="strip" style="left:0px; top:954px; width:1920px; height:126px"><div class="full" style="left:0px; top:-954px"><img class="photo" src="/brand/bg-arena.webp" alt=""><div class="tint"></div></div></div>
+    </div>
+    <div class="window"></div>
+
+    <div class="abs pill pill-a">
+      <img class="brush" src="/brand/timer-brush.png" alt="">
+      <div class="row"><span class="name" data-field="teamA">RORA</span><div class="pips" id="pipsA"></div></div>
+    </div>
+    <div class="abs pill pill-b">
+      <img class="brush" src="/brand/timer-brush.png" alt="">
+      <div class="row"><div class="pips" id="pipsB"></div><span class="name" data-field="teamB">RORA</span></div>
+    </div>
+
+    <div class="abs big big-a" data-field="post_scoreA">20</div>
+    <div class="abs halo"></div>
+    <img class="abs logo" src="/brand/logo.png" alt="">
+    <div class="abs big big-b" data-field="post_scoreB">20</div>
+  </div>
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+  <script>
+    const pipsA = document.getElementById('pipsA');
+    const pipsB = document.getElementById('pipsB');
+    const prev = {};
+
+    // wins fill starting next to the team name: A from the left, B from the right
+    function renderPips(el, total, wins, fromRight, animate) {
+      if (el.children.length !== total) {
+        el.innerHTML = '';
+        for (let i = 0; i < total; i++) {
+          const p = document.createElement('span');
+          p.className = 'pip';
+          p.textContent = 'I';
+          el.appendChild(p);
+        }
+      }
+      [...el.children].forEach((p, i) => {
+        const win = fromRight ? i >= total - wins : i < wins;
+        if (win && !p.classList.contains('win') && animate) {
+          p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+        }
+        p.classList.toggle('win', win);
+      });
+    }
+
+    function bump(sel) {
+      const el = document.querySelector(sel);
+      el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+    }
+
+    // shrink team names so name + markers fit inside the pill, and big scores inside their slot
+    function fitName(pill) {
+      const row = pill.querySelector('.row'), name = pill.querySelector('.name'), pips = pill.querySelector('.pips');
+      name.style.fontSize = '74px';
+      const room = row.clientWidth - pips.offsetWidth - 22;
+      if (name.offsetWidth > room) name.style.fontSize = Math.floor(74 * room / name.offsetWidth) + 'px';
+    }
+    function fitBig(el) {
+      el.style.fontSize = '170px';
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const k = el.getBoundingClientRect().width / range.getBoundingClientRect().width;
+      if (k < 1) el.style.fontSize = Math.floor(170 * k) + 'px';
+    }
+    function fitAll() {
+      document.querySelectorAll('.pill').forEach(fitName);
+      document.querySelectorAll('.big').forEach(fitBig);
+    }
+    document.fonts.ready.then(fitAll);
+
+    addEventListener('gfx:data', e => {
+      const d = e.detail;
+      const bo = Math.max(1, parseInt(d.game_bestof, 10) || 3);
+      const total = Math.ceil(bo / 2);
+      const wa = Math.min(total, Math.max(0, parseInt(d.game_winsA, 10) || 0));
+      const wb = Math.min(total, Math.max(0, parseInt(d.game_winsB, 10) || 0));
+      const first = !('a' in prev);
+      renderPips(pipsA, total, wa, false, !first);
+      renderPips(pipsB, total, wb, true, !first);
+      fitAll();
+      if (!first && d.post_scoreA !== prev.a) bump('.big-a');
+      if (!first && d.post_scoreB !== prev.b) bump('.big-b');
+      Object.assign(prev, { a: d.post_scoreA, b: d.post_scoreB });
+    });
+  </script>
+</body>
+</html>

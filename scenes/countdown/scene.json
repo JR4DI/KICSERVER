@@ -1,0 +1,8 @@
+{
+  "label": "Big Countdown",
+  "group": "main",
+  "layer": 20,
+  "order": 0,
+  "color": "#e9c46a",
+  "type": "fullscreen"
+}

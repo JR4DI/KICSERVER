@@ -3,87 +3,109 @@
 <head>
 <meta charset="utf-8">
 <title>Waiting TVC + Timer</title>
-<meta name="gfx-out-ms" content="500">
+<meta name="gfx-out-ms" content="600">
 <!--
-  WAITING TVC + TIMER  (fullscreen, 1920x1080 16:9)
-  Drop commercials into  scenes/waiting-tvc/assets/tvc/  (.mp4 / .webm, or .png / .jpg stills).
-  They play in filename order (01_sponsor.mp4, 02_promo.mp4 ...) and loop.
-  New files are picked up at the end of each loop, no restart needed.
-  Fields: title, socials, subtitle, teamA, teamB, ticker
+  WAITING TVC + TIMER  (fullscreen, 1920x1080 16:9) — Honda Street Jam
+  TVC window: x 578, y 178, 1264 x 712 (16:9), 6px navy border.
+    - Plays the files in  scenes/waiting-tvc/assets/tvc/  (.mp4 / .webm, or .png / .jpg stills shown 10 s),
+      in filename order (01_sponsor.mp4, 02_promo.mp4 …), looping. New files are picked up each loop.
+    - With no files there, the window is see-through, so a vMix/OBS video input layered underneath shows instead.
+  The background is plain strips around the window (no clip-path, no script), so the hole works in vMix too.
+  Fields: waiting_label (shared with Waiting + Timer, default "STARTING IN")   Timer: control panel / Companion
 -->
 <link rel="stylesheet" href="/theme.css">
 <style>
-  /* 16:9 TVC window */
-  .tvc {
-    position: absolute; left: 96px; top: 196px; width: 1216px; height: 684px;
-    background: #000; border: 2px solid var(--c-line); box-shadow: 0 30px 80px rgba(0,0,0,.55);
-    overflow: hidden;
-  }
-  .tvc::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--c-accent); z-index: 3; }
-  .tvc video, .tvc img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
-  .tvc .empty {
-    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-    color: var(--c-muted); font-size: 30px; letter-spacing: 2px; text-align: center;
-    background: repeating-linear-gradient(45deg, #0b1022 0 24px, #0e1430 24px 48px);
-  }
-  .tvc .empty b { font-family: var(--f-display); font-size: 64px; color: var(--c-text); letter-spacing: 8px; }
-  .tvc .empty code { font-size: 24px; color: var(--c-accent); }
+  :root { --navy: #062e5a; }
 
-  /* side column */
-  .side {
-    position: absolute; left: 1360px; right: 96px; top: 196px; height: 684px;
-    display: flex; flex-direction: column; gap: 24px;
+  /* background = strips around the TVC window */
+  .surround { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .surround .strip { position: absolute; overflow: hidden; }
+  .surround .full { position: absolute; width: 1920px; height: 1080px; }
+  .surround .photo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+  .surround .tint {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+    background:
+      radial-gradient(420px 380px at 290px 370px, rgba(1, 6, 20, .75), rgba(1, 6, 20, 0) 100%),
+      linear-gradient(180deg, rgba(4, 16, 44, .5) 0%, rgba(4, 16, 44, .15) 50%, rgba(4, 16, 44, .45) 100%);
   }
-  .side .panel { padding: 30px 36px; border-left: 6px solid var(--c-accent); }
-  .side .label { font-family: var(--f-display); font-size: 28px; font-weight: 500; letter-spacing: 8px; color: var(--c-muted); }
-  .side .timer-digits { font-size: 150px; margin-top: 6px; }
-  .side .headline { font-size: 76px; }
-  .side .vs { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-family: var(--f-display); font-size: 52px; font-weight: 700; text-transform: uppercase; line-height: 1.05; }
-  .side .vs i { font-style: normal; font-size: 30px; color: var(--c-accent); letter-spacing: 6px; }
-  .side .grow { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+
+  /* TVC window + frame (border sits outside the window) */
+  .tvc { position: absolute; left: 578px; top: 178px; width: 1264px; height: 712px; overflow: hidden; }
+  .tvc video, .tvc img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .tvc .hint {
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none; align-items: center; justify-content: center;
+    text-align: center; color: rgba(255, 255, 255, .7); font: 600 30px/1.5 'Barlow Condensed', sans-serif; letter-spacing: 1px;
+    background: repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 24px, rgba(255,255,255,0) 24px 48px);
+  }
+  .tvc .hint code { color: #7fb4ff; font-size: 26px; }
+  .frame { position: absolute; left: 572px; top: 172px; width: 1276px; height: 724px; box-sizing: border-box;
+    border: 6px solid var(--navy); box-shadow: 0 20px 60px rgba(0, 0, 0, .55); pointer-events: none; }
+
+  .abs { position: absolute; }
+  .logo { left: 120px; top: 199px; width: 345px; height: auto; }
+
+  /* timer: two overlapping brush strokes + white rim, label and digits centred on x 295 */
+  .timer { left: 100px; top: 600px; width: 390px; height: 300px; }
+  .timer img { position: absolute; }
+  .timer .b1 { left: 0; top: 18px; width: 390px; height: 150px; transform: rotate(-9deg); }
+  .timer .b2 { left: 14px; top: 118px; width: 372px; height: 160px; transform: rotate(-4deg); }
+  .timer .rim { filter: brightness(0) invert(1); opacity: .95; }
+  .timer .r2 { left: 22px; top: 130px; width: 372px; height: 160px; transform: rotate(-4deg) scale(1.03, 1.08); }
+  .timer .label {
+    position: absolute; left: 0; width: 390px; top: 74px; text-align: center;
+    font-family: var(--f-brush); font-size: 45px; line-height: 1; color: #fff; white-space: nowrap;
+  }
+  .timer .timer-digits {
+    position: absolute; left: 0; width: 390px; top: 128px; text-align: center;
+    font-family: var(--f-anton); font-weight: 400; font-size: 76px; line-height: 1; letter-spacing: 0; color: #fff;
+  }
+  .gfx-timer-done .timer .timer-digits { color: #fff; }
+
+  /* ---------- IN / OUT ---------- */
+  .gfx-out .gfx-stage { animation: none; }
+  .gfx-in .surround { animation: fade-in .5s ease-out both; }
+  .gfx-in .frame, .gfx-in .tvc { animation: frame-in .7s .15s var(--ease) both; }
+  .gfx-in .logo     { animation: logo-in .8s .3s var(--ease) both; }
+  .gfx-in .timer img { animation: wipe-in .6s .5s var(--ease) both; }
+  .gfx-in .timer .b2, .gfx-in .timer .r2 { animation-delay: .62s; }
+  .gfx-in .timer .label { animation: pop .6s .8s var(--ease) both; }
+  .gfx-in .timer .timer-digits { animation: pop .6s .9s var(--ease) both; }
+
+  .gfx-out .timer, .gfx-out .logo { animation: fade-out .25s ease-in both; }
+  .gfx-out .frame, .gfx-out .tvc { animation: frame-out .35s .15s ease-in both; }
+  .gfx-out .surround { animation: fade-out .35s .3s ease-in both; }
+
+  @keyframes frame-in  { from { opacity: 0; transform: scale(1.03); } }
+  @keyframes frame-out { to { opacity: 0; transform: scale(1.03); } }
+  @keyframes logo-in { from { opacity: 0; transform: translateY(-50px) rotate(-10deg) scale(.7); } }
+  @keyframes wipe-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-20px -20px -20px -20px); } }
 </style>
 </head>
 <body>
   <div class="gfx-stage">
-    <div class="scene-bg anim-fade">
-      <img src="/brand/bg.png" alt="" onerror="this.remove()">
-      <video src="/brand/bg.webm" muted loop autoplay playsinline onerror="this.remove()"></video>
+    <!-- background as plain strips around the TVC window: no script or clip-path needed -->
+    <div class="surround">
+      <div class="strip" style="left:0px; top:0px; width:1920px; height:178px"><div class="full" style="left:0px; top:0px"><img class="photo" src="/brand/bg-arena.webp" alt=""><div class="tint"></div></div></div>
+      <div class="strip" style="left:0px; top:178px; width:578px; height:712px"><div class="full" style="left:0px; top:-178px"><img class="photo" src="/brand/bg-arena.webp" alt=""><div class="tint"></div></div></div>
+      <div class="strip" style="left:1842px; top:178px; width:78px; height:712px"><div class="full" style="left:-1842px; top:-178px"><img class="photo" src="/brand/bg-arena.webp" alt=""><div class="tint"></div></div></div>
+      <div class="strip" style="left:0px; top:890px; width:1920px; height:190px"><div class="full" style="left:0px; top:-890px"><img class="photo" src="/brand/bg-arena.webp" alt=""><div class="tint"></div></div></div>
     </div>
 
-    <div class="topbar anim-fade" style="--d:.2">
-      <img class="logo" src="/brand/logo.png" alt="" onerror="this.remove()">
-      <span class="event" data-field="title"></span>
-      <span class="spacer"></span>
-      <span class="socials" data-field="socials"></span>
-    </div>
-
-    <div class="tvc anim-left" style="--d:.25">
-      <div class="empty" id="tvcEmpty">
-        <b>TVC</b>
-        Drop commercial videos into
-        <code>scenes/waiting-tvc/assets/tvc/</code>
-      </div>
+    <div class="tvc">
       <video id="tvcVideo" playsinline style="display:none"></video>
       <img id="tvcImage" alt="" style="display:none">
+      <div class="hint" id="tvcHint"><div>No TVC files — this window is see-through on air.<br>Add videos to <code>scenes/waiting-tvc/assets/tvc/</code><br>or layer a video input under this one in vMix.</div></div>
     </div>
+    <div class="frame"></div>
 
-    <div class="side">
-      <div class="panel anim-right" style="--d:.35">
-        <div class="label">STARTING IN</div>
-        <div class="timer-digits" data-timer data-timer-done="00:00">05:00</div>
-      </div>
-      <div class="panel grow anim-right" style="--d:.45">
-        <div class="headline" data-field="subtitle">STARTING SOON</div>
-      </div>
-      <div class="panel anim-right" style="--d:.55">
-        <div class="label">UP NEXT</div>
-        <div class="vs"><span data-field="teamA"></span><i>VS</i><span data-field="teamB"></span></div>
-      </div>
-    </div>
+    <img class="abs logo" src="/brand/logo.png" alt="">
 
-    <div class="ticker anim-fade" style="--d:.6">
-      <div class="tag">INFO</div>
-      <div class="text" data-field="ticker"></div>
+    <div class="abs timer">
+      <img class="rim r2" src="/brand/timer-brush.png" alt="">
+      <img class="b1" src="/brand/timer-brush.png" alt="">
+      <img class="b2" src="/brand/timer-brush.png" alt="">
+      <div class="label" data-field="waiting_label">STARTING IN</div>
+      <div class="timer-digits" data-timer data-timer-done="00:00">05:00</div>
     </div>
   </div>
   <script src="/hub.js"></script>
@@ -93,13 +115,14 @@
     const IMAGE_SECONDS = 10; // how long a still image ad stays up
     const video = document.getElementById('tvcVideo');
     const image = document.getElementById('tvcImage');
-    const empty = document.getElementById('tvcEmpty');
+    const hint = document.getElementById('tvcHint');
     let list = [], idx = -1, stillTimer = null, pauseTimer = null;
 
     async function refresh() {
       try { list = (await (await fetch('/api/media/waiting-tvc?dir=tvc')).json()).files || []; }
       catch (e) { list = []; }
-      empty.style.display = list.length ? 'none' : '';
+      // the hint only shows inside the control panel; on air an empty window stays see-through
+      hint.style.display = !list.length && GFX.isPreview ? 'flex' : 'none';
     }
 
     async function next() {

@@ -1,0 +1,8 @@
+{
+  "label": "KWS Waiting Screen",
+  "group": "main",
+  "layer": 20,
+  "order": 2,
+  "color": "#f8629a",
+  "type": "fullscreen"
+}

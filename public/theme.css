@@ -6,20 +6,29 @@
      /public/brand/bg.png     fullscreen background still
      /public/brand/bg.webm    fullscreen looping background video
    ========================================================================= */
-@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Barlow+Condensed:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Barlow+Condensed:wght@500;600;700&family=Montserrat:wght@700;800&display=swap');
+
+/* local event fonts (public/fonts) */
+@font-face { font-family: 'Anton'; src: url('/fonts/Anton-Regular.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Ocean Rush'; src: url('/fonts/OceanRush.otf') format('opentype'); font-display: block; }
 
 :root {
-  --c-bg: #070a16;           /* base background */
-  --c-panel: rgba(13, 19, 42, .82);
-  --c-panel-solid: #0d132a;
-  --c-line: rgba(255, 255, 255, .12);
+  --f-brush: 'Ocean Rush', 'Anton', sans-serif;  /* hand-brush titles */
+  --f-anton: 'Anton', 'Oswald', sans-serif;      /* numbers / tall caps */
+  --c-brush: #12386a;                            /* Street Jam navy brush */
+  /* palette sampled from the night-arena background: navy sky, teal glass, amber street light */
+  --c-bg: #050b1f;           /* base background */
+  --c-panel: rgba(5, 14, 36, .62);
+  --c-panel-solid: #08142e;
+  --c-line: rgba(150, 230, 255, .16);
   --c-text: #ffffff;
-  --c-muted: rgba(255, 255, 255, .62);
-  --c-accent: #ff3b5c;       /* primary brand colour */
-  --c-accent-2: #2f7bff;     /* secondary brand colour */
-  --c-gold: #ffc542;         /* prize / champion */
-  --c-glow-1: rgba(47, 123, 255, .45);  /* background glow, top-left */
-  --c-glow-2: rgba(255, 59, 92, .38);   /* background glow, bottom-right */
+  --c-muted: rgba(214, 232, 255, .70);
+  --c-accent: #2fe3cf;       /* primary brand colour (teal glass) */
+  --c-accent-2: #ffb24a;     /* secondary brand colour (amber light) */
+  --c-on-accent: #04121f;    /* text on accent fills */
+  --c-gold: #ffc95c;         /* prize / champion */
+  --c-glow-1: rgba(47, 227, 207, .30);  /* background glow, top-left */
+  --c-glow-2: rgba(255, 178, 74, .28);  /* background glow, bottom-right */
   --f-display: 'Oswald', 'Arial Narrow', sans-serif;
   --f-body: 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --ease: cubic-bezier(.2, .9, .3, 1);
@@ -52,27 +61,54 @@ img[data-field-src]:not([src]) { display: none; }
 .scene-bg img, .scene-bg video { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
 @keyframes bg-drift { to { transform: translateX(200px); } }
 
+/* photo background with a slow push-in */
+.scene-bg img.photo { animation: push-in 40s ease-in-out infinite alternate; transform-origin: 70% 60%; }
+@keyframes push-in { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* readability shade over photo backgrounds: dark on the left (content side),
+   clear on the right so the venue stays visible */
+.scene-shade {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(3, 8, 24, .90) 0%, rgba(3, 8, 24, .74) 30%, rgba(3, 8, 24, .25) 55%, rgba(3, 8, 24, 0) 70%),
+    linear-gradient(180deg, rgba(3, 8, 24, .55) 0%, rgba(3, 8, 24, 0) 20%, rgba(3, 8, 24, 0) 72%, rgba(3, 8, 24, .75) 100%);
+}
+
+/* left-aligned content column used by the fullscreen scenes */
+.col {
+  position: absolute; left: 120px; top: 150px; bottom: 60px; width: 1060px;
+  display: flex; flex-direction: column; justify-content: center; justify-content: safe center; align-items: flex-start;
+}
+.kicker.left::after { display: none; }
+
 /* ---------- common pieces ---------- */
 .topbar {
   position: absolute; top: 56px; left: 96px; right: 96px; height: 72px;
-  display: flex; align-items: center; gap: 24px;
+  display: flex; align-items: center;
 }
+.topbar > * + * { margin-left: 24px; }   /* margins, not flex gap: vMix's browser is older */
 .topbar .logo { height: 72px; width: auto; }
 .topbar .event { font-family: var(--f-display); font-size: 34px; font-weight: 500; letter-spacing: 6px; text-transform: uppercase; }
 .topbar .spacer { flex: 1; }
 .topbar .socials { font-size: 28px; font-weight: 600; letter-spacing: 3px; color: var(--c-muted); }
 
 .kicker {
-  display: inline-flex; align-items: center; gap: 18px;
+  display: inline-flex; align-items: center;
   font-family: var(--f-display); font-size: 30px; font-weight: 500; letter-spacing: 10px; text-transform: uppercase; color: var(--c-muted);
 }
 .kicker::before, .kicker::after { content: ''; width: 60px; height: 3px; background: var(--c-accent); }
+.kicker::before { margin-right: 18px; }
+.kicker::after { margin-left: 18px; }
 
 .headline {
   font-family: var(--f-display); font-weight: 700; text-transform: uppercase; line-height: .95; letter-spacing: 4px;
 }
 
-.panel { background: var(--c-panel); border: 1px solid var(--c-line); backdrop-filter: blur(6px); }
+.panel {
+  background: var(--c-panel); border: 1px solid var(--c-line);
+  backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 30px 80px -30px rgba(0, 0, 0, .75);
+}
 
 .timer-digits {
   font-family: var(--f-display); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; letter-spacing: 4px;
@@ -88,7 +124,7 @@ img[data-field-src]:not([src]) { display: none; }
 }
 .ticker .tag {
   height: 100%; display: flex; align-items: center; padding: 0 32px;
-  background: var(--c-accent); font-family: var(--f-display); font-weight: 700; letter-spacing: 4px;
+  background: var(--c-accent); color: var(--c-on-accent); font-family: var(--f-display); font-weight: 700; letter-spacing: 4px;
 }
 .ticker .text { padding-left: 32px; white-space: nowrap; }
 

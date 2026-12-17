@@ -1,0 +1,2 @@
+Optional: videos (.mp4/.webm) or stills (.png/.jpg, 10 s each) placed here play inside the TVC window, in filename order.
+With the folder empty the window is see-through, so a vMix/OBS video input layered underneath shows there.

@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>KWS Lower Third · Headline</title>
+<meta name="gfx-out-ms" content="500">
+<!--
+  KWS LOWER THIRD - HEADLINE with running ticker (KWS4-L06).  Fields: kl3h_title, kl3h_sub, kl3h_speed (px/s)
+-->
+<style>
+  @font-face { font-family: 'KICDigits'; src: url('/fonts/kic/KIC2025-Bold.ttf') format('truetype'); font-display: block; }
+  @font-face { font-family: 'Radikal'; font-weight: 500; src: url('/fonts/kic/Radikal-Medium.otf') format('opentype'); font-display: block; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  .gfx-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; visibility: hidden; }
+  .gfx-visible .gfx-stage { visibility: visible; }
+  .card { position: absolute; }
+  .card img { position: absolute; left: 0; top: 0; display: block; }
+  .nm { position: absolute; white-space: nowrap; font-family: 'KICDigits', Impact, sans-serif; color: #fff; text-transform: uppercase; line-height: 1; text-align: center; }
+  .rl { position: absolute; white-space: nowrap; font-family: 'Radikal', Arial, sans-serif; font-weight: 500; color: #fff; text-transform: uppercase; line-height: 1; text-align: center; }
+  .tk { position: absolute; overflow: hidden; white-space: nowrap; font-family: 'Radikal', Arial, sans-serif; font-weight: 500; text-transform: uppercase; line-height: 1;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%); }
+  .tk-track { display: flex; width: max-content; will-change: transform; animation: tkmove linear infinite; }
+  .tk-unit { display: inline-block; white-space: pre; }
+  .tk-sep { display: inline-block; margin: 0 .9em; font-size: .6em; vertical-align: .12em; opacity: .8; }
+  @keyframes tkmove { from { transform: translateX(0); } to { transform: translateX(var(--tk-dist, -50%)); } }
+  .gfx-in .card { animation: l3in .7s cubic-bezier(.2,.9,.3,1) both; animation-delay: calc(var(--d, 0) * 1s); }
+  .gfx-out .card { animation: l3out .4s ease both; }
+  @keyframes l3in { from { opacity: 0; transform: translateX(-70px); } to { opacity: 1; transform: none; } }
+  @keyframes l3out { from { opacity: 1; } to { opacity: 0; transform: translateX(30px); } }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <div class="card" style="left:100px;top:808px;width:1721px;height:212px">
+      <img src="/brand/l3/k-headline.png" alt="">
+      <div class="nm" id="hn" style="left:429px;width:960px;top:56px;font-size:118px">KWS4-CHAMPIONSHIP JAKARTA</div>
+      <div class="tk" id="hs" style="left:309px;width:1104px;top:172px;height:24px;font-size:21px;color:#df4981"></div>
+    </div>
+  </div>
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+  <script src="/l3.js"></script>
+  <script>
+    L3.bind([{ el: document.getElementById('hn'), key: 'kl3h_title', def: 'KWS4-CHAMPIONSHIP JAKARTA', max: 960 }]);
+    L3.ticker({ el: document.getElementById('hs'), key: 'kl3h_sub', speedKey: 'kl3h_speed', speed: 90,
+      def: 'LOREM IPSUM DOLOR SIT AMET, CONSECTETUR ADIPISCING ELIT, SED DO EIUSMOD TEMPOR INCIDIDUNT UT LABORE ET DOLORE MAGNA ALIQUA' });
+  </script>
+</body>
+</html>

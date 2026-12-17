@@ -1,0 +1,9 @@
+{
+  "_help": "Team list for the control-panel dropdown. code = text shown on screen. country = CN | ID | MY | PH (flag). Logo: drop assets/teams/<CODE>.png (any size, transparent PNG). Teams not in this list can still be typed in the panel.",
+  "teams": [
+    { "code": "NS",  "country": "CN" },
+    { "code": "DMT", "country": "ID" },
+    { "code": "AG",  "country": "CN" },
+    { "code": "TBC", "country": "" }
+  ]
+}

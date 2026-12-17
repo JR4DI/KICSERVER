@@ -11,7 +11,8 @@ const crypto = require('crypto');
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
 const SCENES_DIR = path.join(ROOT, 'scenes');
-const DATA_FILE = path.join(ROOT, 'data.json');
+// GFX_DATA_FILE lets a second (test) server keep its own data instead of sharing data.json
+const DATA_FILE = process.env.GFX_DATA_FILE ? path.resolve(ROOT, process.env.GFX_DATA_FILE) : path.join(ROOT, 'data.json');
 const CONFIG_FILE = path.join(ROOT, 'config.json');
 
 const config = loadJson(CONFIG_FILE, {});
@@ -47,27 +48,41 @@ const MEDIA_EXT = ['.webm', '.mp4', '.mov', '.png', '.jpg', '.jpeg', '.webp', '.
 // ---------- state ----------
 
 const visible = {};                   // sceneName -> boolean
-const data = loadJson(DATA_FILE, {}); // shared text/image fields for all scenes
+const data = loadData();              // shared text/image fields for all scenes
 const sockets = new Set();            // WebSocket clients
 
 function loadJson(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
 }
 
+// A damaged data file is kept (copied aside) rather than silently replaced by {} on the next save.
+function loadData() {
+  if (!fs.existsSync(DATA_FILE)) return {};
+  try { return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); } catch (e) {
+    const backup = `${DATA_FILE}.broken-${Date.now()}`;
+    fs.copyFileSync(DATA_FILE, backup);
+    console.error(`\n  !! ${path.basename(DATA_FILE)} could not be read (${e.message}).`);
+    console.error(`  !! A copy was saved as ${path.basename(backup)}; starting with empty fields.\n`);
+    return {};
+  }
+}
+
 // Scenes are folders in /scenes containing index.html. Optional scene.json:
-// { "label": "Waiting Screen", "group": "main", "layer": 20, "color": "#e11d48" }
+// { "label": "Waiting Screen", "group": "main", "layer": 20, "color": "#e11d48", "type": "fullscreen" | "lowerthird", "hidden": false }
 // Scenes sharing a group are mutually exclusive (showing one hides the others).
 function scanScenes() {
   let dirs = [];
   try { dirs = fs.readdirSync(SCENES_DIR, { withFileTypes: true }); } catch {}
   return dirs
     .filter(d => d.isDirectory() && fs.existsSync(path.join(SCENES_DIR, d.name, 'index.html')))
-    .map(d => {
-      const meta = loadJson(path.join(SCENES_DIR, d.name, 'scene.json'), {});
+    .map(d => ({ d, meta: loadJson(path.join(SCENES_DIR, d.name, 'scene.json'), {}) }))
+    .filter(({ meta }) => !meta.hidden)   // scene.json { "hidden": true } removes a scene from the panel/output
+    .map(({ d, meta }) => {
       return {
         name: d.name,
         label: meta.label || d.name,
         group: meta.group || '',
+        type: meta.type === 'lowerthird' ? 'lowerthird' : 'fullscreen',   // control-panel section
         layer: Number(meta.layer) || 0,
         order: Number(meta.order) || 0,
         color: meta.color || '#3b82f6',
@@ -190,8 +205,26 @@ function setData(fields) {
     if (v === null) delete data[k];
     else data[k] = String(v);
   }
-  fs.writeFile(DATA_FILE, JSON.stringify(data, null, 2), () => {});
+  saveData();
   broadcast();
+}
+
+// One write at a time, via temp file + rename, so overlapping saves can never
+// leave a half-written or doubled-up data.json behind.
+let saving = false, saveQueued = false;
+function saveData() {
+  if (saving) { saveQueued = true; return; }
+  saving = true;
+  const tmp = `${DATA_FILE}.${process.pid}.tmp`;
+  fs.writeFile(tmp, JSON.stringify(data, null, 2), err => {
+    const done = e => {
+      if (e) console.error('[data] save failed:', e.message);
+      saving = false;
+      if (saveQueued) { saveQueued = false; saveData(); }
+    };
+    if (err) return done(err);
+    fs.rename(tmp, DATA_FILE, done);
+  });
 }
 
 // Optional: mirror state into Companion custom variables so buttons can light up
@@ -292,9 +325,11 @@ function serveFile(req, res, baseDir, relPath) {
   fs.stat(file, (err, st) => {
     if (err) return notFound(res);
     if (st.isDirectory()) return serveFile(req, res, baseDir, path.join(relPath, 'index.html'));
+    const ext = path.extname(file).toLowerCase();
     const headers = {
-      'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
-      'Cache-Control': 'no-cache',
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+      // pages/scripts/styles never cached, so vMix/OBS browser inputs always load the latest edit
+      'Cache-Control': ['.html', '.js', '.css', '.json'].includes(ext) ? 'no-store' : 'no-cache',
       'Accept-Ranges': 'bytes',
     };
     const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
