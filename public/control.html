@@ -258,7 +258,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     <details id="sec-companion" data-page="setup">
       <summary>Bitfocus Companion</summary>
       <div>
-        <p class="hint">Companion → Connections → add <b>Generic: HTTP Requests</b> with the Base URL below. Then give buttons a <b>GET</b> action with one of these paths.</p>
+        <p class="hint">Companion → Connections → add <b>Generic: HTTP Requests</b> with the Base URL below. Then give a button a <b>GET</b> action with a path below. For an ON/OFF button use the <b>/toggle</b> path: press once to show, press again to hide.</p>
         <div class="api" id="api"></div>
       </div>
     </details>
@@ -446,10 +446,12 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     const ips = (state.server && state.server.ips) || [];
     const port = (state.server && state.server.port) || location.port;
     const rows = ips.length ? ips.map(ip => ['Base URL', `http://${ip}:${port}`]) : [['Base URL', location.origin]];
-    for (const s of state.scenes) {
-      rows.push([`${s.label}`, `/api/scenes/${s.name}/show`]);
+    // lower thirds first, toggle first (one button = on / off)
+    const ordered = [...state.scenes].sort((x, y) => (y.type === 'lowerthird') - (x.type === 'lowerthird'));
+    for (const s of ordered) {
+      rows.push([s.label + (s.type === 'lowerthird' ? '  ·  ON/OFF button' : ''), `/api/scenes/${s.name}/toggle`]);
+      rows.push(['', `/api/scenes/${s.name}/show`]);
       rows.push(['', `/api/scenes/${s.name}/hide`]);
-      rows.push(['', `/api/scenes/${s.name}/toggle`]);
     }
     rows.push(['Clear all', '/api/hide-all']);
     rows.push(['Timer start', '/api/timer/start']);
