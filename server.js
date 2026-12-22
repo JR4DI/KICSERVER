@@ -1,4 +1,4 @@
-// HTML GFX Broadcast Server
+// GFX Control · Broadcast Server
 // Zero-dependency Node server: control panel, browser-source outputs, countdown
 // timer, and an HTTP API that Bitfocus Companion (Generic HTTP module) can trigger.
 
@@ -50,6 +50,62 @@ const MEDIA_EXT = ['.webm', '.mp4', '.mov', '.png', '.jpg', '.jpeg', '.webp', '.
 const visible = {};                   // sceneName -> boolean
 const data = loadData();              // shared text/image fields for all scenes
 const sockets = new Set();            // WebSocket clients
+
+// ---------- transitions & stingers (vMix style) ----------
+const STINGER_DIR = path.join(PUBLIC_DIR, 'stingers');
+const STINGER_EXT = ['.webm', '.mp4'];
+const MIX_TYPES = ['cut', 'fade', 'slide', 'wipe', 'zoom'];
+const DEF_FX = {
+  t: [{ type: 'cut', ms: 0 }, { type: 'fade', ms: 500 }, { type: 'wipe', ms: 600 }, { type: 'slide', ms: 600 }],
+  s: [{ file: '', cut: 500 }, { file: '', cut: 500 }, { file: '', cut: 500 }, { file: '', cut: 500 }],
+};
+let fx = null;          // last transition fired; pages play it once
+let cutTimer = null;
+let cutScene = '';      // scene waiting for a stinger's cut point
+
+function fxSlot(kind, i) {
+  let cfg = {};
+  try { cfg = JSON.parse(data.fx_config || '{}'); } catch {}
+  return Object.assign({}, DEF_FX[kind][i], (cfg[kind] || [])[i]);
+}
+function listStingers() {
+  try { return fs.readdirSync(STINGER_DIR).filter(f => STINGER_EXT.includes(path.extname(f).toLowerCase())).sort(); } catch { return []; }
+}
+// SHOW / HIDE / TOGGLE from the panel or Companion: a scene going on air uses the
+// transition picked in its "⋮" menu (data.scene_fx), if any.
+function playScene(name, action) {
+  const on = action === 'show' || (action === 'toggle' && !visible[name]);
+  if (!on && cutScene === name) clearTimeout(cutTimer);
+  if (on && !visible[name]) {
+    let slot = '';
+    try { slot = JSON.parse(data.scene_fx || '{}')[name] || ''; } catch {}
+    if (/^[ts][1-4]$/.test(slot) && !runTransition(slot, name)) return true;   // falls back to a plain show
+  }
+  return setScene(name, action);
+}
+// Take a scene on air with transition slot "t1".."t4" or stinger slot "s1".."s4".
+function runTransition(slot, name) {
+  const kind = slot[0], i = Number(slot[1]) - 1, cfg = fxSlot(kind, i);
+  const scenes = scanScenes(), scene = scenes.find(s => s.name === name);
+  if (!scene) return 'Unknown scene';
+  const from = scene.group ? scenes.filter(s => s.group === scene.group && s.name !== name && visible[s.name]).map(s => s.name) : [];
+  clearTimeout(cutTimer);
+  if (kind === 's') {
+    if (!cfg.file || !listStingers().includes(cfg.file)) return `Stinger ${i + 1} has no video file`;
+    const cut = Math.min(Math.max(Number(cfg.cut) || 0, 0), 20000);
+    fx = { id: Date.now(), kind: 'stinger', file: cfg.file, scene: name, from };
+    broadcast();                                   // start the video...
+    cutScene = name;
+    cutTimer = setTimeout(() => setScene(name, 'show'), cut);   // ...and switch underneath it at the cut point
+  } else {
+    const type = MIX_TYPES.includes(cfg.type) ? cfg.type : 'cut';
+    const ms = type === 'cut' ? 0 : Math.min(Math.max(Number(cfg.ms) || 500, 100), 5000);
+    fx = { id: Date.now(), kind: 'mix', type, ms, scene: name, from };
+    setScene(name, 'show');
+  }
+  console.log(`[fx] ${slot} -> ${name}`);
+  return null;
+}
 
 function loadJson(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
@@ -172,7 +228,7 @@ function timerAction(action, ms) {
 // ---------- broadcast ----------
 
 function snapshot() {
-  return { scenes: scanScenes(), data, timer: timerSnapshot(), server: { port: PORT, ips: lanIps() } };
+  return { scenes: scanScenes(), data, timer: timerSnapshot(), fx: fx && Date.now() - fx.id < 8000 ? fx : null, server: { port: PORT, ips: lanIps() } };
 }
 
 function broadcast() {
@@ -383,11 +439,33 @@ const server = http.createServer(async (req, res) => {
   let m = p.match(/^\/api\/scenes?\/([^/]+)\/(show|hide|toggle|on|off)$/);
   if (m) {
     const action = { on: 'show', off: 'hide' }[m[2]] || m[2];
-    if (!setScene(m[1], action)) return sendJson(res, 404, { ok: false, error: `Unknown scene "${m[1]}"` });
+    if (!playScene(m[1], action)) return sendJson(res, 404, { ok: false, error: `Unknown scene "${m[1]}"` });
     return sendJson(res, 200, { ok: true, scene: m[1], visible: !!visible[m[1]] });
   }
 
+  // /api/transition/t1?scene=tvc   /api/transition/s2?scene=tvc
+  m = p.match(/^\/api\/transition\/([ts][1-4])$/);
+  if (m) {
+    const err = runTransition(m[1], url.searchParams.get('scene') || '');
+    return err ? sendJson(res, 400, { ok: false, error: err }) : sendJson(res, 200, { ok: true });
+  }
+  if (p === '/api/stingers') return sendJson(res, 200, { files: listStingers() });
+  if (p === '/api/stingers/upload' && req.method === 'POST') {
+    const name = path.basename(url.searchParams.get('name') || '').replace(/[^\w .()-]/g, '_');
+    if (!STINGER_EXT.includes(path.extname(name).toLowerCase())) return sendJson(res, 400, { ok: false, error: 'Use a .webm or .mp4 file' });
+    if (Number(req.headers['content-length']) > 300e6) return sendJson(res, 413, { ok: false, error: 'File is over 300 MB' });
+    fs.mkdirSync(STINGER_DIR, { recursive: true });
+    const tmp = path.join(STINGER_DIR, name + '.part');
+    const out = fs.createWriteStream(tmp);
+    req.pipe(out);
+    req.on('aborted', () => { out.destroy(); fs.rm(tmp, { force: true }, () => {}); });
+    out.on('error', () => sendJson(res, 500, { ok: false, error: 'Could not save file' }));
+    out.on('finish', () => fs.rename(tmp, path.join(STINGER_DIR, name), e => sendJson(res, e ? 500 : 200, e ? { ok: false, error: 'Could not save file' } : { ok: true, file: name })));
+    return;
+  }
+
   if (p === '/api/hide-all' || p === '/api/clear') {
+    clearTimeout(cutTimer);
     hideAll();
     return sendJson(res, 200, { ok: true });
   }
@@ -448,7 +526,7 @@ server.on('upgrade', handleUpgrade);
 
 server.listen(PORT, '0.0.0.0', () => {
   const ips = lanIps();
-  console.log('\n  HTML GFX Broadcast Server');
+  console.log('\n  GFX Control · Broadcast Server');
   console.log('  -------------------------');
   console.log(`  Control panel : http://localhost:${PORT}/`);
   console.log(`  All-in-one out: http://localhost:${PORT}/output`);

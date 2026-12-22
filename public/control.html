@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GFX Control</title>
+<title>GFX Control · Broadcast Server</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
 <style>
   :root {
     --bg: #0d0f14; --panel: #161a22; --panel-2: #10131a; --line: #262c38; --text: #e6e9ef; --muted: #8b93a5;
@@ -247,14 +248,166 @@
   .api span { width: 150px; flex: none; color: var(--muted); }
   .api code { flex: 1; word-break: break-all; }
   .api button { flex: 0 0 auto; padding: 4px 8px; font-size: 11px; }
+
+  /* ================= broadcast skin ================= */
+  body { --a1: 59,130,246; --a2: 139,92,246; --panel: rgba(21, 25, 34, .86); }
+  body[data-mode="kws"] { --a1: 248,98,154; --a2: 255,150,110; }
+
+  /* motion background: transform-only animation so it stays light on the vision-mix PC */
+  .bg { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .bg .glow { position: absolute; width: 70vw; height: 70vw; border-radius: 50%; will-change: transform;
+    background: radial-gradient(closest-side, rgba(var(--a1), .26), rgba(var(--a1), 0)); }
+  .bg .g1 { left: -25vw; top: -30vw; animation: drift1 26s ease-in-out infinite alternate; }
+  .bg .g2 { right: -25vw; top: 5vh; background: radial-gradient(closest-side, rgba(var(--a2), .2), rgba(var(--a2), 0)); animation: drift2 32s ease-in-out infinite alternate; }
+  .bg .g3 { left: 20vw; bottom: -45vw; animation: drift3 38s ease-in-out infinite alternate; }
+  .bg .stripes { position: absolute; top: 0; bottom: 0; left: -240px; right: 0;
+    background: repeating-linear-gradient(115deg, transparent 0 70px, rgba(var(--a1), .055) 70px 72px, transparent 72px 110px, rgba(255,255,255,.022) 110px 140px, transparent 140px 180px);
+    background-size: 100% 100%; animation: slide 14s linear infinite; }
+  @keyframes drift1 { to { transform: translate(22vw, 14vh) scale(1.15); } }
+  @keyframes drift2 { to { transform: translate(-18vw, 22vh) scale(.85); } }
+  @keyframes drift3 { to { transform: translate(14vw, -16vh) scale(1.2); } }
+  @keyframes slide { to { transform: translateX(198.6px); } }   /* one stripe period: 180px / sin(115deg) */
+
+  /* navbar */
+  header.nav { background: rgba(11, 13, 19, .88); border-bottom: 0; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  header.nav::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: linear-gradient(90deg, rgba(var(--a1),0), rgb(var(--a1)), rgb(var(--a2)), rgba(var(--a1),0)) 0 0 / 50% 100%;
+    animation: sweep 6s linear infinite; }
+  @keyframes sweep { from { background-position: -100% 0; } to { background-position: 200% 0; } }
+  .nav .brand { gap: 10px; }
+  .nav .brand .logo { width: 38px; height: 38px; filter: drop-shadow(0 0 8px rgba(var(--a1), .65)); }
+  .nav .brand h1 { font-weight: 800; letter-spacing: 1.5px; line-height: 1.15;
+    background: linear-gradient(90deg, #fff 40%, rgb(var(--a1))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .nav .brand .sub { display: flex; align-items: center; gap: 6px; }
+  .nav .brand .dot { width: 8px; height: 8px; }
+  .dot.on { animation: blink 2s ease-in-out infinite; }
+  .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; margin-left: 2px; }
+  .eq i { width: 2px; height: 100%; background: rgb(var(--a1)); transform-origin: bottom; animation: eq 1.1s ease-in-out infinite alternate; }
+  .eq i:nth-child(2) { animation-delay: -.7s; } .eq i:nth-child(3) { animation-delay: -.35s; } .eq i:nth-child(4) { animation-delay: -.9s; }
+  @keyframes eq { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+  @keyframes blink { 50% { opacity: .45; } }
+
+  /* panels and cards */
+  section, details { border-color: rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 10px 30px rgba(0,0,0,.3); animation: rise .45s ease both; }
+  h2 { display: flex; align-items: center; gap: 8px; color: #c5ccdb; }
+  h2::before { content: ''; width: 3px; height: 13px; border-radius: 2px; background: linear-gradient(rgb(var(--a1)), rgb(var(--a2))); }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  button { transition: background .15s, filter .15s, transform .08s, border-color .15s; }
+  button:active { transform: scale(.97); }
+  #sec-scenes .scene:hover { border-color: rgba(var(--a1), .55); }
+  #sec-scenes .scene.live, #sec-scenes .scene.live:hover { border-color: var(--c); animation: onair 1.8s ease-in-out infinite; }
+  @keyframes onair { 50% { box-shadow: 0 0 0 1px var(--c), 0 0 28px -2px var(--c); } }
+  .scene.live .badge { animation: blink 1.4s ease-in-out infinite; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bg *, header.nav::after, .eq i, .dot.on, section, details, .scene.live, .scene.live .badge { animation: none !important; }
+  }
+
+  /* transitions / stingers */
+  .fxbar { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .fxrow { flex: 1 1 300px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .fxlbl { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  .fxbtns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .fxbtns button { padding: 8px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fxbtns button b { color: rgb(var(--a1)); margin-right: 2px; }
+  .fxbtns button:disabled { opacity: .4; cursor: default; transform: none; }
+  #fxEdit { align-self: flex-end; }
+  .fxset { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 6px 16px; }
+  .fxset[hidden] { display: none; }
+  .fxline { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .fxline > span { width: 84px; flex: none; color: var(--muted); }
+  .fxline select { flex: 1; min-width: 0; padding: 5px 8px; }
+  .fxline input[type=number] { width: 78px; flex: none; padding: 5px 8px; }
+  .fxline small { color: var(--muted); width: 40px; flex: none; }
+
+  /* even containers: the timer fills its card, both rows end level */
+  .wrap { max-width: 1900px; margin: 0 auto; }
+  @media (min-width: 1201px) {
+    body[data-pg="live"] #sec-timer { display: flex; flex-direction: column; }
+    #sec-timer .timer-display { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 72px; }
+    body[data-pg="live"] #sec-matchups { display: flex; flex-direction: column; }
+    body[data-pg="live"] #sec-matchups .mfootbar { margin-top: auto; padding-top: 10px; }
+    body[data-pg="live"] #sec-matchups .mpane.on { flex: 1; display: flex; flex-direction: column; }
+  }
+
+  /* scene card "⋮" menu */
+  #sec-scenes .scene { position: relative; }
+  #sec-scenes .scene .more { position: absolute; top: 6px; right: 6px; flex: none; width: 26px; height: 26px; padding: 0; font-size: 18px; line-height: 1; background: transparent; border-color: transparent; color: var(--muted); }
+  #sec-scenes .scene .more:hover { background: #262c3c; color: var(--text); }
+  .smenu { position: fixed; z-index: 60; width: 232px; padding: 10px; border-radius: 10px; background: #1a1f2b; border: 1px solid #343c4d; box-shadow: 0 18px 40px rgba(0,0,0,.55); }
+  .smenu[hidden] { display: none; }
+  .smenu label { display: block; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+  .smenu select { width: 100%; margin: 0 0 10px; padding: 6px 8px; font-size: 12px; }
+  .smenu-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .smenu-links button { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 0; font-size: 11px; }
+
+  /* ================= timer card ================= */
+  @font-face { font-family: 'TimerDigits'; src: url('/fonts/kic/KIC2025-Bold.ttf') format('truetype'); }
+  #sec-timer { display: flex; flex-direction: column; gap: 10px; }
+  #sec-timer h2 { margin: 0; }
+  .tstate { margin-left: auto; font-size: 10px; letter-spacing: 2px; font-weight: 800; padding: 3px 10px; border-radius: 99px; border: 1px solid rgba(255,255,255,.16); color: var(--muted); }
+  .tstate.running { color: #4ade80; border-color: rgba(74,222,128,.5); background: rgba(34,197,94,.12); }
+  .tstate.warn, .tstate.paused { color: #fbbf24; border-color: rgba(251,191,36,.5); background: rgba(245,158,11,.12); }
+  .tstate.done { color: #fb7185; border-color: rgba(251,113,133,.55); background: rgba(225,29,72,.16); animation: blink 1s ease-in-out infinite; }
+  .tface { --tc: rgb(var(--a1)); flex: 1; min-height: 130px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 12px;
+    background: radial-gradient(120% 120% at 50% 0%, rgba(var(--a1), .16), rgba(8, 10, 16, .55) 70%); border: 1px solid rgba(255,255,255,.09); box-shadow: inset 0 0 30px rgba(0,0,0,.35); }
+  .tface.running { --tc: #22c55e; } .tface.warn, .tface.paused { --tc: #f59e0b; } .tface.done { --tc: #e11d48; }
+  #sec-timer .timer-display { flex: none; display: flex; justify-content: center; padding: 0; font: 400 96px/1 'TimerDigits', Impact, sans-serif; color: #fff; text-shadow: 0 0 28px color-mix(in srgb, var(--tc) 60%, transparent); }
+  .timer-display span { display: block; text-align: center; }
+  .timer-display span.d { width: .44em; } .timer-display span.c { width: .26em; opacity: .75; }
+  .tface.done .timer-display { animation: blink 1s ease-in-out infinite; color: #fecdd3; }
+  .tbar { width: min(100%, 420px); height: 5px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+  .tbar i { display: block; width: 100%; height: 100%; background: var(--tc); transform-origin: left; transition: transform .2s linear; }
+  .tmain { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; }
+  .tmain button { height: 40px; letter-spacing: 1.5px; font-weight: 800; }
+  .tmain .go { background: linear-gradient(180deg, #22c55e, #15803d); border-color: transparent; color: #fff; box-shadow: 0 6px 18px rgba(34,197,94,.28); }
+  .tmain .go:hover { filter: brightness(1.1); }
+  .tpair { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+  .tpair label, #sec-timer .timer-set label { display: block; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .seg { display: flex; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; height: 34px; padding: 0 4px; background: rgba(255,255,255,.04); font-variant-numeric: tabular-nums; }
+  .seg button + button { border-left: 1px solid rgba(255,255,255,.08); }
+  .seg button:hover { background: rgba(255,255,255,.11); }
+  .seg button.on { background: rgba(var(--a1), .3); box-shadow: inset 0 -2px 0 rgb(var(--a1)); }
+  .seg button:active { transform: none; }
+  #sec-timer .timer-set { grid-template-columns: 1fr 1fr 110px; gap: 8px; margin: 0; align-items: end; }
+  #sec-timer .timer-set input, #sec-timer .timer-set button { height: 34px; padding-top: 0; padding-bottom: 0; }
+
+  /* ================= glass containers ================= */
+  body { --panel: rgba(23, 28, 40, .52); }
+  section, details { background: linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.012) 45%), var(--panel); border-color: rgba(255,255,255,.11); border-radius: 14px; }
+  #sec-scenes .scene, .side, .mcard { background: rgba(9, 12, 20, .46); border-color: rgba(255,255,255,.09); }
+  #sec-scenes .scene.live { border-color: var(--c); }
+  input, select { background: rgba(6, 8, 14, .6); border-color: rgba(255,255,255,.1); }
+  select option { background: #141925; }
+  button { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); }
+  button:hover { background: rgba(255,255,255,.12); }
+  button.take { background: var(--c, var(--live)); border-color: transparent; }
+  button.take:hover { background: var(--c, var(--live)); }
+  button.danger { background: rgba(225,29,72,.2); border-color: rgba(225,29,72,.4); }
+  .modes button.on[data-m="kic"] { background: #3b82f6; border-color: #3b82f6; }
+  .modes button.on[data-m="kws"] { background: #f8629a; border-color: #f8629a; }
+  .mtabs button.on { background: var(--accent); }
+  button.pvw { background: transparent; border-color: var(--ok); }
+  button.pvw.on { background: var(--ok); }
+  #sec-scenes .scene .more { background: transparent; border-color: transparent; }
+  header.nav { background: rgba(11, 13, 19, .78); }
 </style>
 <script>
 window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
 <script src="/hub.js"></script>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><div class="stripes"></div></div>
 <header class="nav">
-  <div class="brand"><span class="dot" id="dot"></span><h1>HTML GFX CONTROL</h1><span id="conn">connecting…</span></div>
+  <div class="brand">
+    <img class="logo" src="/logo.svg" alt="">
+    <div>
+      <h1>GFX CONTROL</h1>
+      <div class="sub"><span class="dot" id="dot"></span><span id="conn">connecting…</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+    </div>
+  </div>
+  <!-- broadcast server -->
   <nav id="navLinks">
     <a href="#live" data-pg="live">On air</a>
     <a href="#match" data-pg="match">Match-ups</a>
@@ -290,6 +443,12 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
           <div class="preview" id="preview"><iframe src="/output" title="Program output"></iframe></div>
         </div>
       </div>
+      <div class="fxbar">
+        <div class="fxrow"><span class="fxlbl">Transition</span><div class="fxbtns" id="fxT"></div></div>
+        <div class="fxrow"><span class="fxlbl">Stinger</span><div class="fxbtns" id="fxS"></div></div>
+        <button class="sm ghost" id="fxEdit" title="Set up the transitions and stingers">⚙ Set up</button>
+      </div>
+      <div class="fxset" id="fxSet" hidden></div>
     </section>
     <section id="sec-scenes" data-page="live">
       <h2>Fullscreen</h2>
@@ -315,29 +474,34 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
 
   <div class="col-right">
     <section id="sec-timer" data-page="live">
-      <h2>Countdown timer</h2>
-      <div class="timer-display" id="timerDisplay">--:--</div>
-      <div class="row">
-        <button class="take" style="--c:#16a34a" onclick="api('/api/timer/start')">START</button>
-        <button onclick="api('/api/timer/pause')">PAUSE</button>
-        <button onclick="api('/api/timer/reset')">RESET</button>
+      <h2>Countdown timer <span class="tstate" id="timerState">READY</span></h2>
+      <div class="tface" id="timerFace">
+        <div class="timer-display" id="timerDisplay">--:--</div>
+        <div class="tbar"><i id="timerBar"></i></div>
       </div>
-      <div class="row" style="margin-top:6px">
-        <button onclick="api('/api/timer/add?sec=-60')">−1:00</button>
-        <button onclick="api('/api/timer/add?sec=-10')">−0:10</button>
-        <button onclick="api('/api/timer/add?sec=10')">+0:10</button>
-        <button onclick="api('/api/timer/add?sec=60')">+1:00</button>
+      <div class="tmain">
+        <button class="go" onclick="api('/api/timer/start')">▶&nbsp; START</button>
+        <button onclick="api('/api/timer/pause')">❚❚&nbsp; PAUSE</button>
+        <button onclick="api('/api/timer/reset')">↺&nbsp; RESET</button>
       </div>
-      <div class="row" style="margin-top:6px">
-        <button onclick="api('/api/timer/set?min=3')">3:00</button>
-        <button onclick="api('/api/timer/set?min=5')">5:00</button>
-        <button onclick="api('/api/timer/set?min=10')">10:00</button>
-        <button onclick="api('/api/timer/set?min=15')">15:00</button>
+      <div class="tpair">
+        <div>
+          <label>Adjust</label>
+          <div class="seg">
+            <button onclick="api('/api/timer/add?sec=-60')">−1:00</button><button onclick="api('/api/timer/add?sec=-10')">−0:10</button><button onclick="api('/api/timer/add?sec=10')">+0:10</button><button onclick="api('/api/timer/add?sec=60')">+1:00</button>
+          </div>
+        </div>
+        <div>
+          <label>Presets</label>
+          <div class="seg" id="timerPresets">
+            <button data-min="3" onclick="api('/api/timer/set?min=3')">3:00</button><button data-min="5" onclick="api('/api/timer/set?min=5')">5:00</button><button data-min="10" onclick="api('/api/timer/set?min=10')">10:00</button><button data-min="15" onclick="api('/api/timer/set?min=15')">15:00</button>
+          </div>
+        </div>
       </div>
       <div class="timer-set">
         <div><label>Minutes</label><input id="tMin" type="number" min="0" value="5"></div>
         <div><label>Seconds</label><input id="tSec" type="number" min="0" max="59" value="0"></div>
-        <div><label>&nbsp;</label><button onclick="setTimer()">SET</button></div>
+        <button onclick="setTimer()">SET TIME</button>
       </div>
     </section>
     <section id="sec-matchups" data-page="live match">
@@ -436,6 +600,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     $('pvwName').textContent = pv ? pv.label : 'nothing selected';
     $('pvwTake').disabled = $('pvwReplay').disabled = !pv;
     $('pvwTake').style.opacity = $('pvwReplay').style.opacity = pv ? '' : '.4';
+    if (typeof fxFiles !== 'undefined') renderFx();
     const live = state.scenes.filter(s => s.visible).map(s => s.label);
     $('pgmName').textContent = live.length ? live.join(' + ') : 'nothing on air';
   }
@@ -481,10 +646,63 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       pvw.onclick = () => setPreview(s.name === pvwScene ? '' : s.name);
       show.onclick = () => api(`/api/scenes/${encodeURIComponent(s.name)}/show`);
       hide.onclick = () => api(`/api/scenes/${encodeURIComponent(s.name)}/hide`);
+      const more = document.createElement('button');
+      more.className = 'more'; more.textContent = '⋮'; more.title = 'Bitfocus Companion links';
+      more.onclick = e => { e.stopPropagation(); openSceneMenu(s, more); };
+      card.appendChild(more);
       el.appendChild(card);
     }
     if (!elLt.children.length) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'No lower thirds yet.'; elLt.appendChild(p); }
   }
+
+  // ---- per-scene "⋮" menu: transition + Companion links ----
+  // The popup lives on <body>, so it stays open while the cards re-render on every state update.
+  const sceneMenu = document.createElement('div');
+  sceneMenu.className = 'smenu'; sceneMenu.hidden = true;
+  document.body.appendChild(sceneMenu);
+  let menuFor = '';
+  const closeSceneMenu = () => { sceneMenu.hidden = true; menuFor = ''; };
+  const sceneFx = () => { try { return JSON.parse((state.data || {}).scene_fx || '{}'); } catch (e) { return {}; } };
+  const COPY_ICON = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+  function openSceneMenu(s, btn) {
+    if (menuFor === s.name) return closeSceneMenu();
+    menuFor = s.name;
+    const ips = (state.server && state.server.ips) || [];
+    const port = (state.server && state.server.port) || location.port;
+    const base = ips.length ? `http://${ips[0]}:${port}` : location.origin;
+    const el = (tag, props) => Object.assign(document.createElement(tag), props || {});
+    sceneMenu.innerHTML = '';
+
+    // which transition SHOW uses for this scene
+    const cfg = fxCfg(), pick = el('select');
+    pick.append(el('option', { value: '', textContent: 'Default' }));
+    cfg.t.forEach((x, i) => pick.append(el('option', { value: 't' + (i + 1), textContent: 'Transition ' + (i + 1) + ' · ' + (FX_TYPES.find(t => t[0] === x.type) || FX_TYPES[0])[1] })));
+    cfg.s.forEach((x, i) => pick.append(el('option', { value: 's' + (i + 1), textContent: 'Stinger ' + (i + 1) + (x.file ? ' · ' + x.file.replace(/\.[^.]+$/, '') : ' (empty)'), disabled: !x.file })));
+    pick.value = sceneFx()[s.name] || '';
+    pick.onchange = () => {
+      const all = sceneFx();
+      if (pick.value) all[s.name] = pick.value; else delete all[s.name];
+      state.data.scene_fx = JSON.stringify(all);
+      api('/api/data', post({ scene_fx: state.data.scene_fx }));
+    };
+
+    const links = el('div', { className: 'smenu-links' });
+    for (const [label, action] of [['Show', 'show'], ['Hide', 'hide'], ['Toggle', 'toggle']]) {
+      const url = `${base}/api/scenes/${encodeURIComponent(s.name)}/${action}`;
+      const b = el('button', { title: 'Copy ' + url, innerHTML: COPY_ICON + '<span>' + label + '</span>' });
+      b.onclick = () => { copy(url); b.lastChild.textContent = 'Copied'; setTimeout(() => b.lastChild.textContent = label, 1000); };
+      links.append(b);
+    }
+    sceneMenu.append(el('label', { textContent: 'Transition on SHOW' }), pick, el('label', { textContent: 'Copy Companion link' }), links);
+    sceneMenu.hidden = false;
+    const r = btn.getBoundingClientRect(), w = sceneMenu.offsetWidth, h = sceneMenu.offsetHeight;
+    sceneMenu.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
+    sceneMenu.style.top = (r.bottom + h + 8 > innerHeight && r.top - h - 6 > 0 ? r.top - h - 6 : r.bottom + 6) + 'px';
+  }
+  document.addEventListener('click', e => { if (!sceneMenu.hidden && !sceneMenu.contains(e.target)) closeSceneMenu(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSceneMenu(); });
+  addEventListener('scroll', closeSceneMenu, { passive: true });
+  addEventListener('resize', closeSceneMenu);
 
   // ---- timer ----
   function renderTimer() {
@@ -494,9 +712,19 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     const total = Math.ceil(ms / 1000);
     const hh = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
     const pad = n => String(n).padStart(2, '0');
-    const d = $('timerDisplay');
-    d.textContent = hh ? `${hh}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
-    d.className = 'timer-display' + (ms <= 0 ? ' done' : t.running ? ' running' : '');
+    // fixed-width digit cells, rebuilt only when the text changes
+    const d = $('timerDisplay'), text = hh ? `${hh}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    if (d.dataset.t !== text) {
+      d.dataset.t = text; d.textContent = '';
+      for (const ch of text) { const el = document.createElement('span'); el.className = ch === ':' ? 'c' : 'd'; el.textContent = ch; d.appendChild(el); }
+    }
+    const paused = !t.running && ms > 0 && ms < t.duration;
+    const mode = ms <= 0 ? 'done' : t.running ? (ms <= 60000 ? 'running warn' : 'running') : paused ? 'paused' : 'ready';
+    $('timerFace').className = 'tface ' + mode;
+    $('timerState').textContent = ms <= 0 ? 'TIME UP' : t.running ? 'RUNNING' : paused ? 'PAUSED' : 'READY';
+    $('timerState').className = 'tstate ' + mode;
+    $('timerBar').style.transform = 'scaleX(' + (t.duration ? Math.min(1, ms / t.duration) : 0) + ')';
+    document.querySelectorAll('#timerPresets button').forEach(x => x.classList.toggle('on', Number(x.dataset.min) * 60000 === t.duration));
   }
   setInterval(renderTimer, 100);
 
@@ -518,6 +746,8 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       rows.push(['', `/api/scenes/${s.name}/hide`]);
     }
     rows.push(['Clear all', '/api/hide-all']);
+    rows.push(['Transition 1-4', '/api/transition/t1?scene=tvc']);
+    rows.push(['Stinger 1-4', '/api/transition/s1?scene=tvc']);
     rows.push(['Timer start', '/api/timer/start']);
     rows.push(['Timer start 5 min', '/api/timer/start?min=5']);
     rows.push(['Timer pause', '/api/timer/pause']);
@@ -815,6 +1045,69 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     l3renderLists();
   }
 
+  // ---- transitions & stingers ----
+  const FX_DEF = {
+    t: [{ type: 'cut', ms: 0 }, { type: 'fade', ms: 500 }, { type: 'wipe', ms: 600 }, { type: 'slide', ms: 600 }],
+    s: [{ file: '', cut: 500 }, { file: '', cut: 500 }, { file: '', cut: 500 }, { file: '', cut: 500 }],
+  };
+  const FX_TYPES = [['cut', 'Cut'], ['fade', 'Fade'], ['slide', 'Slide'], ['wipe', 'Wipe'], ['zoom', 'Zoom']];
+  let fxFiles = [], fxSig = '';
+  function fxCfg() {
+    let saved = {};
+    try { saved = JSON.parse((state.data || {}).fx_config || '{}'); } catch (e) {}
+    return { t: FX_DEF.t.map((d, i) => Object.assign({}, d, (saved.t || [])[i])), s: FX_DEF.s.map((d, i) => Object.assign({}, d, (saved.s || [])[i])) };
+  }
+  const fxSave = cfg => api('/api/data', post({ fx_config: JSON.stringify(cfg) }));
+  async function fxFire(slot) {
+    if (!pvwScene) return;
+    const r = await fetch('/api/transition/' + slot + '?scene=' + encodeURIComponent(pvwScene));
+    if (!r.ok) alert((await r.json()).error);
+  }
+  function fxLoadFiles() {
+    return fetch('/api/stingers').then(r => r.json()).then(j => { fxFiles = j.files || []; fxSig = ''; renderFx(); }).catch(() => {});
+  }
+  function renderFx() {
+    const cfg = fxCfg(), el = (tag, props) => Object.assign(document.createElement(tag), props || {});
+    for (const [kind, id] of [['t', 'fxT'], ['s', 'fxS']]) {
+      const box = $(id);
+      if (!box.children.length) for (let i = 0; i < 4; i++) box.append(el('button', { onclick: () => fxFire(kind + (i + 1)) }));
+      [...box.children].forEach((b, i) => {
+        const x = cfg[kind][i];
+        const label = kind === 't' ? (FX_TYPES.find(t => t[0] === x.type) || FX_TYPES[0])[1] : (x.file ? x.file.replace(/\.[^.]+$/, '') : 'empty');
+        b.innerHTML = '<b>' + (i + 1) + '</b> <span></span>'; b.lastChild.textContent = label;
+        b.disabled = !pvwScene || (kind === 's' && !x.file);
+        b.title = !pvwScene ? 'Press PVW on a scene first' : 'Take the previewed scene with ' + (kind === 't' ? 'Transition ' : 'Stinger ') + (i + 1);
+      });
+    }
+    const set = $('fxSet'), sig = JSON.stringify([cfg, fxFiles]);
+    if (set.hidden || sig === fxSig || set.contains(document.activeElement)) return;
+    fxSig = sig; set.innerHTML = '';
+    const select = (opts, value, on) => { const s = el('select', { onchange: () => on(s.value) }); opts.forEach(([v, t]) => s.append(el('option', { value: v, textContent: t }))); s.value = value; return s; };
+    const number = (value, on) => { const n = el('input', { type: 'number', min: 0, step: 50, value }); n.onchange = () => on(Number(n.value)); n.onkeydown = e => { if (e.key === 'Enter') n.blur(); }; return n; };
+    cfg.t.forEach((x, i) => {
+      const row = el('div', { className: 'fxline' });
+      row.append(el('span', { textContent: 'Transition ' + (i + 1) }), select(FX_TYPES, x.type, v => { x.type = v; fxSave(cfg); }), number(x.ms, v => { x.ms = v; fxSave(cfg); }), el('small', { textContent: 'ms' }));
+      set.append(row);
+    });
+    cfg.s.forEach((x, i) => {
+      const row = el('div', { className: 'fxline' });
+      const pick = el('input', { type: 'file', accept: '.webm,.mp4', hidden: true });
+      pick.onchange = async () => {
+        const f = pick.files[0]; if (!f) return;
+        const r = await fetch('/api/stingers/upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f });
+        const j = await r.json(); if (!r.ok) return alert(j.error);
+        x.file = j.file; await fxSave(cfg); document.activeElement.blur(); fxLoadFiles();
+      };
+      const up = el('button', { className: 'sm', textContent: 'Browse…', onclick: () => pick.click() });
+      row.append(el('span', { textContent: 'Stinger ' + (i + 1) }),
+        select([['', '— no video —'], ...fxFiles.map(f => [f, f])], x.file, v => { x.file = v; fxSave(cfg); }),
+        number(x.cut, v => { x.cut = v; fxSave(cfg); }), el('small', { textContent: 'ms cut' }), up, pick);
+      set.append(row);
+    });
+  }
+  $('fxEdit').onclick = () => { $('fxSet').hidden = !$('fxSet').hidden; fxSig = ''; fxLoadFiles(); renderFx(); };
+  fxLoadFiles();
+
   // ---- live connection ----
   GFXHub.onStatus(on => {
     $('dot').classList.toggle('on', on);
@@ -833,6 +1126,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     renderTimer();
     renderTvc();
     renderL3();
+    renderFx();
     const k = state.scenes.map(x => x.name).join() + (state.server ? state.server.ips.join() : '');
     if (k !== apiKey) { apiKey = k; renderApi(); }
   });

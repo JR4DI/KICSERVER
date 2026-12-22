@@ -7,11 +7,13 @@
      Add this ONE browser source (1920x1080) in OBS / vMix / Wirecast. -->
 <style>
   html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  video#stinger { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; z-index: 9999; display: none; pointer-events: none; }
   iframe { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; border: 0; background: transparent; }
 </style>
 <script src="/hub.js"></script>
 </head>
 <body>
+<video id="stinger" playsinline preload="auto"></video>
 <script>
   let current = '';
   function build(scenes) {
@@ -24,12 +26,46 @@
       const f = document.createElement('iframe');
       f.src = '/scenes/' + encodeURIComponent(s.name) + '/';
       f.style.zIndex = i + 1;
+      f.dataset.scene = s.name;
       f.setAttribute('allow', 'autoplay');
       document.body.appendChild(f);
     });
   }
+  // ---- transitions & stingers ----
+  const video = document.getElementById('stinger');
+  let preview = false;
+  try { preview = !!window.parent.GFX_PREVIEW; } catch (e) {}
+  const done = () => { video.style.display = 'none'; };
+  video.onended = video.onerror = done;
+
+  const FRAMES = {
+    fade:  [{ opacity: 0 }, { opacity: 1 }],
+    slide: [{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }],
+    wipe:  [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }],
+    zoom:  [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
+  };
+  let lastFx = null;
+  function playFx(fx) {
+    if (lastFx === null) { lastFx = fx ? fx.id : 0; return; }   // never replay an old one after a reload
+    if (!fx || fx.id === lastFx) return;
+    lastFx = fx.id;
+    if (fx.kind === 'stinger') {
+      video.src = '/stingers/' + encodeURIComponent(fx.file);
+      video.muted = preview;
+      video.style.display = 'block';
+      video.play().catch(() => { video.muted = true; video.play().catch(done); });
+      return;
+    }
+    const f = document.querySelector('iframe[data-scene="' + fx.scene + '"]');
+    if (!f || !fx.ms || !FRAMES[fx.type] || !f.animate) return;
+    const z = f.style.zIndex;
+    f.style.zIndex = 500;                                          // incoming scene above the outgoing one
+    const a = f.animate(FRAMES[fx.type], { duration: fx.ms, easing: 'ease-in-out', fill: 'backwards' });
+    a.onfinish = a.oncancel = () => { f.style.zIndex = z; };
+  }
+
   // rebuild only when the scene list changes (new scene folder added, etc.)
-  GFXHub.subscribe(state => build(state.scenes || []));
+  GFXHub.subscribe(state => { build(state.scenes || []); playFx(state.fx); });
 </script>
 </body>
 </html>

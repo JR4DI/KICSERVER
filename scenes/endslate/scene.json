@@ -4,5 +4,6 @@
   "layer": 20,
   "order": 8,
   "color": "#64748b",
-  "type": "fullscreen"
+  "type": "fullscreen",
+  "hidden": true
 }
