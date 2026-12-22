@@ -544,6 +544,54 @@
     #sec-scenes h2 { margin-bottom: 8px; }
     #sec-scenes h2 + .scenes + h2 { margin-top: 12px !important; }
   }
+
+  /* ================= vMix-style switcher between the two monitors ================= */
+  #sec-monitors .monitors { grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .monitors .fxbar { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 4px; margin: 38px 0 0; min-width: 0; }
+  .monitors .fxbar > button { flex: none; height: 28px; padding: 0 4px; font-size: 12px; white-space: nowrap; }
+  .monitors .fxbar #pvwTake { height: 32px; font-weight: 800; letter-spacing: .5px; }
+  .monitors .fxbar #fxEdit { align-self: stretch; font-size: 11px; }
+  .monitors .fxbtns { display: flex; flex-direction: column; gap: 4px; }
+  .monitors .fxbtns button { flex: none; height: 28px; padding: 0 4px; font-size: 12px; }
+  .monitors .fxbar .fxlbl { text-align: center; margin-top: 2px; }
+  .monitors .fxbtns.stingers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+  .monitors .fxbtns.stingers button { padding: 0; }
+  .monitors .fxbtns.stingers button b { margin: 0; }
+  .monitors .fxbtns.stingers button span { display: none; }
+  @container (max-width: 820px) {
+    #sec-monitors .monitors { grid-template-columns: minmax(0, 1fr); }
+    .monitors .fxbar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; margin: 2px 0; }
+    .monitors .fxbar > button, .monitors .fxbar #fxEdit { align-self: center; padding: 0 12px; }
+    .monitors .fxbtns { flex-direction: row; }
+    .monitors .fxbtns button { padding: 0 10px; }
+    .monitors .fxbtns.stingers { width: 130px; }
+  }
+
+  .monitors .l3pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+  .monitors .l3pads button { height: 26px; padding: 0; font-size: 12px; font-weight: 800; }
+  .monitors .l3pads button.on { background: var(--ok); border-color: var(--ok); color: #04130a; }
+  .monitors .fxbar { gap: 3px; }
+  .monitors .fxbar > button, .monitors .fxbtns button { height: 26px; }
+  .monitors .fxbar #pvwTake { height: 30px; }
+  .monitors .fxbtns { gap: 3px; }
+  @container (max-width: 820px) { .monitors .l3pads { width: 130px; } }
+
+  .monitors .split { display: flex; gap: 1px; }
+  .monitors .split .go { flex: 1; min-width: 0; border-radius: 6px 0 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .monitors .split .dd { flex: none; width: 24px; padding: 0; border-radius: 0 6px 6px 0; }
+  .monitors .fxbtns.stingers, .monitors .l3pads { margin-top: 5px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.1); }
+  .monitors .fxbtns.stingers button { height: 26px; font-size: 11px; font-weight: 700; }
+  .fxmenu { position: fixed; z-index: 60; width: 170px; max-height: calc(100vh - 16px); overflow: auto; padding: 5px; border-radius: 8px; background: #1a1f2b; border: 1px solid #343c4d; box-shadow: 0 18px 40px rgba(0,0,0,.55); display: flex; flex-direction: column; gap: 1px; }
+  .fxmenu[hidden] { display: none; }
+  .fxmenu button { flex: none; text-align: left; padding: 6px 10px; font-size: 12px; border: 0; background: transparent; }
+  .fxmenu button:hover:not(:disabled) { background: rgba(255,255,255,.1); }
+  .fxmenu button.on { background: rgba(var(--a1), .3); }
+  .fxmenu button:disabled { opacity: .4; cursor: default; }
+  .fxmenu hr { width: 100%; border: 0; border-top: 1px solid rgba(255,255,255,.1); margin: 3px 0; }
+  @container (max-width: 820px) {
+    .monitors .split .go { min-width: 58px; }
+    .monitors .fxbtns.stingers, .monitors .l3pads { margin: 0; padding: 0; border: 0; }
+  }
 </style>
 <script>
 window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
@@ -581,21 +629,22 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
           <div class="mon-head">
             <span class="lbl">PREVIEW</span><span class="what" id="pvwName">nothing selected</span><span class="spacer"></span>
             <button class="sm" id="pvwReplay" title="Play the scene's intro animation again" onclick="replayPreview()">↻ Replay</button>
-            <button class="sm take" id="pvwTake" style="--c:#e11d48" title="Put the previewed scene on air" onclick="takePreview()">TAKE ▶</button>
           </div>
           <div class="preview" id="pvwBox">
             <div class="empty" id="pvwEmpty">Press <b>&nbsp;PVW&nbsp;</b> on a scene to check it here.<br>Nothing goes on air until you press TAKE or SHOW.</div>
           </div>
         </div>
+        <div class="fxbar">
+          <button class="take" id="pvwTake" style="--c:#e11d48" title="Put the previewed scene on air" onclick="takePreview()">TAKE ▶</button>
+          <div class="fxbtns" id="fxT" aria-label="Transitions"></div>
+          <div class="fxbtns stingers" id="fxS"></div>
+          <div class="l3pads" id="l3pads"></div>
+          <button id="fxEdit" title="Set up the transitions and stingers">⚙ Set up</button>
+        </div>
         <div class="mon-pgm">
           <div class="mon-head"><span class="lbl">PROGRAM</span><span class="what" id="pgmName">—</span></div>
           <div class="preview" id="preview"><iframe src="/output" title="Program output"></iframe></div>
         </div>
-      </div>
-      <div class="fxbar">
-        <div class="fxrow"><span class="fxlbl">Transition</span><div class="fxbtns" id="fxT"></div></div>
-        <div class="fxrow"><span class="fxlbl">Stinger</span><div class="fxbtns" id="fxS"></div></div>
-        <button class="sm ghost" id="fxEdit" title="Set up the transitions and stingers">⚙ Set up</button>
       </div>
     </section>
     <section id="sec-scenes" data-page="live">
@@ -771,10 +820,25 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   }
   document.querySelectorAll('#modes button').forEach(b => b.onclick = () => api('/api/data', post({ gfx_mode: b.dataset.m })));
 
+  // numbered lower-third keys (like vMix overlay buttons): press to toggle, green = on air
+  function renderL3Pads(mode) {
+    const list = state.scenes.filter(s => s.type === 'lowerthird' && (!s.set || s.set === mode || s.visible));
+    $('l3pads').replaceChildren(...list.map((s, i) => {
+      const b = document.createElement('button');
+      b.textContent = i + 1;
+      b.className = s.visible ? 'on' : '';
+      b.title = s.label + (s.visible ? ' - on air, press to hide' : ' - press to show');
+      b.setAttribute('aria-pressed', s.visible ? 'true' : 'false');
+      b.onclick = () => api(`/api/scenes/${encodeURIComponent(s.name)}/toggle`);
+      return b;
+    }));
+  }
+
   function renderScenes() {
     const mode = applyMode();
     const elFull = $('scenes'), elLt = $('scenesLt');
     elFull.innerHTML = ''; elLt.innerHTML = '';
+    renderL3Pads(mode);
     for (const s of state.scenes) {
       if (s.set && s.set !== mode && !s.visible) continue;   // other tournament: hidden unless still on air
       const el = s.type === 'lowerthird' ? elLt : elFull;
@@ -1182,7 +1246,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     t: [{ type: 'cut', ms: 0 }, { type: 'fade', ms: 500 }, { type: 'wipe', ms: 600 }, { type: 'slide', ms: 600 }],
     s: [{ file: '', cut: 500 }, { file: '', cut: 500 }, { file: '', cut: 500 }, { file: '', cut: 500 }],
   };
-  const FX_TYPES = [['cut', 'Cut'], ['fade', 'Fade'], ['slide', 'Slide'], ['wipe', 'Wipe'], ['zoom', 'Zoom']];
+  const FX_TYPES = [['cut', 'Cut'], ['fade', 'Fade'], ['slide', 'Slide'], ['wipe', 'Wipe'], ['zoom', 'Zoom'], ['s1', 'Stinger 1'], ['s2', 'Stinger 2'], ['s3', 'Stinger 3'], ['s4', 'Stinger 4']];
   let fxFiles = [], fxSig = '';
   function fxCfg() {
     let saved = {};
@@ -1198,19 +1262,63 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   function fxLoadFiles() {
     return fetch('/api/stingers').then(r => r.json()).then(j => { fxFiles = j.files || []; fxSig = ''; renderFx(); }).catch(() => {});
   }
+  // the list behind a transition's arrow
+  const fxMenu = document.createElement('div');
+  fxMenu.className = 'fxmenu'; fxMenu.hidden = true;
+  document.body.appendChild(fxMenu);
+  function openFxMenu(i, btn) {
+    if (!fxMenu.hidden && fxMenu.dataset.i === String(i)) { fxMenu.hidden = true; return; }
+    const cfg = fxCfg(); fxMenu.dataset.i = i; fxMenu.innerHTML = '';
+    for (const [value, label] of FX_TYPES) {
+      const item = document.createElement('button');
+      const empty = /^s[1-4]$/.test(value) && !(cfg.s[Number(value[1]) - 1] || {}).file;
+      item.textContent = label + (empty ? ' (no video)' : '');
+      item.disabled = empty;
+      item.className = cfg.t[i].type === value ? 'on' : '';
+      if (value === 's1') fxMenu.append(document.createElement('hr'));
+      item.onclick = async () => {
+        fxMenu.hidden = true;
+        cfg.t[i].type = value;
+        if (!cfg.t[i].ms) cfg.t[i].ms = 500;
+        state.data.fx_config = JSON.stringify(cfg);
+        renderFx(); await fxSave(cfg);
+      };
+      fxMenu.append(item);
+    }
+    fxMenu.hidden = false;
+    const r = btn.getBoundingClientRect(), w = fxMenu.offsetWidth, h = fxMenu.offsetHeight;
+    fxMenu.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
+    fxMenu.style.top = Math.max(8, Math.min(r.bottom + 4, innerHeight - h - 8)) + 'px';
+  }
+  document.addEventListener('click', e => { if (!fxMenu.hidden && !fxMenu.contains(e.target)) fxMenu.hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fxMenu.hidden = true; });
+  addEventListener('resize', () => { fxMenu.hidden = true; });
+
   function renderFx() {
     const cfg = fxCfg(), el = (tag, props) => Object.assign(document.createElement(tag), props || {});
-    for (const [kind, id] of [['t', 'fxT'], ['s', 'fxS']]) {
-      const box = $(id);
-      if (!box.children.length) for (let i = 0; i < 4; i++) box.append(el('button', { onclick: () => fxFire(kind + (i + 1)) }));
-      [...box.children].forEach((b, i) => {
-        const x = cfg[kind][i];
-        const label = kind === 't' ? (FX_TYPES.find(t => t[0] === x.type) || FX_TYPES[0])[1] : (x.file ? x.file.replace(/\.[^.]+$/, '') : 'empty');
-        b.innerHTML = '<b>' + (i + 1) + '</b> <span></span>'; b.lastChild.textContent = label;
-        b.disabled = !pvwScene || (kind === 's' && !x.file);
-        b.title = !pvwScene ? 'Press PVW on a scene first' : 'Take the previewed scene with ' + (kind === 't' ? 'Transition ' : 'Stinger ') + (i + 1);
-      });
+    // transitions: split buttons (press = take, arrow = choose the effect), vMix style
+    const tbox = $('fxT');
+    if (!tbox.children.length) for (let i = 0; i < 4; i++) {
+      const go = el('button', { className: 'go', onclick: () => fxFire('t' + (i + 1)) });
+      const more = el('button', { className: 'dd', textContent: '▾', title: 'Choose the effect for transition ' + (i + 1) });
+      more.onclick = e => { e.stopPropagation(); openFxMenu(i, more); };
+      tbox.append(el('div', { className: 'split' }));
+      tbox.lastChild.append(go, more);
     }
+    [...tbox.children].forEach((w, i) => {
+      const x = cfg.t[i], go = w.firstChild;
+      go.textContent = (FX_TYPES.find(t => t[0] === x.type) || FX_TYPES[0])[1];
+      const empty = /^s[1-4]$/.test(x.type) && !(cfg.s[Number(x.type[1]) - 1] || {}).file;
+      go.disabled = !pvwScene || empty;
+      go.title = empty ? 'This stinger has no video yet' : !pvwScene ? 'Press PVW on a scene first' : 'Take the previewed scene with ' + go.textContent;
+    });
+    const sbox = $('fxS');
+    if (!sbox.children.length) for (let i = 0; i < 4; i++) sbox.append(el('button', { textContent: 'S' + (i + 1), onclick: () => fxFire('s' + (i + 1)) }));
+    [...sbox.children].forEach((btn, i) => {
+      const f = cfg.s[i].file;
+      btn.disabled = !pvwScene || !f;
+      btn.title = 'Stinger ' + (i + 1) + (f ? ' - ' + f : ' - no video yet');
+    });
     const set = $('fxSet'), sig = JSON.stringify([cfg, fxFiles]);
     if ($('setupModal').hidden || sig === fxSig || set.contains(document.activeElement)) return;
     fxSig = sig; set.innerHTML = '';

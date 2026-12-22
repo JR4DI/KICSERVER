@@ -86,6 +86,8 @@ function playScene(name, action) {
 // Take a scene on air with transition slot "t1".."t4" or stinger slot "s1".."s4".
 function runTransition(slot, name) {
   const kind = slot[0], i = Number(slot[1]) - 1, cfg = fxSlot(kind, i);
+  // a transition slot can be set to one of the stingers
+  if (kind === 't' && /^s[1-4]$/.test(cfg.type)) return runTransition(cfg.type, name);
   const scenes = scanScenes(), scene = scenes.find(s => s.name === name);
   if (!scene) return 'Unknown scene';
   const from = scene.group ? scenes.filter(s => s.group === scene.group && s.name !== name && visible[s.name]).map(s => s.name) : [];
