@@ -4,17 +4,7 @@
   "l3h_title": "BAKIT MAHAL ANG PATIS?",
   "l3h_sub": "asdasdeasdasdasdas",
   "k1_next": "0",
-<<<<<<< HEAD
-  "tvc_stage": "GROUP STAGE",
   "gfx_mode": "kws",
-  "k1_a": "HYVE"
-=======
-  "gfx_mode": "kic",
   "k1_a": "CE",
-<<<<<<< HEAD
   "scene_fx": "{\"endslate\":\"t2\"}"
-=======
-  "scene_fx": "{\"endslate\":\"t3\"}"
->>>>>>> 4617247d4171c31160b069d43399af9a2fb1ecfd
->>>>>>> 63f57f8c78a10091fcdb5d5f949e1f64501f2a50
 }
