@@ -75,9 +75,9 @@
 
   function formatMs(ms) {
     const t = Math.ceil(ms / 1000);
-    const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    const m = Math.floor(t / 60), s = t % 60;   // always MM:SS (minutes keep counting past 59)
     const pad = n => String(n).padStart(2, '0');
-    return h ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    return `${pad(m)}:${pad(s)}`;
   }
 
   function renderTimer() {
