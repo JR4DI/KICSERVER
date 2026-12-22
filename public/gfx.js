@@ -26,6 +26,7 @@
   let isVisible = null;
   let hideTimer = null;
   let timer = null;
+  let heldFx = 0, holdTimer = null;   // outgoing scene stays put while a mix transition covers it
 
   function setVisible(v, immediate) {
     if (forceShow) v = true;
@@ -111,6 +112,14 @@
       renderTimer();
       const me = (state.scenes || []).find(s => s.name === sceneName);
       const replaced = !!(me && !me.visible && me.group && (state.scenes || []).some(s => s.name !== me.name && s.group === me.group && s.visible));
+      const fx = state.fx;
+      if (me && me.visible) { clearTimeout(holdTimer); holdTimer = null; }
+      else if (holdTimer) return;
+      if (replaced && isVisible && fx && fx.kind === 'mix' && fx.ms && fx.id !== heldFx && fx.from.includes(sceneName)) {
+        heldFx = fx.id;
+        holdTimer = setTimeout(() => { holdTimer = null; setVisible(false, true); }, fx.ms);
+        return;
+      }
       setVisible(!!(me && me.visible), replaced);
     });
     addEventListener('pagehide', unsubscribe);

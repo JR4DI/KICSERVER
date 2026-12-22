@@ -2,71 +2,61 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Thank You / End Slate</title>
-<meta name="gfx-out-ms" content="700">
+<title>End Slate</title>
+<meta name="gfx-out-ms" content="0">
 <!--
-  END SLATE / THANK YOU FOR WATCHING  (fullscreen, 1920x1080 16:9) — Honda Street Jam
-  Same logo placement and halo as the Waiting screen.
-  Field: endslate_text (THANK YOU FOR WATCHING)
+  END SLATE  (fullscreen 1920x1080) — from KIC2026-E11-END SLIDE.psd
+  Art: assets/bg.jpg (all artwork), assets/logo.png, assets/mark-*.png, exported from the PSD.
+  Data fields (set from the scene's "⋮" menu; defaults live here):
+    end_line1 "SEE YOU"   end_line2 "TOMORROW"   end_footer "2026 HONOR OF KINGS INTERNATIONAL CHAMPIONSHIP"
 -->
-<link rel="stylesheet" href="/theme.css">
 <style>
-  .vignette {
-    position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
-    background:
-      radial-gradient(520px 420px at 50% 32%, rgba(2, 6, 18, .78), rgba(2, 6, 18, 0) 100%),
-      linear-gradient(180deg, rgba(2, 6, 18, 0) 55%, rgba(2, 6, 18, .5) 100%);
-  }
-  /* dark halo hugging the logo */
-  .logo-glow {
-    position: absolute; left: 952px; top: 330px; width: 860px; height: 760px; transform: translate(-50%, -50%);
-    pointer-events: none;
-    background: radial-gradient(closest-side, rgba(1, 4, 14, .92) 0%, rgba(1, 4, 14, .82) 45%, rgba(1, 4, 14, .45) 72%, rgba(1, 4, 14, 0) 100%);
-  }
-  /* logo at native size (554x538), same spot as the Waiting screen */
-  .logo { position: absolute; left: 675px; top: 47px; width: 554px; height: 538px; }
+  @font-face { font-family: 'KICDigits'; src: url('/fonts/kic/KIC2025-Bold.ttf') format('truetype'); font-display: block; }
+  @font-face { font-family: 'Radikal'; font-weight: 700; src: url('/fonts/kic/Radikal-Bold.otf') format('opentype'); font-display: block; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  .gfx-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #171a4a; visibility: hidden; }
+  .gfx-visible .gfx-stage { visibility: visible; }
+  .bg, .logo, .big, .foot { position: absolute; }
+  .bg { left: 0; top: 0; width: 1920px; height: 1080px; }
+  .logo { left: 0; top: 0; width: 280px; height: 150px; }
+  .big { left: 0; top: 0; overflow: visible; font-family: 'KICDigits', Impact, sans-serif; filter: drop-shadow(0 7px 12px rgba(10, 8, 45, .6)); }
+  .foot { right: 58px; top: 990px; display: flex; align-items: center; gap: 9px; font: 700 23.5px/28px 'Radikal', Arial, sans-serif; color: #fbe6ad; text-transform: uppercase; white-space: nowrap; text-shadow: 0 2px 6px rgba(10, 8, 45, .7); }
 
-  /* big brush line, rising slightly to the right like the key art */
-  .thanks {
-    position: absolute; left: 140px; width: 1640px; top: 650px; height: 230px;
-    display: flex; align-items: center; justify-content: center;
-    font-family: var(--f-brush); font-size: 200px; line-height: 1; color: #fff; white-space: nowrap;
-    text-shadow: 0 10px 40px rgba(0, 0, 0, .55);
-    transform: rotate(-2deg);
-  }
-  .thanks span { display: inline-block; transform: scaleY(1.4); }   /* key art letters are taller than the font */
-
-  /* ---------- IN / OUT ---------- */
-  .gfx-in .logo   { animation: logo-in .9s .25s var(--ease) both; }
-  .gfx-in .thanks { animation: slam .8s .6s var(--ease) both; }
-  @keyframes logo-in { from { opacity: 0; transform: scale(.6) rotate(-8deg); } 70% { transform: scale(1.04) rotate(1deg); } }
-  @keyframes slam { from { opacity: 0; transform: rotate(-2deg) translateX(-180px) skewX(-12deg); filter: blur(8px); }
-                    60% { opacity: 1; transform: rotate(-2deg) translateX(14px) skewX(3deg); filter: blur(0); }
-                    to { transform: rotate(-2deg); } }
+  /* static slate: no motion (a transition chosen in the panel still applies) */
 </style>
 </head>
 <body>
   <div class="gfx-stage">
-    <div class="scene-bg anim-fade">
-      <img class="photo" src="/brand/bg-arena.webp" alt="" onerror="this.remove()">
-    </div>
-    <div class="vignette anim-fade"></div>
-    <div class="logo-glow anim-fade" style="--d:.15"></div>
-    <img class="logo" src="/brand/logo.png" alt="">
-    <div class="thanks"><span data-field="endslate_text">THANK YOU FOR WATCHING</span></div>
+    <img class="bg" src="assets/bg.jpg" alt="">
+    <img class="logo" src="assets/logo.png" alt="">
+    <svg class="big" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fffbe4"/><stop offset=".5" stop-color="#fcefbd"/><stop offset="1" stop-color="#e9c873"/>
+      </linearGradient></defs>
+      <g><text id="l1" x="46" y="817" fill="url(#gold)" data-field="end_line1">SEE YOU</text></g>
+      <g><text id="l2" x="46" y="1011" fill="url(#gold)" data-field="end_line2">TOMORROW</text></g>
+    </svg>
+    <div class="foot"><img src="assets/mark-l.png" alt=""><span data-field="end_footer">2026 HONOR OF KINGS INTERNATIONAL CHAMPIONSHIP</span><img src="assets/mark-r.png" alt=""></div>
   </div>
+  <script>
+    // Size the headline so its letters are as tall as in the PSD (152px); squeeze long text to fit.
+    (function () {
+      var lines = [document.getElementById('l1'), document.getElementById('l2')];
+      var ctx = document.createElement('canvas').getContext('2d');
+      function fit() {
+        ctx.font = '200px KICDigits';
+        var size = 200 * 151 / ctx.measureText('E').actualBoundingBoxAscent;
+        lines.forEach(function (t) {
+          t.style.fontSize = size + 'px';
+          t.removeAttribute('textLength');
+          if (t.getComputedTextLength() > 900) { t.setAttribute('textLength', 900); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+        });
+      }
+      document.fonts.load('200px KICDigits').then(fit);
+      lines.forEach(function (t) { new MutationObserver(fit).observe(t, { childList: true, characterData: true, subtree: true }); });
+    })();
+  </script>
   <script src="/hub.js"></script>
   <script src="/gfx.js"></script>
-  <script>
-    // keep the line inside its slot if it is edited to something longer
-    function fit() {
-      const el = document.querySelector('.thanks'), span = el.querySelector('span');
-      el.style.fontSize = '';
-      const k = el.offsetWidth / span.offsetWidth;
-      if (k < 1) el.style.fontSize = Math.floor(200 * k) + 'px';
-    }
-    document.fonts.ready.then(fit);
-    addEventListener('gfx:data', fit);
-  </script>
 </body>
 </html>

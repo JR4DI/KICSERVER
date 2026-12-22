@@ -52,9 +52,11 @@
   .row.next .ptxt { color: #04122e; }
   .row.done .tz { display: none; }
   .row.next .time { color: #60ffff; text-shadow: 0 0 14px rgba(96,255,255,.45); }
-  .row .time { position: absolute; left: 238px; width: 240px; top: 42px; height: 62px; display: flex; justify-content: center; font-family: 'KICDigits', Impact, sans-serif; font-size: 88px; line-height: 88px; white-space: nowrap; }
-  .row .time span { display: block; transform: translateY(-14px); }
-  .row .tz { position: absolute; left: 278px; width: 164px; top: 109px; text-align: center; font-weight: 500; font-size: 16px; line-height: 18px; text-transform: uppercase; }
+  .row .time { position: absolute; left: 240px; width: 240px; top: 42px; height: 62px; display: flex; justify-content: center; font-family: 'KICDigits', Impact, sans-serif; font-size: 72px; line-height: 72px; white-space: pre; }
+  .row .time span { display: block; transform: translateY(-2px); }
+  .row .time span.d { width: .39em; text-align: center; }
+  .row .time span.c { width: .22em; text-align: center; }
+  .row .tz { position: absolute; left: 278px; width: 164px; top: 105px; text-align: center; font-weight: 500; font-size: 16px; line-height: 18px; text-transform: uppercase; }
   .row .logo { position: absolute; top: 1px; width: 76px; height: 76px; object-fit: contain; }
   .row .logo.l { left: 169px; } .row .logo.r { left: 462px; }
   .row .nm { position: absolute; top: 86px; width: 150px; text-align: center; font-weight: 700; font-size: 35px; line-height: 40px; white-space: nowrap; }
@@ -136,8 +138,8 @@
 
     function setSrc(img, src) { if (!src) { img.style.display = 'none'; img.removeAttribute('src'); return; } if (img.getAttribute('src') !== src) img.setAttribute('src', src); }
     function setText(el, t) { if (el.textContent !== t) el.textContent = t; }
-    function setTime(el, t) { // fixed-pitch is not needed here; just text
-      if (el.dataset.t === t) return; el.dataset.t = t; el.innerHTML = ''; const s = document.createElement('span'); s.textContent = t; el.appendChild(s);
+    function setTime(el, t) { // digits sit in equal-width cells so every row lines up
+      if (el.dataset.t === t) return; el.dataset.t = t; el.innerHTML = ''; for (const ch of String(t)) { const s = document.createElement('span'); if (/[0-9]/.test(ch)) s.className = 'd'; else if (ch === ':') s.className = 'c'; s.textContent = ch; el.appendChild(s); }
     }
 
     function draw(d) {

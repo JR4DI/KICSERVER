@@ -1,4 +1,4 @@
-# HTML GFX Broadcast Server
+# GFX Control · Broadcast Server
 
 Run `start.bat` (or `node server.js`). No `npm install` is needed. All scenes are 1920x1080 (16:9). If the window is a different shape, they scale and letterbox to stay 16:9.
 
