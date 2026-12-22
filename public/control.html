@@ -63,16 +63,18 @@
   .mhead-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 12px; }
   .mtable { width: 100%; table-layout: fixed; border-collapse: collapse; }
   .mtable th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); padding: 0 4px 6px; border-bottom: 1px solid var(--line); }
-  .mtable td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-  .mtable input, .mtable select { height: 34px; padding: 4px 8px; }
+  .mtable td { padding: 4px 3px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .mtable input, .mtable select { height: 30px; padding: 2px 6px; font-size: 12px; }
   .mtable input[type=checkbox] { width: 16px; height: 16px; padding: 0; }
-  .mtable .team { display: flex; align-items: center; gap: 6px; }
-  .mtable .tlogo { width: 30px; height: 30px; flex: none; object-fit: contain; }
+  .mtable .team { display: flex; align-items: center; gap: 4px; }
+  .mtable .tlogo { width: 26px; height: 26px; flex: none; object-fit: contain; }
   .mtable .team select { flex: 1; min-width: 0; }
-  .mtable select.flag { display: none; margin-top: 4px; }
-  .mtable.flags select.flag { display: block; }
-  .mtable .nx { width: 100%; height: 34px; padding: 0; white-space: nowrap; }
-  .mfootbar { display: flex; justify-content: space-between; margin-top: 10px; }
+  .mtable .flagbox { position: relative; flex: none; width: 30px; height: 20px; border-radius: 3px; background: rgba(255,255,255,.06); }
+  .mtable .flagbox img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .mtable .flagbox select.flag { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
+  .mtable .flagbox:hover { outline: 1px solid rgb(var(--a1)); }
+  .mtable .nx { width: 100%; height: 30px; font-size: 11px; padding: 0; white-space: nowrap; }
+  .mfootbar { display: flex; justify-content: flex-end; margin-top: 10px; }
 
   /* ---- on-air page: even grid, equal cards ---- */
   .wrap { max-width: 1900px; margin: 0 auto; }
@@ -338,6 +340,7 @@
   .smenu[hidden] { display: none; }
   .smenu label { display: block; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
   .smenu select { width: 100%; margin: 0 0 10px; padding: 6px 8px; font-size: 12px; }
+  .smenu input { width: 100%; box-sizing: border-box; margin: 0 0 10px; padding: 6px 8px; font-size: 12px; }
   .smenu-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
   .smenu-links button { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 6px 0; font-size: 11px; }
 
@@ -392,6 +395,155 @@
   button.pvw.on { background: var(--ok); }
   #sec-scenes .scene .more { background: transparent; border-color: transparent; }
   header.nav { background: rgba(11, 13, 19, .78); }
+
+  /* ================= navbar: one tidy bar, two rows when narrow ================= */
+  header.nav { display: grid; grid-template-columns: 1fr auto 1fr; grid-template-areas: 'brand links tools'; align-items: center; gap: 10px 16px; padding: 10px 20px; }
+  .nav .brand { grid-area: brand; justify-self: start; }
+  .nav nav { grid-area: links; flex: none; flex-wrap: nowrap; justify-self: center; gap: 4px; padding: 4px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); }
+  .nav nav a { height: 30px; display: flex; align-items: center; justify-content: center; padding: 0 16px; border-radius: 7px; transition: background .15s, color .15s; }
+  .nav nav a:hover { background: rgba(255,255,255,.08); }
+  .nav nav a.on { background: rgba(var(--a1), .28); color: #fff; box-shadow: inset 0 0 0 1px rgba(var(--a1), .55); }
+  .nav .tools { grid-area: tools; justify-self: end; display: flex; align-items: center; gap: 10px; }
+  .nav .modes { gap: 0; padding: 3px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); }
+  .nav .modes button { height: 30px; padding: 0 16px; border: 0; border-radius: 7px; font-size: 12px; }
+  .nav .modes button:not(.on) { background: transparent; color: var(--muted); }
+  .nav .actions { gap: 8px; }
+  .nav .actions button, .nav .actions .out { height: 38px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; padding: 0 14px; border-radius: 9px; font-size: 12px; font-weight: 700; letter-spacing: .5px; white-space: nowrap; }
+  .nav .actions .out { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: var(--text); }
+  .nav .actions .out:hover { background: rgba(255,255,255,.12); }
+  @media (max-width: 1100px) {
+    header.nav { grid-template-columns: 1fr auto; grid-template-areas: 'brand tools' 'links links'; padding: 10px 14px; }
+    .nav nav { justify-self: stretch; }
+    .nav nav a { flex: 1; padding: 0 6px; }
+  }
+  @media (max-width: 620px) {
+    header.nav { grid-template-columns: 1fr; grid-template-areas: 'brand' 'tools' 'links'; }
+    .nav .tools { justify-self: stretch; justify-content: space-between; }
+  }
+
+  /* ================= header without page tabs ================= */
+  header.nav { grid-template-columns: 1fr auto; grid-template-areas: 'brand tools'; }
+  .nav .actions .gear { width: 38px; padding: 0; }
+  @media (max-width: 620px) { header.nav { grid-template-columns: 1fr; grid-template-areas: 'brand' 'tools'; } }
+
+  /* ================= pages inside the match-ups card ================= */
+  .subtabs { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); margin-bottom: 14px; }
+  .subtabs { display: inline-flex; margin-bottom: 8px; }
+  .subtabs button { height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12px; }
+  .subtabs button.on { background: rgba(255,255,255,.12); color: #fff; }
+  .cphead { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+  .cphead h2 { margin: 0 auto 0 0; }
+  .cphead button { flex: none; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 7px; }
+  .cpcount { font-size: 11px; color: var(--muted); margin-right: 4px; }
+  .cpage { display: none; }
+  .cpage.on { display: block; min-width: 0; }
+  #sec-matchups { container-type: inline-size; }
+  #sec-l3 .l3grid { grid-template-columns: minmax(0, 1fr); }
+  #sec-l3 .l3grid > [hidden] { display: none; }
+  body[data-pg="live"] #sec-matchups .cpage[data-cpage="match"].on { flex: 1; display: flex; flex-direction: column; }
+
+  /* ================= setup modal ================= */
+  .modal { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: rgba(4, 6, 12, .72); }
+  .modal[hidden] { display: none; }
+  .dialog { width: min(860px, 100%); height: min(640px, calc(100vh - 32px)); display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: #141926; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .dhead { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .dhead h3 { margin: 0; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; }
+  .dhead .x { flex: none; width: 30px; height: 30px; padding: 0; }
+  .dialog .dnav button, .dialog .fxset button, .dialog .lbtns button, .dialog .addr button { flex: none; }
+  .dbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 180px 1fr; }
+  .dnav { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-right: 1px solid var(--line); }
+  .dnav button { text-align: left; padding: 9px 12px; border: 0; background: transparent; color: var(--muted); }
+  .dnav button.on { background: rgba(var(--a1), .24); color: #fff; }
+  .dpane { overflow: auto; padding: 16px 18px; min-width: 0; }
+  .dpane .fxset { margin: 0; border: 0; padding: 0; grid-template-columns: 1fr; gap: 8px; }
+  .dpane .api { font-family: inherit; }
+  .dpane .api h4 { margin: 16px 0 4px; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+  .dpane .api h4:first-child { margin-top: 0; }
+  .dpane .api .lrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px; margin-bottom: 4px; border: 1px solid rgba(255,255,255,.07); border-radius: 9px; background: rgba(255,255,255,.03); }
+  .dpane .api .lname { display: flex; flex-direction: column; min-width: 0; padding: 0; border: 0; gap: 0; align-items: flex-start; }
+  .dpane .api .lname b { font-size: 13px; }
+  .dpane .api .lname small { font-size: 11px; color: var(--muted); }
+  .dpane .api .lbtns { display: flex; gap: 4px; flex: none; padding: 0; border: 0; }
+  .dpane .api .lbtns button { min-width: 68px; padding: 6px 10px; font-size: 11px; }
+  .addr { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+  .addr button { padding: 6px 12px; font-size: 12px; }
+  .addr button.on { background: rgba(var(--a1), .3); border-color: rgb(var(--a1)); }
+  @media (max-width: 620px) {
+    .dbody { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .dnav { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--line); overflow: auto; }
+    .dpane .api .lrow { flex-wrap: wrap; }
+  }
+
+  /* ================= lower thirds page ================= */
+  #sec-l3.cpage.on { max-height: 560px; overflow: auto; padding-right: 6px; }
+  .subtabs { display: flex; gap: 18px; padding: 0; margin: 0 0 12px; border: 0; border-bottom: 1px solid rgba(255,255,255,.09); border-radius: 0; background: none; }
+  .subtabs button { flex: none; height: 30px; padding: 0 2px; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: inset 0 -2px 0 transparent; }
+  .subtabs button:hover { background: none; color: var(--text); }
+  .subtabs button.on { background: none; color: #fff; box-shadow: inset 0 -2px 0 rgb(var(--a1)); }
+  .l3title { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; }
+  .l3title ~ .l3title { margin-top: 16px; }
+  .l3title b { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
+  .l3title small { font-size: 11px; color: var(--muted); }
+  .l3block { border: 1px solid rgba(255,255,255,.08); border-radius: 10px; background: rgba(9,12,20,.42); padding: 8px 10px; margin-bottom: 8px; }
+  .l3bhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .l3bhead b { font-size: 13px; }
+  .l3act { display: flex; gap: 4px; }
+  #sec-l3 .l3act button { flex: none; width: 62px; height: 26px; padding: 0; font-size: 11px; font-weight: 700; }
+  #sec-l3 .l3act .l3show { background: rgba(var(--a1), .28); border-color: rgba(var(--a1), .6); }
+  .l3row { display: grid; grid-template-columns: 14px minmax(0, 1.4fr) minmax(0, 1fr) 92px; gap: 6px; align-items: center; margin-top: 4px; }
+  .l3row i { font-style: normal; font-size: 11px; color: var(--muted); text-align: center; }
+  #sec-l3 .l3row input, #sec-l3 .l3row select, #sec-l3 .l3hl input { width: 100%; min-width: 0; height: 30px; box-sizing: border-box; padding: 0 9px; font-size: 12px; }
+  .l3hl { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 6px; }
+  .l3field { display: block; margin: 0; min-width: 0; }
+  .l3field:last-child { grid-column: 1 / -1; }
+  .l3field span { display: block; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+
+  /* ================= scrollbars ================= */
+  :root { color-scheme: dark; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { border-radius: 99px; border: 3px solid transparent; background: rgba(148,163,184,.35) padding-box; min-height: 40px; }
+  ::-webkit-scrollbar-thumb:hover { border-width: 2px; background-color: rgb(var(--a1)); }
+  ::-webkit-scrollbar-button, ::-webkit-scrollbar-corner { display: none; }
+  @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,.4) transparent; } }
+
+  /* a dark panel must not turn the monitors' transparent frames white */
+  iframe { color-scheme: normal; }
+
+  /* ================= dashboard: fits the window, two independent columns ================= */
+  @media (min-width: 1201px) and (min-height: 680px) {
+    html, body { height: 100%; overflow: hidden; }
+    body { display: flex; flex-direction: column; padding-bottom: 0; }
+    header.nav { flex: none; }
+    .wrap { flex: 1; min-height: 0; width: 100%; max-width: 1900px; box-sizing: border-box; margin: 0 auto; padding: 14px; }
+    body[data-pg="live"] main { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); grid-template-rows: minmax(0, 1fr); gap: 14px; height: 100%; max-width: none; margin: 0; padding: 0; align-items: stretch; }
+    body[data-pg="live"] .col-left, body[data-pg="live"] .col-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; }
+    body[data-pg="live"] main section { margin: 0; min-width: 0; padding: 14px; }
+    body[data-pg="live"] #sec-monitors, body[data-pg="live"] #sec-timer { flex: none; }
+    body[data-pg="live"] #sec-scenes { flex: 1; min-height: 0; overflow: auto; }
+    body[data-pg="live"] #sec-matchups { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+    body[data-pg="live"] #sec-matchups .cpage.on { flex: 1; min-height: 0; max-height: none; overflow: auto; }
+    #sec-monitors .monitors { max-width: max(640px, calc((100vh - 540px) * 3.55)); margin: 0 auto; }
+
+    /* compact timer */
+    #sec-timer { gap: 8px; }
+    #sec-timer .tface { flex: none; min-height: 0; gap: 8px; padding: 10px 16px; }
+    #sec-timer .timer-display { flex: none; font-size: 62px; }
+    .tbar { height: 4px; }
+    .tmain button { height: 34px; }
+    .seg button { height: 30px; }
+    .tpair label, #sec-timer .timer-set label { margin-bottom: 2px; }
+    #sec-timer .timer-set input, #sec-timer .timer-set button { height: 30px; }
+
+    /* compact scene cards */
+    #sec-scenes .scene { padding: 9px 10px; gap: 6px; min-height: 0; }
+    #sec-scenes .scene .meta { display: none; }
+    #sec-scenes .scene .name { min-height: 0; }
+    #sec-scenes .scene .row button { padding-top: 6px; padding-bottom: 6px; }
+    #sec-scenes .scene .more { top: 5px; right: 5px; }
+    #sec-scenes h2 { margin-bottom: 8px; }
+    #sec-scenes h2 + .scenes + h2 { margin-top: 12px !important; }
+  }
 </style>
 <script>
 window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
@@ -408,18 +560,15 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     </div>
   </div>
   <!-- broadcast server -->
-  <nav id="navLinks">
-    <a href="#live" data-pg="live">On air</a>
-    <a href="#match" data-pg="match">Match-ups</a>
-    <a href="#l3" data-pg="l3">Lower thirds</a>
-    <a href="#setup" data-pg="setup">Setup</a>
-  </nav>
+  <div class="tools">
   <div class="modes" id="modes" title="Tournament mode: the panel only shows this tournament's graphics">
     <button data-m="kic">KIC</button><button data-m="kws">KWS</button>
   </div>
   <div class="actions">
     <button class="sm danger" onclick="api('/api/hide-all')" title="Take every scene off air">CLEAR ALL</button>
-    <a class="out" href="/output" target="_blank">Open output ↗</a>
+    <a class="out" href="/output" target="_blank" title="Open the all-in-one output">Output ↗</a>
+    <button class="gear" id="gearBtn" title="Setup" aria-label="Setup"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
   </div>
 </header>
 
@@ -448,7 +597,6 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         <div class="fxrow"><span class="fxlbl">Stinger</span><div class="fxbtns" id="fxS"></div></div>
         <button class="sm ghost" id="fxEdit" title="Set up the transitions and stingers">⚙ Set up</button>
       </div>
-      <div class="fxset" id="fxSet" hidden></div>
     </section>
     <section id="sec-scenes" data-page="live">
       <h2>Fullscreen</h2>
@@ -456,20 +604,6 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       <h2 style="margin-top:20px">Lower thirds</h2>
       <div class="scenes" id="scenesLt"></div>
     </section>
-    <details id="sec-urls" data-page="setup" open>
-      <summary>Browser source URLs · vMix / OBS</summary>
-      <div>
-        <p class="hint">vMix: <b>Add Input → Web Browser</b>, paste a URL, size <b>1920×1080</b>. Use the network IP when vMix runs on another PC.</p>
-        <div class="api" id="urls"></div>
-      </div>
-    </details>
-    <details id="sec-companion" data-page="setup">
-      <summary>Bitfocus Companion</summary>
-      <div>
-        <p class="hint">Companion → Connections → add <b>Generic: HTTP Requests</b> with the Base URL below. Then give a button a <b>GET</b> action with a path below. For an ON/OFF button use the <b>/toggle</b> path: press once to show, press again to hide.</p>
-        <div class="api" id="api"></div>
-      </div>
-    </details>
   </div>
 
   <div class="col-right">
@@ -504,8 +638,9 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         <button onclick="setTimer()">SET TIME</button>
       </div>
     </section>
-    <section id="sec-matchups" data-page="live match">
-      <h2>Match-ups</h2>
+    <section id="sec-matchups" data-page="live">
+      <div class="cphead"><h2 id="cpTitle">Match-ups</h2><span class="cpcount" id="cpCount">1 / 2</span><button id="cpPrev" title="Previous page" aria-label="Previous page"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="cpNext" title="Next page" aria-label="Next page"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <div class="cpage on" data-cpage="match">
       <div class="mtabs" id="mtabs">
         <button data-tab="kic" class="on">KIC</button>
         <button data-tab="kws">KWS</button>
@@ -518,15 +653,16 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         <div class="grid" id="kwsHead"></div>
         <div id="kwsRows"></div>
       </div>
-    </section>
-    <section id="sec-l3" data-page="l3">
+      </div>
+    <div id="sec-l3" class="cpage" data-cpage="l3">
       <div class="mtabs" id="l3tabs"><button data-set="kic" class="on">KIC</button><button data-set="kws">KWS</button></div>
+      <div class="subtabs" id="l3sub"><button data-sub="0" class="on">On screen</button><button data-sub="1">Saved</button></div>
       <div class="l3grid">
         <div>
-          <h3 class="l3h">Names <small>(shared by KIC and KWS — edit once, both update)</small></h3>
-          <table class="l3t" id="l3Slots"><thead><tr><th>Scene</th><th style="width:34px">#</th><th style="width:26%">Pick from roster</th><th>Name</th><th>Role</th></tr></thead><tbody></tbody></table>
-          <h3 class="l3h">Headline <small>(separate for KIC / KWS — pick the tab above)</small></h3>
-          <table class="l3t" id="l3Head"><thead><tr><th style="width:34%">Title</th><th>Ticker text (scrolls)</th><th style="width:78px">Speed px/s</th></tr></thead><tbody></tbody></table>
+          <div class="l3title"><b>Names</b><small>shared by KIC and KWS</small></div>
+          <div id="l3Slots"></div>
+          <div class="l3title"><b>Headline</b><small>separate for KIC and KWS</small></div>
+          <div id="l3Head"></div>
         </div>
         <div>
           <h3 class="l3h">Roster <small>(saved people)</small></h3>
@@ -537,9 +673,23 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
           <div class="toolbar"><button id="l3AddHead">+ Save current headline</button></div>
         </div>
       </div>
+      </div>
     </section>
   </div>
 </main>
+</div>
+<div class="modal" id="setupModal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-label="Setup">
+    <div class="dhead"><h3>Setup</h3><button class="x" id="setupClose" aria-label="Close">✕</button></div>
+    <div class="dbody">
+      <div class="dnav" id="setupTabs"><button data-t="fx" class="on">Transitions</button><button data-t="urls">Browser sources</button><button data-t="companion">Companion</button></div>
+      <div class="dpane">
+        <div data-pane="fx"><p class="hint">Transitions and stingers used by the buttons under the monitors and by each scene's ⋮ menu.</p><div class="fxset" id="fxSet"></div></div>
+        <div data-pane="urls" hidden><p class="hint">vMix: <b>Add Input → Web Browser</b>, paste a link, size <b>1920×1080</b>.</p><div class="addr" id="addr"></div><div class="api" id="urls"></div></div>
+        <div data-pane="companion" hidden><p class="hint">Companion: add <b>Generic: HTTP Requests</b>, then give a button a <b>GET</b> action and paste a copied link as the URL.</p><div class="api" id="api"></div></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -693,6 +843,15 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       b.onclick = () => { copy(url); b.lastChild.textContent = 'Copied'; setTimeout(() => b.lastChild.textContent = label, 1000); };
       links.append(b);
     }
+    // scenes with their own on-screen text get the boxes right here
+    if (s.name === 'endslate') {
+      for (const [key, label, def] of [['end_line1', 'Headline line 1', 'SEE YOU'], ['end_line2', 'Headline line 2', 'TOMORROW'], ['end_footer', 'Bottom text', '2026 HONOR OF KINGS INTERNATIONAL CHAMPIONSHIP']]) {
+        const input = el('input', { value: key in (state.data || {}) ? state.data[key] : def, spellcheck: false });
+        input.onchange = () => api('/api/data', post({ [key]: input.value === def ? null : input.value }));
+        input.onkeydown = e => { if (e.key === 'Enter') input.blur(); };
+        sceneMenu.append(el('label', { textContent: label }), input);
+      }
+    }
     sceneMenu.append(el('label', { textContent: 'Transition on SHOW' }), pick, el('label', { textContent: 'Copy Companion link' }), links);
     sceneMenu.hidden = false;
     const r = btn.getBoundingClientRect(), w = sceneMenu.offsetWidth, h = sceneMenu.offsetHeight;
@@ -734,56 +893,30 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   }
 
   // ---- companion reference ----
+  let addr = 'net';     // which address the links use: the network one or this PC only
   function renderApi() {
     const ips = (state.server && state.server.ips) || [];
     const port = (state.server && state.server.port) || location.port;
-    const rows = ips.length ? ips.map(ip => ['Base URL', `http://${ip}:${port}`]) : [['Base URL', location.origin]];
-    // lower thirds first, toggle first (one button = on / off)
-    const ordered = [...state.scenes].sort((x, y) => (y.type === 'lowerthird') - (x.type === 'lowerthird'));
-    for (const s of ordered) {
-      rows.push([s.label + (s.type === 'lowerthird' ? '  ·  ON/OFF button' : ''), `/api/scenes/${s.name}/toggle`]);
-      rows.push(['', `/api/scenes/${s.name}/show`]);
-      rows.push(['', `/api/scenes/${s.name}/hide`]);
-    }
-    rows.push(['Clear all', '/api/hide-all']);
-    rows.push(['Transition 1-4', '/api/transition/t1?scene=tvc']);
-    rows.push(['Stinger 1-4', '/api/transition/s1?scene=tvc']);
-    rows.push(['Timer start', '/api/timer/start']);
-    rows.push(['Timer start 5 min', '/api/timer/start?min=5']);
-    rows.push(['Timer pause', '/api/timer/pause']);
-    rows.push(['Timer start/pause', '/api/timer/toggle']);
-    rows.push(['Timer reset', '/api/timer/reset']);
-    rows.push(['Timer set 10 min', '/api/timer/set?min=10']);
-    rows.push(['Timer +1 min', '/api/timer/add?min=1']);
-    rows.push(['Timer −1 min', '/api/timer/add?min=-1']);
-    renderRows($('api'), rows);
+    const net = ips.length ? `http://${ips[0]}:${port}` : location.origin;
+    const base = addr === 'net' ? net : `http://localhost:${port}`;
+    const el = (tag, props, ...kids) => { const x = Object.assign(document.createElement(tag), props || {}); x.append(...kids); return x; };
+    const copyBtn = (label, value) => { const b = el('button', { textContent: label, title: 'Copy ' + value }); b.onclick = () => { copy(value); b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = label, 900); }; return b; };
+    const row = (name, note, ...buttons) => el('div', { className: 'lrow' }, el('div', { className: 'lname' }, el('b', { textContent: name }), el('small', { textContent: note || '' })), el('div', { className: 'lbtns' }, ...buttons));
+    const group = title => el('h4', { textContent: title });
 
-    const bases = ips.map(ip => `http://${ip}:${port}`).concat(`http://localhost:${port}`);
-    const urls = [];
-    bases.forEach((base, i) => {
-      if (i) urls.push(['—', '']);
-      urls.push(['All scenes', `${base}/output`]);
-      for (const s of state.scenes) urls.push([s.label, `${base}/scenes/${s.name}/`]);
-    });
-    renderRows($('urls'), urls, true);
-  }
+    $('addr').replaceChildren(...[['net', 'Other PCs · ' + net.replace('http://', '')], ['local', 'This PC · localhost:' + port]].map(([v, t]) => el('button', { textContent: t, className: v === addr ? 'on' : '', onclick: () => { addr = v; renderApi(); } })));
 
-  function renderRows(el, rows, withOpen) {
-    el.innerHTML = '';
-    for (const [label, value] of rows) {
-      const d = document.createElement('div');
-      if (!value) { d.innerHTML = '<span></span>'; d.style.borderBottom = '0'; el.appendChild(d); continue; }
-      d.innerHTML = `<span></span><code></code>${withOpen ? '<button>Open</button>' : ''}<button>Copy</button>`;
-      d.children[0].textContent = label;
-      d.children[1].textContent = value;
-      const btns = d.querySelectorAll('button');
-      if (withOpen) btns[0].onclick = () => window.open(value, '_blank');
-      btns[btns.length - 1].onclick = e => {
-        copy(value);
-        e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy', 900);
-      };
-      el.appendChild(d);
-    }
+    const source = (name, note, url) => row(name, note, el('button', { textContent: 'Open', onclick: () => window.open(url, '_blank') }), copyBtn('Copy link', url));
+    $('urls').replaceChildren(group('Recommended'), source('All-in-one output', 'every graphic in one source', base + '/output'),
+      group('Single scenes'), ...state.scenes.map(x => source(x.label, x.name, `${base}/scenes/${x.name}/`)));
+
+    const api_ = path => net + path;
+    const cmd = (name, note, path) => row(name, note, copyBtn('Copy link', api_(path)));
+    $('api').replaceChildren(
+      group('Scenes'), ...state.scenes.map(x => row(x.label, x.name, ...[['Show', 'show'], ['Hide', 'hide'], ['Toggle', 'toggle']].map(([t, a]) => copyBtn(t, api_(`/api/scenes/${x.name}/${a}`))))),
+      group('General'), cmd('Clear all', 'take everything off air', '/api/hide-all'), cmd('Transition 1–4', 'change t1 and tvc to suit', '/api/transition/t1?scene=tvc'), cmd('Stinger 1–4', 'change s1 and tvc to suit', '/api/transition/s1?scene=tvc'),
+      cmd('KIC mode', '', '/api/data/set?gfx_mode=kic'), cmd('KWS mode', '', '/api/data/set?gfx_mode=kws'),
+      group('Countdown timer'), ...[['Start', '/api/timer/start'], ['Start 5 min', '/api/timer/start?min=5'], ['Pause', '/api/timer/pause'], ['Start / pause', '/api/timer/toggle'], ['Reset', '/api/timer/reset'], ['Set 10 min', '/api/timer/set?min=10'], ['+1 min', '/api/timer/add?min=1'], ['−1 min', '/api/timer/add?min=-1']].map(([n, p]) => cmd(n, '', p)));
   }
 
   // clipboard API needs https or localhost; fall back when opened via network IP
@@ -799,11 +932,11 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   //   Waiting TVC  -> scenes/tvc  : tvc_*, m<n>_*
   //   KWS          -> scenes/kws  : kws_*, k<n>_*
   // =====================================================================
-  const CC = [['', 'Flag: auto (from team)'], ['CN', 'China'], ['ID', 'Indonesia'], ['MY', 'Malaysia'], ['PH', 'Philippines'], ['none', 'No flag']];
+  const CC = [['', 'Flag: auto (from team)'], ['BR', 'Brazil'], ['CN', 'China'], ['ID', 'Indonesia'], ['IN', 'India'], ['IT', 'Italy'], ['KR', 'South Korea'], ['MY', 'Malaysia'], ['PH', 'Philippines'], ['none', 'No flag']];
   const editors = [];
   function buildEditor(cfg) {
     const inputs = [];      // [key, el, default, state, paint]
-    const teamSelects = []; // [select, thumbnail]
+    const teamSelects = []; // [select, thumbnail, flag select, flag image]
     let teams = [];
     const send = (key, value) => api('/api/data', post({ [key]: value }));
     const h = (tag, props, ...kids) => { const el = document.createElement(tag); Object.assign(el, props || {}); el.append(...kids); return el; };
@@ -821,6 +954,15 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       img.dataset.src = src; img.style.visibility = 'hidden';
       if (src) img.src = src; else img.removeAttribute('src');
     }
+    // the flag on screen: the row's own choice, else the team's country
+    function paintFlag(sel, flag, fimg) {
+      const t = teams.find(x => x.code === sel.value), cc = flag.value || (t && t.country) || '';
+      const src = cc && cc !== 'none' ? `/scenes/${cfg.scene}/assets/flags/${cc}.png` : '';
+      flag.title = 'Flag: ' + (cc && cc !== 'none' ? (CC.find(x => x[0] === cc) || [cc, cc])[1] : 'none') + (flag.value ? '' : ' (auto)') + ' - click to change';
+      if (fimg.dataset.src === src) return;
+      fimg.dataset.src = src; fimg.style.visibility = 'hidden';
+      if (src) fimg.src = src; else fimg.removeAttribute('src');
+    }
     function setTeam(sel, value) {
       if (value && ![...sel.options].some(o => o.value === value)) sel.append(h('option', { value, textContent: value }));
       sel.value = value;
@@ -829,14 +971,15 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     function team(p, side, def) {
       const sel = h('select'), img = h('img', { className: 'tlogo', alt: '' });
       img.onload = () => { img.style.visibility = 'visible'; };
-      sel.onchange = () => { paintTeam(sel, img); api('/api/data', post({ [p + side]: sel.value, [p + side + 'logo']: null, [p + side + 'cc']: null })); };
+      sel.onchange = () => { flag.value = ''; paintTeam(sel, img); paintFlag(sel, flag, fimg); api('/api/data', post({ [p + side]: sel.value, [p + side + 'logo']: null, [p + side + 'cc']: null })); };
       inputs.push([p + side, sel, def]);
-      teamSelects.push([sel, img]);
-      const flag = h('select', { className: 'flag' });
+      const flag = h('select', { className: 'flag' }), fimg = h('img', { alt: '' });
+      fimg.onload = () => { fimg.style.visibility = 'visible'; };
+      teamSelects.push([sel, img, flag, fimg]);
       CC.forEach(([v, t]) => flag.append(h('option', { value: v, textContent: t })));
       flag.onchange = () => send(p + side + 'cc', flag.value);
       inputs.push([p + side + 'cc', flag, '']);
-      return h('td', null, h('div', { className: 'team' }, img, sel), flag);
+      return h('td', null, h('div', { className: 'team' }, img, sel, h('span', { className: 'flagbox' }, fimg, flag)));
     }
     fetch(`/scenes/${cfg.scene}/teams.json`).then(r => r.json()).then(j => {
       teams = j.teams || [];
@@ -861,7 +1004,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
 
     const body = h('tbody');
     const table = h('table', { className: 'mtable' });
-    table.innerHTML = '<colgroup><col style="width:30px"><col style="width:19%"><col style="width:11%"><col><col style="width:9%"><col><col style="width:78px"></colgroup>' +
+    table.innerHTML = '<colgroup><col style="width:26px"><col style="width:16%"><col style="width:64px"><col><col style="width:48px"><col><col style="width:62px"></colgroup>' +
       '<thead><tr><th title="Show this row on screen">On</th><th>Match</th><th>Time</th><th>Team A</th><th>Score</th><th>Team B</th><th>Next</th></tr></thead>';
     table.append(body);
     cfg.rows.forEach((d, i) => {
@@ -878,20 +1021,18 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       body.append(h('tr', null,
         h('td', null, on),
         h('td', null, text(p + 'title', d[0])),
-        h('td', null, text(p + 'time', d[3], '14:00')),
+        h('td', null, text(p + 'time', d[3])),
         team(p, 'a', d[1]),
-        h('td', null, text(p + 'score', '', '3-2')),
+        h('td', null, text(p + 'score', '')),
         team(p, 'b', d[2]),
         h('td', null, nx)));
     });
     $(cfg.rowsId).append(table);
 
     const keys = () => cfg.rows.flatMap((_, i) => ['on', 'title', 'time', 'score', 'tz', 'a', 'b', 'next', 'alogo', 'blogo', 'acc', 'bcc'].map(s => `${cfg.prefix}${i + 1}_${s}`)).concat(cfg.head.map(k => k[0]));
-    const flags = h('button', { className: 'sm', textContent: 'Flags ▾' });
-    flags.onclick = () => table.classList.toggle('flags');
     const reset = h('button', { className: 'sm', textContent: 'Reset to defaults' });
     reset.onclick = () => confirm('Reset all match-ups of this tournament to the defaults?') && api('/api/data', post(Object.fromEntries(keys().map(k => [k, null]))));
-    $(cfg.rowsId).after(h('div', { className: 'mfootbar' }, flags, reset));
+    $(cfg.rowsId).after(h('div', { className: 'mfootbar' }, reset));
 
     function render() {
       const d = state.data || {};
@@ -903,7 +1044,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         else if (el.tagName === 'SELECT' && !el.classList.contains('flag')) setTeam(el, v);
         else if (el.value !== v) el.value = v;
       }
-      teamSelects.forEach(([sel, img]) => paintTeam(sel, img));
+      teamSelects.forEach(([sel, img, flag, fimg]) => { paintTeam(sel, img); paintFlag(sel, flag, fimg); });
     }
     editors.push(render);
   }
@@ -956,46 +1097,37 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     l3.slotInputs.push([key, el]);
     return el;
   }
-  // slots table (static structure)
+  // one block per graphic (static structure)
   (function () {
-    const body = $('l3Slots').querySelector('tbody');
+    const div = (className, ...kids) => mk('div', { className }, ...kids);
+    const actions = scene => [
+      mk('button', { className: 'l3show', textContent: 'Show', onclick: () => api('/api/scenes/' + scene + '/show') }),
+      mk('button', { textContent: 'Hide', onclick: () => api('/api/scenes/' + scene + '/hide') })];
     for (const g of L3_SCENES) {
+      const head = div('l3bhead', mk('b', { textContent: g.title }));
+      for (const [mode, sc] of [['kic', g.scene], ['kws', g.kws]]) {
+        const w = div('l3act', ...actions(sc)); w.dataset.mode = mode; head.append(w);
+      }
+      const block = div('l3block', head);
       g.slots.forEach(([nk, rk], i) => {
-        const sel = mk('select'); l3.rosterSels.push([sel, nk, rk]);
+        const sel = mk('select', { title: 'Pick from the roster' }); l3.rosterSels.push([sel, nk, rk]);
         sel.onchange = () => {
           const p = (l3.roster || [])[Number(sel.value)]; if (sel.value === '' || !p) return;
           api('/api/data', post({ [nk]: p.n, [rk]: p.r })); sel.value = '';
         };
-        const tr = mk('tr', null,
-          i === 0 ? mk('td', { className: 'sc', rowSpan: g.slots.length, textContent: g.title }) : '',
-          td(String(i + 1)), td(sel), td(l3text(nk, 'TALENT NAME')), td(l3text(rk, 'CASTER')));
-        if (i === 0) {
-          const cell = tr.children[0]; const wrap = mk('div', null, g.title);
-          cell.textContent = ''; cell.append(wrap);
-          for (const [tag, sc] of [['KIC', g.scene], ['KWS', g.kws]]) {
-            const row = mk('div', null, mk('small', { textContent: tag, style: 'display:inline-block;width:32px;color:var(--muted)' }),
-              mk('button', { textContent: 'SHOW', onclick: () => api('/api/scenes/' + sc + '/show') }),
-              mk('button', { textContent: 'HIDE', onclick: () => api('/api/scenes/' + sc + '/hide') }));
-            row.style.cssText = 'margin-top:5px;display:flex;gap:4px;align-items:center'; row.dataset.mode = tag.toLowerCase(); cell.append(row);
-          }
-        }
-        body.append(tr);
+        block.append(div('l3row', mk('i', { textContent: String(i + 1) }), l3text(nk, 'Name'), l3text(rk, 'Role'), sel));
       });
+      $('l3Slots').append(block);
     }
-    // headline (one row + SHOW/HIDE per set; each has a scrolling ticker with its own speed)
-    const hb = $('l3Head').querySelector('tbody');
+    // headline: one block per set, each with a scrolling ticker and its own speed
+    const field = (label, input) => mk('label', { className: 'l3field' }, mk('span', { textContent: label }), input);
     for (const [set, H] of Object.entries(L3_HEADS)) {
       const speed = l3text(H.v, '90'); speed.type = 'number'; speed.min = 10; speed.max = 400;
-      const tr = mk('tr', null, td(l3text(H.t, H.ph)), td(l3text(H.s, 'ticker text — scrolls on air')), td(speed));
-      tr.dataset.set = set; hb.append(tr);
+      const block = div('l3block',
+        div('l3bhead', mk('b', { textContent: set.toUpperCase() + ' headline' }), div('l3act', ...actions(H.scene))),
+        div('l3hl', field('Title', l3text(H.t, H.ph)), field('Speed px/s', speed), field('Ticker text (scrolls on air)', l3text(H.s, ''))));
+      block.dataset.set = set; $('l3Head').append(block);
     }
-    const hbar = mk('div', { className: 'toolbar' });
-    for (const [set, H] of Object.entries(L3_HEADS)) {
-      const show = mk('button', { textContent: 'SHOW HEADLINE', onclick: () => api('/api/scenes/' + H.scene + '/show') });
-      const hide = mk('button', { textContent: 'HIDE', onclick: () => api('/api/scenes/' + H.scene + '/hide') });
-      const w = mk('div', { className: 'toolbar' }, show, hide); w.dataset.set = set; w.style.cssText = 'margin:6px 0 0;display:flex;gap:6px'; hbar.append(w);
-    }
-    $('l3Head').after(hbar);
     // KIC | KWS switch
     const tabs = [...document.querySelectorAll('#l3tabs button')];
     const pickSet = s => { l3set = s; localStorage.setItem('gfx-l3set', s); $('sec-l3').dataset.set = s; tabs.forEach(t => t.classList.toggle('on', t.dataset.set === s)); };
@@ -1021,7 +1153,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         body.append(mk('tr', null, td(String(i + 1)), td(n), td(r), td(del)));
       });
       l3.rosterSels.forEach(([sel]) => {
-        sel.innerHTML = ''; sel.append(mk('option', { value: '', textContent: '— choose —' }));
+        sel.innerHTML = ''; sel.append(mk('option', { value: '', textContent: 'Roster' }));
         roster.forEach((p, i) => sel.append(mk('option', { value: String(i), textContent: `${p.n || '(blank)'}${p.r ? ' · ' + p.r : ''}` })));
       });
     } else if (!l3.roster) l3.roster = roster;
@@ -1080,7 +1212,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       });
     }
     const set = $('fxSet'), sig = JSON.stringify([cfg, fxFiles]);
-    if (set.hidden || sig === fxSig || set.contains(document.activeElement)) return;
+    if ($('setupModal').hidden || sig === fxSig || set.contains(document.activeElement)) return;
     fxSig = sig; set.innerHTML = '';
     const select = (opts, value, on) => { const s = el('select', { onchange: () => on(s.value) }); opts.forEach(([v, t]) => s.append(el('option', { value: v, textContent: t }))); s.value = value; return s; };
     const number = (value, on) => { const n = el('input', { type: 'number', min: 0, step: 50, value }); n.onchange = () => on(Number(n.value)); n.onkeydown = e => { if (e.key === 'Enter') n.blur(); }; return n; };
@@ -1105,7 +1237,22 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       set.append(row);
     });
   }
-  $('fxEdit').onclick = () => { $('fxSet').hidden = !$('fxSet').hidden; fxSig = ''; fxLoadFiles(); renderFx(); };
+  // ---- setup modal ----
+  const setupTabs = [...document.querySelectorAll('#setupTabs button')];
+  function openSetup(tab) {
+    $('setupModal').hidden = false; document.body.style.overflow = 'hidden';
+    setupTabs.forEach(x => x.classList.toggle('on', x.dataset.t === tab));
+    document.querySelectorAll('.dpane [data-pane]').forEach(p => p.hidden = p.dataset.pane !== tab);
+    if (state.server) renderApi();
+    fxSig = ''; fxLoadFiles(); renderFx();
+  }
+  const closeSetup = () => { $('setupModal').hidden = true; document.body.style.overflow = ''; };
+  setupTabs.forEach(x => x.onclick = () => openSetup(x.dataset.t));
+  $('gearBtn').onclick = () => openSetup((setupTabs.find(x => x.classList.contains('on')) || setupTabs[0]).dataset.t);
+  $('setupClose').onclick = closeSetup;
+  $('setupModal').onclick = e => { if (e.target === $('setupModal')) closeSetup(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSetup(); });
+  $('fxEdit').onclick = () => openSetup('fx');
   fxLoadFiles();
 
   // ---- live connection ----
@@ -1134,14 +1281,26 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
 <script>
   // page switcher (On air / Match-ups / Lower thirds / Setup)
   (function () {
-    const links = [...document.querySelectorAll('#navLinks a[data-pg]')];
-    function go(pg) {
-      if (!links.some(a => a.dataset.pg === pg)) pg = 'live';
-      document.body.dataset.pg = pg; localStorage.setItem('gfx-pg', pg);
-      links.forEach(a => a.classList.toggle('on', a.dataset.pg === pg));
+    document.body.dataset.pg = 'live';
+    const pick = (btns, on) => btns.forEach(x => x.classList.toggle('on', x === on));
+    // Match-ups <> Lower thirds: two pages inside one card, stepped with the arrows
+    const PAGES = [['match', 'Match-ups'], ['l3', 'Lower thirds']];
+    let cur = 0;
+    function goPage(id) {
+      cur = Math.max(0, PAGES.findIndex(p => p[0] === id));
+      localStorage.setItem('gfx-cpage', PAGES[cur][0]);
+      document.getElementById('cpTitle').textContent = PAGES[cur][1];
+      document.getElementById('cpCount').textContent = (cur + 1) + ' / ' + PAGES.length;
+      document.querySelectorAll('.cpage').forEach(p => p.classList.toggle('on', p.dataset.cpage === PAGES[cur][0]));
     }
-    links.forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.pg); }));
-    go(localStorage.getItem('gfx-pg') || 'live');
+    const step = d => goPage(PAGES[(cur + d + PAGES.length) % PAGES.length][0]);
+    document.getElementById('cpPrev').onclick = () => step(-1);
+    document.getElementById('cpNext').onclick = () => step(1);
+    goPage(localStorage.getItem('gfx-cpage'));
+    const subs = [...document.querySelectorAll('#l3sub button')];
+    const goSub = i => { pick(subs, subs[i]); [...document.querySelector('.l3grid').children].forEach((x, n) => x.hidden = n !== i); };
+    subs.forEach((x, i) => x.onclick = () => goSub(i));
+    goSub(0);
   })();
 </script>
 </body>

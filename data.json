@@ -1,17 +1,10 @@
 {
-  "m4_on": "1",
-  "m3_next": "0",
-  "m4_next": "0",
-  "m1_next": "0",
-  "m2_next": "0",
-  "m1_score": "",
   "l3s_name": "PARADOX CAST",
   "l3s_role": "CASTER",
   "l3h_title": "BAKIT MAHAL ANG PATIS?",
   "l3h_sub": "asdasdeasdasdasdas",
   "k1_next": "0",
-  "tvc_stage": "GRAND FINALS",
   "gfx_mode": "kic",
   "k1_a": "CE",
-  "scene_fx": "{}"
+  "scene_fx": "{\"endslate\":\"t3\"}"
 }

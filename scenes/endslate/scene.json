@@ -1,9 +1,9 @@
 {
-  "label": "Thank You / End Slate",
+  "label": "End Slate",
   "group": "main",
   "layer": 20,
   "order": 8,
-  "color": "#64748b",
+  "color": "#f59e0b",
   "type": "fullscreen",
-  "hidden": true
+  "set": "kic"
 }

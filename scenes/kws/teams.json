@@ -1,5 +1,5 @@
 {
-  "_help": "KWS (girls) team list for the control-panel dropdown. code = text shown on screen. country = CN | ID | MY | PH (flag). Logo: drop assets/teams/<CODE>.png (transparent PNG). Teams not listed can still be typed in the panel.",
+  "_help": "KWS (girls) team list for the control-panel dropdown. code = text shown on screen. country = BR | CN | ID | IN | IT | KR | MY | PH (flag). Logo: drop assets/teams/<CODE>.png (transparent PNG). Teams not listed can still be typed in the panel.",
   "teams": [
     {
       "code": "BTR",
@@ -28,7 +28,7 @@
     },
     {
       "code": "DBN",
-      "country": "",
+      "country": "ID",
       "name": "Dominator by Nemesis"
     },
     {
