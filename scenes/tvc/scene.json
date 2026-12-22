@@ -4,5 +4,6 @@
   "layer": 20,
   "order": 1,
   "color": "#38bdf8",
-  "type": "fullscreen"
+  "type": "fullscreen",
+  "set": "kic"
 }

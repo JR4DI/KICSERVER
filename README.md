@@ -4,27 +4,27 @@ Run `start.bat` (or `node server.js`). No `npm install` is needed. All scenes ar
 
 | What | URL |
 |---|---|
-| Control panel | http://localhost:3000/ |
-| **All scenes in one output** (recommended: one 1920x1080 browser source in OBS/vMix) | http://localhost:3000/output |
-| One scene only | http://localhost:3000/scenes/waiting/ (also `waiting-tvc`, `prizepool`, `format`, `ingame`) |
-| Design preview (always visible) | add `?preview`, e.g. http://localhost:3000/scenes/prizepool/?preview |
+| Control panel | http://localhost:5000/ |
+| **All scenes in one output** (recommended: one 1920x1080 browser source in OBS/vMix) | http://localhost:5000/output |
+| One scene only | http://localhost:5000/scenes/waiting/ (also `waiting-tvc`, `prizepool`, `format`, `ingame`) |
+| Design preview (always visible) | add `?preview`, e.g. http://localhost:5000/scenes/prizepool/?preview |
 
 ## vMix
 Every scene URL can be its own vMix input, and each one updates live when a button is pressed in Companion or in the panel.
 1. In vMix: **Add Input → Web Browser**, paste a URL, and set the size to **1920 × 1080**.
 2. Copy the URLs from the **Browser source URLs** box in the control panel:
-   - `http://<this-pc-ip>:3000/scenes/waiting/`
+   - `http://<this-pc-ip>:5000/scenes/waiting/`
    - `.../scenes/waiting-tvc/`
    - `.../scenes/prizepool/`
    - `.../scenes/format/`
    - `.../scenes/ingame/`
    - `.../output` for all scenes as one input.
 3. Put the inputs on overlay channels, or straight on Program, and leave them there. The graphics animate in and out by themselves when triggered. When a scene is off air it's fully transparent.
-4. If vMix runs on a different PC, use the network IP rather than `localhost`, and allow port 3000 through Windows Firewall on this PC.
+4. If vMix runs on a different PC, use the network IP rather than `localhost`, and allow port 5000 through Windows Firewall on this PC.
 
 For TVC sound in vMix, unmute the Waiting TVC browser input in the vMix audio mixer.
 
-vMix's built-in browser runs an older Chromium than desktop Chrome, so the scenes avoid newer CSS such as `clip-path: path()` and flexbox `gap`. Transparent video windows (Post-Game, Instant Replay) are made of plain background strips around each window, written directly in the scene HTML. To see what vMix's browser supports, add `http://<this-pc-ip>:3000/check.html` as a Web Browser input.
+vMix's built-in browser runs an older Chromium than desktop Chrome, so the scenes avoid newer CSS such as `clip-path: path()` and flexbox `gap`. Transparent video windows (Post-Game, Instant Replay) are made of plain background strips around each window, written directly in the scene HTML. To see what vMix's browser supports, add `http://<this-pc-ip>:5000/check.html` as a Web Browser input.
 
 ## Scenes
 | Scene | Folder | Fields |
@@ -61,7 +61,7 @@ The **Show data** box has one tab per job:
 Text boxes turn orange while you type. Press **Enter** (or **Send** on the bar at the bottom) to put them on air, or **Esc** to undo. Buttons and dropdowns go live straight away.
 
 ## Bitfocus Companion
-1. In Companion, go to **Connections**, add **Generic: HTTP Requests**, and set the Base URL to `http://<this-pc-ip>:3000`. The control panel shows the IP.
+1. In Companion, go to **Connections**, add **Generic: HTTP Requests**, and set the Base URL to `http://<this-pc-ip>:5000`. The control panel shows the IP.
 2. On a button, add a **GET** action with a path:
    - Scenes: `/api/scenes/<name>/show` · `/hide` · `/toggle`, and `/api/hide-all`
    - Timer:

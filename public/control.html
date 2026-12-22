@@ -41,8 +41,8 @@
   h3:first-child { margin-top: 0; }
   /* ---- pages ---- */
   body:not([data-pg="live"]) main { display: block; }
-  body[data-pg="live"] [data-page]:not([data-page="live"]),
-  body[data-pg="match"] [data-page]:not([data-page="match"]),
+  body[data-pg="live"] [data-page]:not([data-page~="live"]),
+  body[data-pg="match"] [data-page]:not([data-page~="match"]),
   body[data-pg="l3"] [data-page]:not([data-page="l3"]),
   body[data-pg="setup"] [data-page]:not([data-page="setup"]) { display: none; }
   #sec-l3[data-set="kic"] [data-set="kws"], #sec-l3[data-set="kws"] [data-set="kic"] { display: none !important; }
@@ -58,6 +58,52 @@
   .l3t input, .l3t select { padding: 6px 8px; }
   .l3t button { padding: 5px 9px; }
   .l3t tr.grp td { background: rgba(255,255,255,.03); }
+  /* ---- match-up card ---- */
+  .mhead-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .mtable { width: 100%; table-layout: fixed; border-collapse: collapse; }
+  .mtable th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); padding: 0 4px 6px; border-bottom: 1px solid var(--line); }
+  .mtable td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .mtable input, .mtable select { height: 34px; padding: 4px 8px; }
+  .mtable input[type=checkbox] { width: 16px; height: 16px; padding: 0; }
+  .mtable .team { display: flex; align-items: center; gap: 6px; }
+  .mtable .tlogo { width: 30px; height: 30px; flex: none; object-fit: contain; }
+  .mtable .team select { flex: 1; min-width: 0; }
+  .mtable select.flag { display: none; margin-top: 4px; }
+  .mtable.flags select.flag { display: block; }
+  .mtable .nx { width: 100%; height: 34px; padding: 0; white-space: nowrap; }
+  .mfootbar { display: flex; justify-content: space-between; margin-top: 10px; }
+
+  /* ---- on-air page: even grid, equal cards ---- */
+  .wrap { max-width: 1900px; margin: 0 auto; }
+  #sec-scenes .scenes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @container (max-width: 620px) { #sec-scenes .scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  #sec-scenes .scene { display: flex; flex-direction: column; padding: 10px; min-width: 0; }
+  #sec-scenes .scene .badge { float: none; align-self: flex-start; margin-bottom: 6px; }
+  #sec-scenes .scene .name { font-size: 13px; line-height: 1.3; min-height: 34px; }
+  #sec-scenes .scene .meta { margin: 2px 0 8px; font-size: 11px; }
+  #sec-scenes .scene .row { margin-top: auto; flex-wrap: nowrap; gap: 4px; }
+  #sec-scenes .scene .row button { padding: 8px 4px; font-size: 12px; min-width: 0; }
+  #sec-timer .timer-display { font-size: 48px; padding: 0 0 10px; }
+  #sec-timer .row button, #sec-timer .timer-set button, #sec-timer input { padding-top: 7px; padding-bottom: 7px; }
+
+  /* two aligned rows on wide screens: monitors | timer, scenes | match-ups */
+  @media (min-width: 1201px) {
+    body[data-pg="live"] main { align-items: stretch; }
+    body[data-pg="live"] .col-left, body[data-pg="live"] .col-right { display: contents; }
+    body[data-pg="live"] main section { margin-bottom: 0; }
+    body[data-pg="live"] #sec-monitors { grid-area: 1 / 1; }
+    body[data-pg="live"] #sec-timer { grid-area: 1 / 2; }
+    body[data-pg="live"] #sec-scenes { grid-area: 2 / 1; container-type: inline-size; }
+    body[data-pg="live"] #sec-matchups { grid-area: 2 / 2; }
+    body[data-pg="live"] #sec-monitors { container-type: inline-size; }
+  }
+
+  .modes { display: flex; gap: 4px; }
+  .modes button {padding: 7px 20px; font-weight: 800; letter-spacing: 2px; }
+  .modes button.on[data-m="kic"] { background: #3b82f6; border-color: #3b82f6; color: #04121f; }
+  .modes button.on[data-m="kws"] { background: #f8629a; border-color: #f8629a; color: #2a0413; }
+  body[data-mode="kic"] [data-mode="kws"], body[data-mode="kws"] [data-mode="kic"] { display: none !important; }
+  #mtabs, #l3tabs { display: none !important; }   /* the header mode switch drives these */
   .mtabs { display: flex; gap: 8px; margin-bottom: 14px; }
   .mtabs button { flex: 1; padding: 10px 0; font-weight: 800; letter-spacing: 2px; border-radius: 8px; }
   .mtabs button.on { background: var(--accent); border-color: var(--accent); color: #04121f; }
@@ -215,6 +261,9 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     <a href="#l3" data-pg="l3">Lower thirds</a>
     <a href="#setup" data-pg="setup">Setup</a>
   </nav>
+  <div class="modes" id="modes" title="Tournament mode: the panel only shows this tournament's graphics">
+    <button data-m="kic">KIC</button><button data-m="kws">KWS</button>
+  </div>
   <div class="actions">
     <button class="sm danger" onclick="api('/api/hide-all')" title="Take every scene off air">CLEAR ALL</button>
     <a class="out" href="/output" target="_blank">Open output ↗</a>
@@ -291,7 +340,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         <div><label>&nbsp;</label><button onclick="setTimer()">SET</button></div>
       </div>
     </section>
-    <section id="sec-matchups" data-page="match">
+    <section id="sec-matchups" data-page="live match">
       <h2>Match-ups</h2>
       <div class="mtabs" id="mtabs">
         <button data-tab="kic" class="on">KIC</button>
@@ -300,12 +349,10 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       <div class="mpane on" id="mpane-kic">
         <div class="grid" id="tvcHead"></div>
         <div id="tvcRows"></div>
-        <p class="hint" style="margin-top:10px"><b>KIC · Waiting Screen TVC.</b> Pick a team from the list or type any name. Enter a <b>Score</b> (e.g. 3-2) when a match is done: it replaces the time. <b>Highlight as NEXT</b> turns the time into a cyan NEXT. Changes go live on Enter or when you leave the field. Teams: <code>scenes/tvc/teams.json</code> · logos: <code>scenes/tvc/assets/teams/&lt;CODE&gt;.png</code></p>
       </div>
       <div class="mpane" id="mpane-kws">
         <div class="grid" id="kwsHead"></div>
         <div id="kwsRows"></div>
-        <p class="hint" style="margin-top:10px"><b>KWS (girls).</b> Separate from KIC: its own teams, rows and scores. Teams: <code>scenes/kws/teams.json</code> · logos: <code>scenes/kws/assets/teams/&lt;CODE&gt;.png</code></p>
       </div>
     </section>
     <section id="sec-l3" data-page="l3">
@@ -394,10 +441,27 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   }
 
   // ---- scenes ----
+  // ---- tournament mode (KIC / KWS): stored on the server so every panel and Companion agree ----
+  let shownMode = '';
+  function applyMode() {
+    const mode = (state.data || {}).gfx_mode === 'kws' ? 'kws' : 'kic';
+    if (mode !== shownMode) {
+      shownMode = mode; document.body.dataset.mode = mode;
+      document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+      for (const sel of [`#mtabs button[data-tab="${mode}"]`, `#l3tabs button[data-set="${mode}"]`]) {
+        const b = document.querySelector(sel); if (b) b.click();
+      }
+    }
+    return mode;
+  }
+  document.querySelectorAll('#modes button').forEach(b => b.onclick = () => api('/api/data', post({ gfx_mode: b.dataset.m })));
+
   function renderScenes() {
+    const mode = applyMode();
     const elFull = $('scenes'), elLt = $('scenesLt');
     elFull.innerHTML = ''; elLt.innerHTML = '';
     for (const s of state.scenes) {
+      if (s.set && s.set !== mode && !s.visible) continue;   // other tournament: hidden unless still on air
       const el = s.type === 'lowerthird' ? elLt : elFull;
       const card = document.createElement('div');
       card.className = 'scene' + (s.visible ? ' live' : '') + (s.name === pvwScene ? ' pvw' : '');
@@ -509,76 +573,107 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   const editors = [];
   function buildEditor(cfg) {
     const inputs = [];      // [key, el, default, state, paint]
-    const logoSelects = [];
-    const logoOpts = [['', 'Logo: auto (team code)'], ['none', 'No logo']];
+    const teamSelects = []; // [select, thumbnail]
+    let teams = [];
     const send = (key, value) => api('/api/data', post({ [key]: value }));
-    function field(key, def, label, opts = {}) {
-      const el = document.createElement(opts.select ? 'select' : 'input');
-      if (opts.select) opts.select.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; el.appendChild(o); });
-      else { el.spellcheck = false; if (opts.list) el.setAttribute('list', opts.list); if (opts.ph) el.placeholder = opts.ph; }
+    const h = (tag, props, ...kids) => { const el = document.createElement(tag); Object.assign(el, props || {}); el.append(...kids); return el; };
+    function text(key, def, ph) {
+      const el = h('input', { spellcheck: false, placeholder: ph || '' });
       el.onchange = () => send(key, el.value);
       el.onkeydown = e => { if (e.key === 'Enter') el.blur(); };
-      inputs.push([key, el, def]); if (opts.dyn) logoSelects.push(el);
-      const wrap = document.createElement('label'); wrap.className = 'fld';
-      const sp = document.createElement('span'); sp.textContent = label; wrap.append(sp, el);
-      return wrap;
+      inputs.push([key, el, def]);
+      return el;
     }
-    fetch(`/api/media/${cfg.scene}?dir=teams`).then(r => r.json()).then(j => {
-      (j.files || []).forEach(u => { const f = decodeURIComponent(u.split('/').pop()); logoOpts.push([f, f.replace(/\.[^.]+$/, '')]); });
-      logoSelects.forEach(el => logoOpts.slice(2).forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; el.appendChild(o); }));
+    const fld = (label, el) => h('label', { className: 'fld' }, h('span', { textContent: label }), el);
+    function paintTeam(sel, img) {
+      const src = sel.value && sel.value !== 'TBC' ? `/scenes/${cfg.scene}/assets/teams/${encodeURIComponent(sel.value)}.png` : '';
+      if (img.dataset.src === src) return;
+      img.dataset.src = src; img.style.visibility = 'hidden';
+      if (src) img.src = src; else img.removeAttribute('src');
+    }
+    function setTeam(sel, value) {
+      if (value && ![...sel.options].some(o => o.value === value)) sel.append(h('option', { value, textContent: value }));
+      sel.value = value;
+    }
+    // team dropdown (by name) + logo thumbnail + flag override. Picking a team resets its logo/flag to automatic.
+    function team(p, side, def) {
+      const sel = h('select'), img = h('img', { className: 'tlogo', alt: '' });
+      img.onload = () => { img.style.visibility = 'visible'; };
+      sel.onchange = () => { paintTeam(sel, img); api('/api/data', post({ [p + side]: sel.value, [p + side + 'logo']: null, [p + side + 'cc']: null })); };
+      inputs.push([p + side, sel, def]);
+      teamSelects.push([sel, img]);
+      const flag = h('select', { className: 'flag' });
+      CC.forEach(([v, t]) => flag.append(h('option', { value: v, textContent: t })));
+      flag.onchange = () => send(p + side + 'cc', flag.value);
+      inputs.push([p + side + 'cc', flag, '']);
+      return h('td', null, h('div', { className: 'team' }, img, sel), flag);
+    }
+    fetch(`/scenes/${cfg.scene}/teams.json`).then(r => r.json()).then(j => {
+      teams = j.teams || [];
+      for (const [sel] of teamSelects) {
+        const cur = sel.value;
+        sel.innerHTML = '';
+        teams.forEach(t => sel.append(h('option', { value: t.code, textContent: t.name || t.code })));
+        setTeam(sel, cur);
+      }
       render();
     }).catch(() => {});
-    const dl = document.createElement('datalist'); dl.id = cfg.scene + 'Teams'; document.body.appendChild(dl);
-    fetch(`/scenes/${cfg.scene}/teams.json`).then(r => r.json()).then(j => {
-      (j.teams || []).forEach(t => { const o = document.createElement('option'); o.value = t.code; dl.appendChild(o); });
-    }).catch(() => {});
-    cfg.head.forEach(([key, def, label]) => $(cfg.headId).append(field(key, def, label)));
+
+    const headRow = h('div', { className: 'mhead-row' });
+    cfg.head.forEach(([key, def, label]) => headRow.append(fld(label, text(key, def))));
+    // one time-zone box for the whole card (writes every row)
+    const tz = h('input', { spellcheck: false });
+    tz.onchange = () => api('/api/data', post(Object.fromEntries(cfg.rows.map((_, i) => [`${cfg.prefix}${i + 1}_tz`, tz.value]))));
+    tz.onkeydown = e => { if (e.key === 'Enter') tz.blur(); };
+    inputs.push([`${cfg.prefix}1_tz`, tz, 'GMT +8']);
+    headRow.append(fld('Time zone', tz));
+    $(cfg.headId).replaceWith(headRow);
+
+    const body = h('tbody');
+    const table = h('table', { className: 'mtable' });
+    table.innerHTML = '<colgroup><col style="width:30px"><col style="width:19%"><col style="width:11%"><col><col style="width:9%"><col><col style="width:78px"></colgroup>' +
+      '<thead><tr><th title="Show this row on screen">On</th><th>Match</th><th>Time</th><th>Team A</th><th>Score</th><th>Team B</th><th>Next</th></tr></thead>';
+    table.append(body);
     cfg.rows.forEach((d, i) => {
-      const n = i + 1, p = `${cfg.prefix}${n}_`, card = document.createElement('div');
-      card.style.cssText = 'border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px';
-      const head = document.createElement('div'); head.style.cssText = 'display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700';
-      const on = document.createElement('input'); on.type = 'checkbox'; on.style.width = 'auto'; on.checked = true;
+      const n = i + 1, p = `${cfg.prefix}${n}_`;
+      const on = h('input', { type: 'checkbox', checked: true });
       on.onchange = () => send(p + 'on', on.checked ? '1' : '0');
       inputs.push([p + 'on', on, '1']);
-      const nx = document.createElement('button'); nx.style.cssText = 'margin-left:auto;padding:4px 10px';
+      const nx = h('button', { className: 'nx', title: 'Highlight this match as NEXT' });
       const st = { v: n === 1 ? '1' : '0' };
-      const paint = () => { nx.textContent = st.v === '1' ? '★ NEXT: ON' : '☆ Highlight as NEXT'; nx.style.borderColor = st.v === '1' ? cfg.accent : ''; nx.style.color = st.v === '1' ? cfg.accent : ''; };
+      const paint = () => { const a = st.v === '1'; nx.textContent = a ? '★ NEXT' : '☆'; nx.style.borderColor = nx.style.color = a ? cfg.accent : ''; };
       nx.onclick = () => { st.v = st.v === '1' ? '0' : '1'; paint(); send(p + 'next', st.v); };
       paint();
       inputs.push([p + 'next', nx, n === 1 ? '1' : '0', st, paint]);
-      head.append(on, document.createTextNode(`Row ${n}`), nx);
-      const g = document.createElement('div'); g.className = 'grid'; g.style.gridTemplateColumns = 'repeat(auto-fit,minmax(120px,1fr))';
-      g.append(
-        field(p + 'title', d[0], 'Match label'),
-        field(p + 'time', d[3], 'Time', { ph: '14:00' }),
-        field(p + 'score', '', 'Score (when done)', { ph: '3-2' }),
-        field(p + 'tz', 'GMT +8', 'Time zone'),
-        field(p + 'a', d[1], 'Team A (left)', { list: cfg.scene + 'Teams' }),
-        field(p + 'b', d[2], 'Team B (right)', { list: cfg.scene + 'Teams' }));
-      const ex = document.createElement('details'); ex.style.cssText = 'margin:6px 0 0;padding:0;border:0;background:none';
-      const exs = document.createElement('summary'); exs.textContent = 'Logos & flags (override)'; exs.style.cssText = 'cursor:pointer;color:var(--muted);font-size:11px;padding:2px 0;border:0;background:none;text-transform:none;letter-spacing:0';
-      const g2 = document.createElement('div'); g2.className = 'grid'; g2.style.cssText = 'grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:8px';
-      g2.append(
-        field(p + 'alogo', '', 'Logo A', { select: logoOpts, dyn: true }),
-        field(p + 'acc', '', 'Flag A', { select: CC }),
-        field(p + 'blogo', '', 'Logo B', { select: logoOpts, dyn: true }),
-        field(p + 'bcc', '', 'Flag B', { select: CC }));
-      ex.append(exs, g2);
-      card.append(head, g, ex);
-      $(cfg.rowsId).append(card);
+      body.append(h('tr', null,
+        h('td', null, on),
+        h('td', null, text(p + 'title', d[0])),
+        h('td', null, text(p + 'time', d[3], '14:00')),
+        team(p, 'a', d[1]),
+        h('td', null, text(p + 'score', '', '3-2')),
+        team(p, 'b', d[2]),
+        h('td', null, nx)));
     });
-    const bar = document.createElement('div'); bar.className = 'toolbar'; bar.style.marginTop = '10px';
-    const reset = document.createElement('button'); reset.textContent = 'Reset to defaults';
-    reset.onclick = () => confirm('Reset all fields of this section to the defaults?') && api('/api/data', post(Object.fromEntries(inputs.map(([k]) => [k, null]))));
-    bar.append(reset); $(cfg.rowsId).after(bar);
+    $(cfg.rowsId).append(table);
+
+    const keys = () => cfg.rows.flatMap((_, i) => ['on', 'title', 'time', 'score', 'tz', 'a', 'b', 'next', 'alogo', 'blogo', 'acc', 'bcc'].map(s => `${cfg.prefix}${i + 1}_${s}`)).concat(cfg.head.map(k => k[0]));
+    const flags = h('button', { className: 'sm', textContent: 'Flags ▾' });
+    flags.onclick = () => table.classList.toggle('flags');
+    const reset = h('button', { className: 'sm', textContent: 'Reset to defaults' });
+    reset.onclick = () => confirm('Reset all match-ups of this tournament to the defaults?') && api('/api/data', post(Object.fromEntries(keys().map(k => [k, null]))));
+    $(cfg.rowsId).after(h('div', { className: 'mfootbar' }, flags, reset));
+
     function render() {
       const d = state.data || {};
       for (const [k, el, def, st, paint] of inputs) {
         if (document.activeElement === el) continue;
         const v = (k in d) ? d[k] : def;
         if (st) { st.v = v === '1' ? '1' : '0'; paint(); continue; }
-        if (el.type === 'checkbox') el.checked = v === '1' || (v !== '0' && v !== ''); else if (el.value !== v) el.value = v;
+        if (el.type === 'checkbox') el.checked = v === '1' || (v !== '0' && v !== '');
+        else if (el.tagName === 'SELECT' && !el.classList.contains('flag')) setTeam(el, v);
+        else if (el.value !== v) el.value = v;
       }
+      teamSelects.forEach(([sel, img]) => paintTeam(sel, img));
     }
     editors.push(render);
   }
@@ -596,7 +691,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   const renderTvc = () => editors.forEach(r => r());
   buildEditor({
     scene: 'tvc', prefix: 'm', headId: 'tvcHead', rowsId: 'tvcRows', accent: '#60ffff',
-    head: [['tvc_stage', 'GROUP STAGE', 'Stage'], ['tvc_day', 'DAY 1', 'Day'], ['tvc_label', 'STARTING IN', 'Countdown label']],
+    head: [['tvc_stage', 'GROUP STAGE', 'Stage (also Big Countdown)'], ['tvc_day', 'DAY 1', 'Day (also Big Countdown)'], ['tvc_label', 'STARTING IN', 'Countdown label']],
     rows: [['MATCH 1 - BO3', 'NS', 'DMT', '13:00'], ['MATCH 2 - BO3', 'NS', 'DMT', '14:00'], ['MATCH 3 - BO3', 'NS', 'DMT', '15:00'], ['MATCH 4 - BO3', 'NS', 'DMT', '16:00']],
   });
   buildEditor({
@@ -651,7 +746,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
             const row = mk('div', null, mk('small', { textContent: tag, style: 'display:inline-block;width:32px;color:var(--muted)' }),
               mk('button', { textContent: 'SHOW', onclick: () => api('/api/scenes/' + sc + '/show') }),
               mk('button', { textContent: 'HIDE', onclick: () => api('/api/scenes/' + sc + '/hide') }));
-            row.style.cssText = 'margin-top:5px;display:flex;gap:4px;align-items:center'; cell.append(row);
+            row.style.cssText = 'margin-top:5px;display:flex;gap:4px;align-items:center'; row.dataset.mode = tag.toLowerCase(); cell.append(row);
           }
         }
         body.append(tr);

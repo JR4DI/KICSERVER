@@ -4,5 +4,6 @@
   "layer": 30,
   "order": 20,
   "color": "#f8629a",
-  "type": "lowerthird"
+  "type": "lowerthird",
+  "set": "kws"
 }

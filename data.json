@@ -1,7 +1,4 @@
 {
-  "m1_alogo": "AG.png",
-  "m1_blogo": "DMT.png",
-  "m1_bcc": "PH",
   "m4_on": "1",
   "m3_next": "0",
   "m4_next": "0",
@@ -13,5 +10,7 @@
   "l3h_title": "BAKIT MAHAL ANG PATIS?",
   "l3h_sub": "asdasdeasdasdasdas",
   "k1_next": "0",
-  "tvc_stage": "GRAND FINALS"
+  "tvc_stage": "GRAND FINALS",
+  "gfx_mode": "kws",
+  "k1_a": "HYVE"
 }

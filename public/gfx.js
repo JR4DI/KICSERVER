@@ -60,7 +60,9 @@
   function applyData(d) {
     document.querySelectorAll('[data-field]').forEach(el => {
       const k = el.dataset.field;
-      if (k in d && el.textContent !== d[k]) el.textContent = d[k];
+      if (el.__def === undefined) el.__def = el.textContent;
+      const t = k in d ? d[k] : el.__def;   // a cleared field goes back to the scene's default
+      if (el.textContent !== t) el.textContent = t;
     });
     document.querySelectorAll('[data-field-src]').forEach(el => {
       const v = d[el.dataset.fieldSrc];

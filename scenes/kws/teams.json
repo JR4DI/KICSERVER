@@ -1,8 +1,55 @@
 {
   "_help": "KWS (girls) team list for the control-panel dropdown. code = text shown on screen. country = CN | ID | MY | PH (flag). Logo: drop assets/teams/<CODE>.png (transparent PNG). Teams not listed can still be typed in the panel.",
   "teams": [
-    { "code": "BTR", "country": "ID" },
-    { "code": "AG",  "country": "MY" },
-    { "code": "TBC", "country": "" }
+    {
+      "code": "BTR",
+      "country": "ID",
+      "name": "BTR"
+    },
+    {
+      "code": "AG",
+      "country": "MY",
+      "name": "AG Global"
+    },
+    {
+      "code": "AGE",
+      "country": "",
+      "name": "All Girls' Era"
+    },
+    {
+      "code": "ANK",
+      "country": "",
+      "name": "ANK Gaming"
+    },
+    {
+      "code": "CE",
+      "country": "",
+      "name": "Carstensz Esports"
+    },
+    {
+      "code": "DBN",
+      "country": "",
+      "name": "Dominator by Nemesis"
+    },
+    {
+      "code": "HYVE",
+      "country": "",
+      "name": "Hyve All Stars"
+    },
+    {
+      "code": "OSE",
+      "country": "",
+      "name": "One Star Esports"
+    },
+    {
+      "code": "EA",
+      "country": "",
+      "name": "eArena"
+    },
+    {
+      "code": "TBC",
+      "country": "",
+      "name": "TBC"
+    }
   ]
 }

@@ -11,8 +11,8 @@
   Timer      : control panel / Companion  (data-timer)
   Optional data fields (defaults live in this file):
     countdown_label  "SHOW STARTING IN"
-    countdown_stage  "GROUP STAGE"
-    countdown_day    "DAY 1"
+    tvc_stage        "GROUP STAGE"  (shared with Waiting Screen TVC)
+    tvc_day          "DAY 1"        (shared with Waiting Screen TVC)
 -->
 <style>
   @font-face { font-family: 'KICDigits'; src: url('/fonts/kic/KIC2025-Bold.ttf') format('truetype'); font-display: block; }
@@ -73,9 +73,9 @@
     <div class="label a" style="--d:.2" data-field="countdown_label">SHOW STARTING IN</div>
     <div class="digits a" id="digits" style="--d:.35"></div>
     <span id="tsrc" data-timer data-timer-done="00:00" style="display:none">05:00</span>
-    <div class="meta stage a" style="--d:.5" data-field="countdown_stage">GROUP STAGE</div>
+    <div class="meta stage a" style="--d:.5" data-field="tvc_stage">GROUP STAGE</div>
     <img class="layer f" style="--d:.55" src="assets/dash-decor.png" alt="">
-    <div class="meta day a" style="--d:.5" data-field="countdown_day">DAY 1</div>
+    <div class="meta day a" style="--d:.5" data-field="tvc_day">DAY 1</div>
   </div>
   <script>
     // gfx.js writes the countdown into #tsrc; mirror it into fixed-width glyph cells

@@ -16,7 +16,7 @@ const DATA_FILE = process.env.GFX_DATA_FILE ? path.resolve(ROOT, process.env.GFX
 const CONFIG_FILE = path.join(ROOT, 'config.json');
 
 const config = loadJson(CONFIG_FILE, {});
-const PORT = Number(process.env.PORT) || config.port || 3000;
+const PORT = Number(process.env.PORT) || config.port || 5000;
 const companion = Object.assign(
   { enabled: false, host: '127.0.0.1', port: 8000, variablePrefix: 'gfx_' },
   config.companion || {}
@@ -86,6 +86,7 @@ function scanScenes() {
         layer: Number(meta.layer) || 0,
         order: Number(meta.order) || 0,
         color: meta.color || '#3b82f6',
+        set: meta.set === 'kic' || meta.set === 'kws' ? meta.set : '',   // tournament mode; '' = both
         visible: !!visible[d.name],
       };
     })

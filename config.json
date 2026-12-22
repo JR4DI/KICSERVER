@@ -1,5 +1,5 @@
 {
-  "port": 3000,
+  "port": 5000,
   "companion": {
     "enabled": false,
     "host": "127.0.0.1",

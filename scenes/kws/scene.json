@@ -4,5 +4,6 @@
   "layer": 20,
   "order": 2,
   "color": "#f8629a",
-  "type": "fullscreen"
+  "type": "fullscreen",
+  "set": "kws"
 }
