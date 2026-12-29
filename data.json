@@ -1,8 +1,8 @@
 {
   "l3s_name": "OSX",
   "l3s_role": "@OSX001",
-  "l3h_title": "MATCH 2 | ",
-  "l3h_sub": "KIC 2026 GROUP STAGE DAY 3 [1:00 PM GMT +8] MATCH 1: JGE [3] VS [2] LOS | [3:30 PM GMT+8] MATCH 2: TNT VS INF | [6:00 PM GMT+8] MATCH 3: NS VS NAVI | [8:30 PM GMT+8] MATCH 4: S8UL VS STS | FOLLOW US ON FACEBOOK: @hokofficialph, @hokofficialphesports INSTAGRAM: @HONOROFKINGS, @HOKESPORTSPH TIKTOK: @HOKPHOFFICIAL , @HOKPHESPORTS",
+  "l3h_title": "NS VS NAVI: A REMATCH OF THE KML FALL 2026!",
+  "l3h_sub": "KIC 2026 GROUP STAGE DAY 3 [1:00 PM GMT +8] MATCH 1: JGE [3] VS [2] LOS | [3:30 PM GMT+8] MATCH 2: TNT [3] VS [2] INF | [6:00 PM GMT+8] MATCH 3: NS VS NAVI | [8:30 PM GMT+8] MATCH 4: S8UL VS STS | FOLLOW US ON FACEBOOK: @hokofficialph, @hokofficialphesports INSTAGRAM: @HONOROFKINGS, @HOKESPORTSPH TIKTOK: @HOKPHOFFICIAL , @HOKPHESPORTS",
   "k1_next": "0",
   "gfx_mode": "kic",
   "k1_a": "CE",
@@ -11,7 +11,7 @@
   "m1_next": "0",
   "m1_b": "LOS",
   "m2_a": "TNT",
-  "m2_b": "IFR",
+  "m2_b": "INF",
   "m3_a": "NS",
   "m3_b": "NAVI",
   "m4_a": "S8UL",
@@ -24,10 +24,10 @@
   "m3_time": "18:00",
   "m4_time": "20:30",
   "m1_score": "3-2",
-  "m2_score": "",
+  "m2_score": "3-2",
   "m3_score": "",
   "m4_next": "0",
-  "m3_next": "0",
+  "m3_next": "1",
   "m4_on": "1",
   "m3_on": "1",
   "m1_on": "1",
@@ -45,8 +45,7 @@
   "k1_on": "1",
   "k4_on": "1",
   "tvc_label": "STARTING IN",
-  "m2_next": "1",
+  "m2_next": "0",
   "m1_time": "13:00",
-  "tvc_day": "DAY 4",
-  "m1_acc": "PH"
+  "tvc_day": "DAY 4"
 }
