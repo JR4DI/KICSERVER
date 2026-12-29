@@ -50,6 +50,7 @@ const FIELDS = {
   l3_roster: 'Saved names', l3_heads: 'Saved headlines',
   l3h_title: 'KIC headline', l3h_sub: 'KIC ticker', l3h_speed: 'KIC ticker speed',
   kl3h_title: 'KWS headline', kl3h_sub: 'KWS ticker', kl3h_speed: 'KWS ticker speed',
+  ny_title: 'New Year greeting', ny_sub: 'New Year ticker', ny_speed: 'New Year ticker speed', ny_size: 'New Year character size',
   l3s_name: 'Single name', l3s_role: 'Single role',
   tp_label: 'Technical pause text', tp_ms: 'Technical pause clock', tp_at: 'Technical pause running since', tp_dir: 'Technical pause direction', tp_from: 'Technical pause start time',
 };
@@ -59,6 +60,7 @@ function fieldName(key) {
   if ((m = key.match(/^(m|k|tm)(\d)_(\w+)$/)) && PARTS[m[3]]) return `${{ m: 'KIC match', k: 'KWS match', tm: 'Tomorrow match' }[m[1]]} ${m[2]} ${PARTS[m[3]]}`;
   if ((m = key.match(/^(m|k)_tri_(.+)$/))) return `${m[1] === 'm' ? 'KIC' : 'KWS'} TRI code of ${m[2]}`;
   if ((m = key.match(/^(k?)u3_(s?)([ab])$/))) return `${m[1] ? 'KWS' : 'KIC'} score bug ${m[2] ? 'score' : 'team'} ${m[3].toUpperCase()}`;
+  if ((m = key.match(/^(k?)u3_([ab])cc$/))) return `${m[1] ? 'KWS' : 'KIC'} score bug team ${m[2].toUpperCase()} flag`;
   if ((m = key.match(/^l3([dt])(\d)_(name|role)$/))) return `${m[1] === 'd' ? 'Double' : 'Triple'} ${m[3]} ${m[2]}`;
   if ((m = key.match(/^pz(\d)_(amt|lbl)$/))) return `KIC prize ${m[1]} ${m[2] === 'amt' ? 'amount' : 'label'}`;
   return key;

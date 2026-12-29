@@ -15,3 +15,6 @@ server.log*
 
 # report log (one file per day)
 reports/
+
+# exported clips (not for the public repo)
+exports/

@@ -1,6 +1,6 @@
 // Upper third (score bug), shared by scenes/u3-score (KIC) and scenes/ku3-score (KWS).
 //   U3.start({ key: 'u3_', tri: 'm_tri_', assets: '/scenes/tvc/', a: 'NS', b: 'DMT' })
-// Data: <key>a <key>b team codes, <key>sa <key>sb scores.  No scores yet = "VS".
+// Data: <key>a <key>b team codes, <key>sa <key>sb scores, <key>acc <key>bcc flag override ("none" = no flag).  No scores yet = "VS".
 // Logos, flags and TRI codes are the ones the match-ups of that tournament use.
 window.U3 = {
   start(cfg) {
@@ -18,10 +18,10 @@ window.U3 = {
     function draw(d) {
       last = d;
       for (const side of ['a', 'b']) {
-        const code = String(cfg.key + side in d ? d[cfg.key + side] : cfg[side]).trim(), team = teams[code.toUpperCase()] || {};
+        const code = String(cfg.key + side in d ? d[cfg.key + side] : cfg[side]).trim(), team = teams[code.toUpperCase()] || {}, cc = d[cfg.key + side + 'cc'] || team.country || '';
         setText($('code-' + side).firstChild, d[cfg.tri + code] || code); fit($('code-' + side));
         setSrc($('logo-' + side), code ? cfg.assets + 'assets/teams/' + encodeURIComponent(code.toUpperCase()) + '.png' : '');
-        setSrc($('flag-' + side), team.country ? cfg.assets + 'assets/flags/' + team.country + '.png' : '');
+        setSrc($('flag-' + side), cc && cc !== 'none' ? cfg.assets + 'assets/flags/' + cc + '.png' : '');
       }
       const sa = String(d[cfg.key + 'sa'] || '').trim(), sb = String(d[cfg.key + 'sb'] || '').trim(), has = !!(sa || sb);
       document.querySelector('.bug').classList.toggle('scored', has);

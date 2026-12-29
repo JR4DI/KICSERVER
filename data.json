@@ -48,14 +48,13 @@
   "m1_time": "13:00",
   "tvc_day": "DAY 4",
   "m1_acc": "PH",
-  "u3_a": "S8UL",
-  "u3_b": "STS",
+  "u3_a": "RRQ",
+  "u3_b": "AURA",
   "u3_sa": "1",
   "u3_sb": "1",
   "tp_dir": "down",
   "tp_ms": "810000",
   "tp_from": "13:30",
-  "tp_at": "1798565968790",
   "ku3_a": "BTR",
   "ku3_b": "AG",
   "ku3_sa": "",
@@ -68,5 +67,6 @@
   "k2_next": "0",
   "k3_next": "0",
   "k4_next": "0",
-  "tm_rows": "4"
+  "tm_rows": "4",
+  "tp_at": "1798575540418"
 }

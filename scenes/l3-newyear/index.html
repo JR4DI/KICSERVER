@@ -1,0 +1,169 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Lower Third · New Year</title>
+<meta name="gfx-out-ms" content="900">
+<!--
+  LOWER THIRD - NEW YEAR.  Edit in the control panel: Lower thirds.
+  The KIC headline bar with three characters of the KIC 2026 key visual.  The swordswoman dashes across and reveals the greeting.
+  Fields: ny_title (greeting), ny_sub (ticker), ny_speed, ny_size (size of the characters in %, 70 to 130)
+  Art: layers of KIC2026-A01-BIG COUNTDOWN / B05-TODAY_S MATCHES (assets/*.webp)
+-->
+<style>
+  @font-face { font-family: 'KICDigits'; src: url('/fonts/kic/KIC2025-Bold.ttf') format('truetype'); font-display: block; }
+  @font-face { font-family: 'Radikal'; font-weight: 500; src: url('/fonts/kic/Radikal-Medium.otf') format('opentype'); font-display: block; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  .gfx-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; visibility: hidden; }
+  .gfx-visible .gfx-stage { visibility: visible; }
+  .card { position: absolute; z-index: 1; }
+  .nm { position: absolute; left: 0; top: 0; width: 100%; text-align: center; white-space: nowrap; font-family: 'KICDigits', Impact, sans-serif; color: #fff; text-transform: uppercase; line-height: 1; text-shadow: 0 2px 6px rgba(0,30,90,.25); }
+  .tk { position: absolute; overflow: hidden; white-space: nowrap; font-family: 'Radikal', Arial, sans-serif; font-weight: 500; text-transform: uppercase; line-height: 1;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 4%, #000 96%, transparent 100%); }
+  .tk-track { display: flex; width: max-content; will-change: transform; animation: tkmove linear infinite; }
+  .tk-unit { display: inline-block; white-space: pre; }
+  .tk-sep { display: inline-block; margin: 0 .9em; font-size: .6em; vertical-align: .12em; opacity: .8; }
+  @keyframes tkmove { from { transform: translateX(0); } to { transform: translateX(var(--tk-dist, -50%)); } }
+
+  /* inside the blue part of the bar, behind the text: fireworks and the light sweep */
+  #inside { position: absolute; z-index: 2; left: 300px; top: 836px; width: 1400px; height: 126px; overflow: hidden; }
+  #fw { position: absolute; left: 0; top: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 90%, transparent); }
+  .sweep { position: absolute; top: -20px; left: 0; width: 210px; height: 170px; opacity: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.5), transparent); }
+  #greet { position: absolute; z-index: 3; left: 334px; top: 859px; width: 900px; height: 90px; opacity: 0; }
+
+  /* the characters stand in the bar and are cut where the ticker strip begins */
+  #cast { position: absolute; z-index: 4; left: 0; top: 0; width: 1920px; height: 964px; overflow: hidden; }
+  #size { position: absolute; left: 0; top: 0; width: 1920px; height: 964px; transform-origin: 1720px 964px; }
+  #size > div { position: absolute; opacity: 0; will-change: transform, opacity; }
+  #size img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  #hero { left: 1496px; top: 696px; width: 313px; height: 347px; }
+  #hero img { filter: drop-shadow(0 0 10px rgba(130,225,255,.55)); -webkit-mask-image: linear-gradient(90deg, #000 84%, transparent 99%), linear-gradient(#000 70%, transparent 77.2%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, #000 84%, transparent 99%), linear-gradient(#000 70%, transparent 77.2%); mask-composite: intersect; }
+  #bunny { left: 1352px; top: 789px; width: 257px; height: 181px; filter: drop-shadow(0 3px 8px rgba(0,20,90,.45)); }
+  #sword { left: 1226px; top: 788px; width: 228px; height: 175px; filter: drop-shadow(0 3px 8px rgba(0,20,90,.4)); }
+  .halo { position: absolute; left: 1400px; top: 690px; width: 430px; height: 430px; border-radius: 50%; background: radial-gradient(circle, rgba(170,240,255,.75), rgba(255,240,160,.28) 42%, transparent 68%); }
+
+  /* gentle life while on air */
+  .gfx-visible .live #hero img { animation: breathe 5s ease-in-out infinite; transform-origin: 40% 80%; }
+  .gfx-visible .live #bunny .umb { animation: umbrella 6s ease-in-out infinite; transform-origin: 40% 52%; }
+  .gfx-visible .live #bunny .hair { animation: hair 4.4s ease-in-out infinite; transform-origin: 44% 34%; }
+  .gfx-visible .live #bunny { animation: bob 4.4s ease-in-out infinite; }
+  .gfx-visible .live #sword img { animation: hover 4s ease-in-out infinite; }
+  .gfx-visible .live .halo { animation: glow 4.4s ease-in-out infinite; }
+  @keyframes breathe { 50% { transform: scale(1.018) translateY(-1px); } }
+  @keyframes umbrella { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(3.5deg); } }
+  @keyframes hair { 0%, 100% { transform: rotate(.8deg); } 50% { transform: rotate(-2.2deg); } }
+  @keyframes bob { 50% { transform: translateY(2px); } }
+  @keyframes hover { 0%, 100% { transform: none; } 50% { transform: translateY(-5px) rotate(-1.2deg); } }
+  @keyframes glow { 50% { opacity: .55; } }
+  #dust { position: absolute; z-index: 5; left: 0; top: 0; }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <div class="card" data-anim="kic-head" style="left:120px;top:820px;width:1670px;height:210px">
+      <div class="tk" id="ns" style="left:248px;width:1228px;top:161px;height:24px;font-size:21px;color:#110051"></div>
+    </div>
+    <div id="inside"><canvas id="fw" width="1400" height="126"></canvas><div class="sweep" id="sweep"></div></div>
+    <div id="greet"><div class="nm" id="ng" style="font-size:104px"></div></div>
+    <div id="cast"><div id="size">
+      <div class="halo" id="halo"></div>
+      <div id="sword"><img src="assets/sword.webp" alt=""></div>
+      <div id="hero"><img src="assets/hero.webp" alt=""></div>
+      <div id="bunny"><img class="umb" src="assets/bunny-umbrella.webp" alt=""><img class="hair" src="assets/bunny-hair.webp" alt=""><img src="assets/bunny.webp" alt=""></div>
+    </div></div>
+    <canvas id="dust" width="1920" height="1080"></canvas>
+  </div>
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+  <script src="/l3.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const greeting = { el: $('ng'), key: 'ny_title', def: 'HAPPY NEW YEAR 2027!', max: 890 };
+    L3.bind([greeting]);
+    L3.ticker({ el: $('ns'), key: 'ny_sub', speedKey: 'ny_speed', speed: 90, def: 'THANK YOU FOR WATCHING THE HONOR OF KINGS INTERNATIONAL CHAMPIONSHIP 2026' });
+    // characters grow from the right end of the bar; the greeting gets the room that is left
+    function layout(d) {
+      const k = Math.max(70, Math.min(130, Number(d.ny_size) || 100)) / 100;
+      $('size').style.transform = `scale(${k})`;
+      const room = Math.round(1720 - (1720 - 1226) * k + 6 - 334);
+      $('greet').style.width = room + 'px'; greeting.max = room - 10; L3.refit();
+    }
+    window.addEventListener('gfx:data', e => layout(e.detail || {})); layout({});
+
+    // ---- gold dust over the bar, small fireworks inside it ----
+    const dust = $('dust').getContext('2d'), fw = $('fw').getContext('2d');
+    const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
+    let motes = [], sparks = [], raf = 0, last = 0, timers = [], anims = [], dash = null;
+    function mote(x, y, vx, vy, life, r) { if (motes.length < 130) motes.push({ x, y, vx, vy, t: 0, life, r, p: rnd(0, 6.3), c: pick(['#ffe36b', '#fff3b0', '#ffffff', '#9af2ff']) }); }
+    function firework(x, y, v) {
+      const c = pick(['#ffe98a', '#c9faff', '#ffffff']);
+      for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2, s = v * (i % 2 ? 1 : .6); sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, c, t: 0, life: rnd(1, 1.35) }); }
+    }
+    function star(g, x, y, r) { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? r * .28 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fill(); }
+    function frame(now) {
+      const dt = Math.min(.05, Math.max(0, now - last) / 1000); last = now;
+      dust.clearRect(0, 640, 1920, 440); fw.clearRect(0, 0, 1400, 126);
+      if (dash) {      // sparkles the swordswoman leaves behind
+        const k = (now - dash) / 900; if (k > 1) dash = null; else if (k > 0) { const x = $('sword').getBoundingClientRect(), s = $('dust').getBoundingClientRect(), q = 1920 / s.width; for (let i = 0; i < 2; i++) mote((x.left - s.left) * q + rnd(20, 120), rnd(845, 950), rnd(-60, -10), rnd(-25, 15), rnd(.5, 1.1), rnd(3, 8)); }
+      }
+      motes = motes.filter(m => {
+        m.t += dt; if (m.t >= m.life) return false; m.x += (m.vx + Math.sin(m.p + m.t * 2) * 8) * dt; m.y += m.vy * dt;
+        const k = m.t / m.life; dust.globalAlpha = Math.min(1, k * 5, (1 - k) * 2.2) * (.65 + .35 * Math.sin(m.p + m.t * 9)); dust.fillStyle = m.c; star(dust, m.x, m.y, m.r); return true;
+      });
+      const drag = Math.exp(-2.4 * dt); fw.lineCap = 'round'; fw.lineWidth = 2.5;
+      sparks = sparks.filter(s => {
+        s.t += dt; if (s.t >= s.life) return false; s.vx *= drag; s.vy = s.vy * drag + 18 * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+        fw.globalAlpha = .75 * (1 - (s.t / s.life) ** 2); fw.strokeStyle = s.c; fw.beginPath(); fw.moveTo(s.x, s.y); fw.lineTo(s.x - s.vx * .1, s.y - s.vy * .1); fw.stroke(); return true;
+      });
+      raf = requestAnimationFrame(frame);
+    }
+
+    // ---- entrance, idle, exit ----
+    const later = (s, fn) => timers.push(setTimeout(fn, s * 1000));
+    const move = (id, frames, ms, delay, easing) => { const a = $(id).animate(frames, { duration: ms, delay: delay || 0, easing: easing || 'linear', fill: 'both' }); a.who = id; anims.push(a); return a; };
+    const drop = ids => { anims = anims.filter(a => !ids.includes(a.who) || (a.cancel(), false)); };
+    function clear() {
+      timers.forEach(clearTimeout); timers = []; anims.forEach(a => a.cancel()); anims = []; dash = null;
+      cancelAnimationFrame(raf); raf = 0; motes = []; sparks = []; dust.clearRect(0, 0, 1920, 1080); fw.clearRect(0, 0, 1400, 126);
+      $('cast').classList.remove('live');
+    }
+    const OUT = 'cubic-bezier(.16,.8,.24,1)';
+    function sweep() { drop(['sweep']); move('sweep', [{ opacity: 0, transform: 'translateX(-220px) skewX(-20deg)' }, { opacity: 1, offset: .2, transform: 'translateX(120px) skewX(-20deg)' }, { opacity: 1, offset: .8, transform: 'translateX(1130px) skewX(-20deg)' }, { opacity: 0, transform: 'translateX(1440px) skewX(-20deg)' }], 1300, 0, 'ease-in-out'); }
+    function show() {
+      clear(); last = performance.now(); raf = requestAnimationFrame(frame);
+      dash = last + 620;
+      move('sword', [{ opacity: 0, transform: 'translateX(-1000px) rotate(3deg)' }, { opacity: 1, offset: .12 }, { opacity: 1, transform: 'none' }], 950, 600, OUT);
+      move('greet', [{ opacity: 1, clipPath: 'inset(-20% 100% -20% 0)' }, { opacity: 1, clipPath: 'inset(-20% -5% -20% 0)' }], 750, 680, OUT);
+      move('halo', [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], 900, 900, 'ease-out');
+      move('hero', [{ opacity: 0, transform: 'translate(90px, 26px) scale(.96)' }, { opacity: 1, offset: .45 }, { opacity: 1, transform: 'none' }], 900, 900, OUT);
+      move('bunny', [{ opacity: 0, transform: 'translateY(150px)' }, { opacity: 1, offset: .3 }, { opacity: 1, transform: 'translateY(-6px)', offset: .7 }, { opacity: 1, transform: 'none' }], 850, 1150, 'ease-out');
+      later(2.05, () => {
+        // the idle loops take over from the last frame of the entrance
+        for (const id of ['hero', 'bunny', 'sword', 'halo']) $(id).style.opacity = 1;
+        drop(['hero', 'bunny', 'sword', 'halo']);
+        $('cast').classList.add('live');
+      });
+      later(1.75, sweep); later(1.6, () => firework(190, 60, 170)); later(1.95, () => firework(720, 50, 190)); later(2.3, () => firework(420, 70, 170));
+      let n = 0;
+      const tick = () => {
+        for (let i = 0; i < 2; i++) mote(rnd(170, 1780), rnd(830, 850), rnd(-6, 6), rnd(-26, -12), rnd(2, 3.6), rnd(3, 7));      // rising off the top edge
+        if (n % 2) mote(rnd(330, 1700), rnd(850, 950), rnd(-5, 5), rnd(-14, -4), rnd(1.4, 2.4), rnd(3, 6));
+        if (n && n % 14 === 0) { const x = pick([90, 260, 460, 700, 860]); firework(x, rnd(45, 75), rnd(150, 200)); later(.4, () => firework(x + rnd(110, 200), rnd(40, 80), rnd(130, 180))); }
+        if (n && n % 24 === 0) sweep();
+        n++; later(.35, tick);
+      };
+      later(1.4, tick);
+    }
+    function hide() {
+      if (!document.documentElement.classList.contains('gfx-out')) { clear(); return rest(); }      // replaced by another scene
+      timers.forEach(clearTimeout); timers = []; dash = null;
+      for (const id of ['cast', 'greet', 'inside']) move(id, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: id === 'cast' ? 'translateX(36px)' : 'none' }], id === 'cast' ? 230 : 180, 0, 'ease-in');
+      move('dust', [{ opacity: 1 }, { opacity: 0 }], 450);
+      later(.88, () => { clear(); rest(); });
+    }
+    function rest() { for (const id of ['hero', 'bunny', 'sword', 'halo']) $(id).style.opacity = ''; }
+    window.addEventListener('gfx:show', () => { rest(); show(); });
+    window.addEventListener('gfx:hide', hide);
+  </script>
+</body>
+</html>

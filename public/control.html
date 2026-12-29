@@ -435,6 +435,7 @@
   .l3hl { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 6px; }
   .l3field { display: block; margin: 0; min-width: 0; }
   .l3field:last-child { grid-column: 1 / -1; }
+  .l3hl.two .l3field:last-child { grid-column: auto; }
   .l3field span { display: block; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
 
   /* ================= scrollbars ================= */
@@ -900,6 +901,12 @@
   /* row number, a small tab in the corner of the card */
   .mno { position: absolute; left: 0; top: 0; display: grid; place-items: center; min-width: 20px; height: 11px; border-radius: 10px 0 6px 0; background: rgba(var(--a1), .3); color: #fff; font-size: 9px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; pointer-events: none; }
   @container (min-width: 1120px) { .mno { min-width: 28px; height: 20px; border-bottom-right-radius: 9px; font-size: 12px; } .mlist.many .mno { min-width: 24px; height: 15px; font-size: 10.5px; } }
+  /* score bug: flag of each team, click to change */
+  .u3team .flagbox { position: relative; flex: none; width: 36px; height: 24px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.06); }
+  #sec-matchups .u3team .flagbox img { display: block; width: 100%; height: 100%; object-fit: contain; filter: none; }
+  #sec-matchups .u3team .flagbox select.flag { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
+  .u3team .flagbox:hover, .u3team .flagbox:focus-within { box-shadow: 0 0 0 2px rgb(var(--a1)); }
+  @container (max-width: 900px) { .u3team .flagbox { width: 26px; height: 18px; } }
 </style>
 <link rel="stylesheet" href="/report.css">
 <script>
@@ -1822,6 +1829,15 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         div('l3hl', field('Title', l3text(H.t, H.ph)), field('Speed px/s', speed), field('Ticker text (scrolls on air)', l3text(H.s, ''))));
       block.dataset.set = set; block.querySelector('.l3act').dataset.scene = H.scene; $('l3Head').append(block);
     }
+    // New Year (KIC): greeting with the key visual characters
+    {
+      const speed = l3text('ny_speed', '90'); speed.type = 'number'; speed.min = 10; speed.max = 400;
+      const size = l3text('ny_size', '100'); size.type = 'number'; size.min = 70; size.max = 130; size.step = 5; size.title = 'How big the characters are (70 to 130)';
+      const block = div('l3block',
+        div('l3bhead', mk('b', { textContent: 'New Year' }), div('l3act', ...actions('l3-newyear'))),
+        div('l3hl', field('Greeting', l3text('ny_title', 'HAPPY NEW YEAR 2027!')), field('Speed px/s', speed), field('Ticker text (scrolls on air)', l3text('ny_sub', 'THANK YOU FOR WATCHING THE HONOR OF KINGS INTERNATIONAL CHAMPIONSHIP 2026')), field('Characters %', size)));
+      block.dataset.set = 'kic'; block.classList.add('l3ny'); block.querySelector('.l3hl').classList.add('two'); block.querySelector('.l3act').dataset.scene = 'l3-newyear'; $('l3Head').append(block);
+    }
     // KIC | KWS switch
     const tabs = [...document.querySelectorAll('#l3tabs button')];
     const pickSet = s => { l3set = s; localStorage.setItem('gfx-l3set', s); $('sec-l3').dataset.set = s; tabs.forEach(t => t.classList.toggle('on', t.dataset.set === s)); };
@@ -1834,7 +1850,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   })();
   // ---- upper third (score bug): two teams and their score, one block per tournament ----
   const U3_SETS = {
-    kic: { scene: 'u3-score', p: 'u3_', src: 'tvc', m: 'm', tri: 'm_tri_', a: 'NS', b: 'DMT' },
+    kic: { scene: 'u3-score', p: 'u3_', src: 'tvc', m: 'm', tri: 'm_tri_', a: 'NS', b: 'DMT', flags: true },      // the KWS design has no flags
     kws: { scene: 'ku3-score', p: 'ku3_', src: 'kws', m: 'k', tri: 'k_tri_', a: 'BTR', b: 'AG' },
   };
   const u3paint = [];
@@ -1847,23 +1863,34 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       return api('/api/data', post(body));
     };
     const tag = code => (state.data || {})[U.tri + code] || code;
-    const matchOf = n => { const d = state.data || {}, p = U.m + n + '_'; return { a: d[p + 'a'] || (n > 4 ? 'TBC' : U.a), b: d[p + 'b'] || (n > 4 ? 'TBC' : U.b), score: String(d[p + 'score'] || '') }; };
+    const matchOf = n => { const d = state.data || {}, p = U.m + n + '_'; return { a: d[p + 'a'] || (n > 4 ? 'TBC' : U.a), b: d[p + 'b'] || (n > 4 ? 'TBC' : U.b), score: String(d[p + 'score'] || ''), acc: d[p + 'acc'] || '', bcc: d[p + 'bcc'] || '' }; };
+    let teams = [];
+    const cc = o => U.flags ? o : {};
     const side = k => {
       const sel = mk('select', { title: 'Team' }), img = mk('img', { alt: '' });
       img.onload = () => { img.style.visibility = 'visible'; };
-      sel.onchange = () => send({ [k]: sel.value });
+      sel.onchange = () => send({ [k]: sel.value, ...cc({ [k + 'cc']: '' }) });      // a new team starts with its own flag
       usePicker(sel, { hint: 'Search team', icon: v => v === 'TBC' ? '' : '/scenes/' + U.src + '/assets/teams/' + encodeURIComponent(v) + '.png', tag });
+      const flag = mk('select', { className: 'flag' }), fimg = mk('img', { alt: '' });
+      if (U.flags) {
+        fimg.onload = () => { fimg.style.visibility = 'visible'; };
+        flag.append(...CC.map(([value, textContent]) => mk('option', { value, textContent })));
+        flag.onchange = () => send({ [k + 'cc']: flag.value });
+        usePicker(flag, { hint: 'Search country', flags: true, tag: v => v === 'none' ? '' : v, alias: COUNTRY_ALIAS,
+          pinned: () => { const own = (teams.find(t => t.code === sel.value) || {}).country; return { own, list: [...new Set([own, ...teams.map(t => t.country).sort()])].filter(Boolean) }; },
+          icon: v => v && v !== 'none' ? '/scenes/' + U.src + '/assets/flags/' + v + '.png' : '' });
+      }
       const num = mk('input', { inputMode: 'numeric', maxLength: 2, placeholder: '-', title: 'Score' });
       num.onchange = () => send({ ['s' + k]: num.value.replace(/\D/g, '') });
       num.onkeydown = e => { if (e.key === 'Enter') num.blur(); };
       const step = by => send({ ['s' + k]: String(Math.max(0, Math.min(99, (Number(get('s' + k)) || 0) + by))), ['s' + (k === 'a' ? 'b' : 'a')]: get('s' + (k === 'a' ? 'b' : 'a')) || '0' });
-      const el = div('u3side ' + k, div('u3team', img, sel), div('u3num', mk('button', { textContent: '−', title: 'One less', onclick: () => step(-1) }), num, mk('button', { textContent: '+', title: 'One more', onclick: () => step(1) })));
-      return { k, el, sel, img, num };
+      const el = div('u3side ' + k, div('u3team', img, ...(U.flags ? [mk('span', { className: 'flagbox' }, fimg, flag)] : []), sel), div('u3num', mk('button', { textContent: '−', title: 'One less', onclick: () => step(-1) }), num, mk('button', { textContent: '+', title: 'One more', onclick: () => step(1) })));
+      return { k, el, sel, img, num, flag, fimg };
     };
     const A = side('a'), B = side('b');
     const loads = [1, 2, 3, 4, 5, 6, 7, 8].map(n => mk('button', { title: 'Use the teams and score of match ' + n, onclick: () => {
       const m = matchOf(n), s = m.score.match(/(\d+)\D+(\d+)/);
-      send({ a: m.a, b: m.b, sa: s ? s[1] : '', sb: s ? s[2] : '' });
+      send({ a: m.a, b: m.b, sa: s ? s[1] : '', sb: s ? s[2] : '', ...cc({ acc: m.acc, bcc: m.bcc }) });
     } }));
     const block = div('l3block',
       div('l3bhead', mk('b', { textContent: 'Score' }), div('l3act',
@@ -1872,7 +1899,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       div('u3load', mk('span', { textContent: 'Load match' }), ...loads),
       div('u3row', A.el, mk('i', { textContent: 'VS' }), B.el),
       div('u3tools',
-        mk('button', { textContent: '⇄ Swap sides', onclick: () => send({ a: get('b'), b: get('a'), sa: get('sb'), sb: get('sa') }) }),
+        mk('button', { textContent: '⇄ Swap sides', onclick: () => send({ a: get('b'), b: get('a'), sa: get('sb'), sb: get('sa'), ...cc({ acc: get('bcc'), bcc: get('acc') }) }) }),
         mk('button', { textContent: '0 - 0', title: 'Start the score at 0 - 0', onclick: () => send({ sa: '0', sb: '0' }) }),
         mk('button', { textContent: 'Show VS', title: 'Clear the score: VS on screen', onclick: () => send({ sa: '', sb: '' }) })));
     block.dataset.set = set; block.classList.add('u3score'); block.querySelector('.l3act').dataset.scene = U.scene; $('u3Edit').append(block);
@@ -1883,11 +1910,17 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         const src = v ? '/scenes/' + U.src + '/assets/teams/' + encodeURIComponent(v) + '.png' : '';
         if (x.img.dataset.src !== src) { x.img.dataset.src = src; x.img.style.visibility = 'hidden'; x.img.src = src; }
         if (document.activeElement !== x.num) x.num.value = get('s' + x.k);
+        if (!U.flags) continue;
+        const own = get(x.k + 'cc'), c = own || (teams.find(t => t.code === v) || {}).country || '', fsrc = c && c !== 'none' ? '/scenes/' + U.src + '/assets/flags/' + c + '.png' : '';
+        if (document.activeElement !== x.flag) x.flag.value = own;
+        x.flag.title = 'Flag: ' + (fsrc ? (CC.find(y => y[0] === c) || [c, c])[1] : 'none') + (own ? '' : ' (auto)') + ' - click to change';
+        if (x.fimg.dataset.src !== fsrc) { x.fimg.dataset.src = fsrc; x.fimg.style.visibility = 'hidden'; if (fsrc) x.fimg.src = fsrc; else x.fimg.removeAttribute('src'); }
       }
       loads.forEach((b, i) => { b.hidden = i >= (Number((state.data || {})[U.m + '_rows']) || 4); const m = matchOf(i + 1); b.textContent = (i + 1) + ' · ' + tag(m.a) + ' vs ' + tag(m.b); });
     }
     u3paint.push(paint);
     fetch('/scenes/' + U.src + '/teams.json').then(r => r.json()).then(j => {
+      teams = j.teams || [];
       for (const x of [A, B]) x.sel.replaceChildren(...(j.teams || []).map(t => mk('option', { value: t.code, textContent: t.name || t.code })));
       paint();
     }).catch(() => {});
