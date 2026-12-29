@@ -50,7 +50,7 @@
   .row .pill { position: absolute; left: 278px; top: -3px; width: 164px; height: 42px; }
   .row .ptxt { position: absolute; left: 278px; top: -3px; width: 164px; line-height: 42px; text-align: center; font-weight: 500; font-size: 17px; color: #fff; text-transform: uppercase; white-space: nowrap; }
   .row.next .ptxt { color: #04122e; }
-  .row.done .tz { display: none; }
+  .row.done .tz, .row.next .tz { display: none; }
   .row.next .time { color: #60ffff; text-shadow: 0 0 14px rgba(96,255,255,.45); }
   .row .time { position: absolute; left: 240px; width: 240px; top: 42px; height: 62px; display: flex; justify-content: center; font-family: 'KICDigits', Impact, sans-serif; font-size: 72px; line-height: 72px; white-space: pre; }
   .row .time span { display: block; transform: translateY(-2px); }
@@ -103,8 +103,8 @@
     // ---------------- defaults (shown until the control panel sets values) ----------------
     const DEF = { tvc_stage: 'GROUP STAGE', tvc_day: 'DAY 1', tvc_label: 'STARTING IN' };
     const DEF_M = [
-      ['MATCH 1 - BO3', 'NS', 'DMT', '13:00'], ['MATCH 2 - BO3', 'NS', 'DMT', '14:00'],
-      ['MATCH 3 - BO3', 'NS', 'DMT', '15:00'], ['MATCH 4 - BO3', 'NS', 'DMT', '16:00'],
+      ['MATCH 1 - BO3', 'NS', 'JGE', '13:00'], ['MATCH 2 - BO3', 'NS', 'JGE', '14:00'],
+      ['MATCH 3 - BO3', 'NS', 'JGE', '15:00'], ['MATCH 4 - BO3', 'NS', 'JGE', '16:00'],
     ];
     const ROW_TOP = [329, 491, 654, 816];
     let TEAMS = {};
