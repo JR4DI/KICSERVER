@@ -894,6 +894,12 @@
   @container (min-width: 1120px) and (max-width: 1360px) {
     #sec-matchups .mlist.short .mteam > select { font-size: 14px; } #sec-matchups .mlist.short .mteam .tlogo { width: 44px; height: 44px; }
   }
+  .undo { position: fixed; left: 50%; bottom: 8px; z-index: 80; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px); padding: 8px 8px 8px 16px; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; background: #1a2130; box-shadow: 0 16px 40px rgba(0,0,0,.55); font-size: 13px; font-weight: 600; color: #fff; }
+  .undo button { height: 30px; padding: 0 14px; border: 0; border-radius: 8px; background: rgb(var(--a1)); color: #fff; font-weight: 700; }
+  button.sure { background: #be123c !important; border-color: #be123c !important; color: #fff !important; opacity: 1 !important; }
+  /* row number, a small tab in the corner of the card */
+  .mno { position: absolute; left: 0; top: 0; display: grid; place-items: center; min-width: 20px; height: 11px; border-radius: 10px 0 6px 0; background: rgba(var(--a1), .3); color: #fff; font-size: 9px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; pointer-events: none; }
+  @container (min-width: 1120px) { .mno { min-width: 28px; height: 20px; border-bottom-right-radius: 9px; font-size: 12px; } .mlist.many .mno { min-width: 24px; height: 15px; font-size: 10.5px; } }
 </style>
 <link rel="stylesheet" href="/report.css">
 <script>
@@ -1074,6 +1080,32 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   }
 
   // tiny DOM helper: h('div', { class: 'x', onclick: fn }, 'text', child)
+  // no browser pop-ups: a change is made at once and can be taken back for a few seconds
+  let undoing = null;
+  function closeUndo() { if (undoing) { clearTimeout(undoing.timer); undoing.box.remove(); undoing = null; } }
+  // call before saving: remembers what the fields in body hold now
+  function offerUndo(text, body) {
+    closeUndo();
+    const d = state.data || {}, old = Object.fromEntries(Object.keys(body).map(k => [k, k in d ? d[k] : null]));
+    const box = document.createElement('div'), msg = document.createElement('span'), btn = document.createElement('button');
+    box.className = 'undo'; box.setAttribute('role', 'status'); msg.textContent = text; btn.type = 'button'; btn.textContent = 'Undo';
+    btn.onclick = () => { closeUndo(); api('/api/data', post(old)); };
+    box.append(msg, btn); document.body.append(box);
+    undoing = { box, body, born: Date.now(), timer: setTimeout(closeUndo, 8000) };
+  }
+  // someone edited those fields since: undo would throw that edit away, so it is no longer offered
+  function checkUndo() {
+    if (!undoing || Date.now() - undoing.born < 800) return;
+    const d = state.data || {};
+    if (Object.entries(undoing.body).some(([k, v]) => String(v ?? '') !== String(d[k] ?? ''))) closeUndo();
+  }
+  // a reset wipes a lot: the button itself asks for a second click
+  function askTwice(btn, run) {
+    const text = btn.textContent; let t;
+    const calm = () => { clearTimeout(t); btn.classList.remove('sure'); btn.textContent = text; };
+    btn.onclick = () => { if (btn.classList.contains('sure')) { calm(); run(); } else { btn.classList.add('sure'); btn.textContent = 'Click again to reset'; t = setTimeout(calm, 3000); } };
+    btn.addEventListener('blur', calm);
+  }
   function h(tag, props, ...kids) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(props || {})) {
@@ -1560,7 +1592,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       const ta = team(p, 'a', d[1]), tb = team(p, 'b', d[2]);
       const del = h('button', { className: 'mdel', textContent: '✕', title: 'Remove this match', onclick: () => removeMatch(n) });
       if (cfg.short) {
-        const card = h('div', { className: 'mcard' }, on, time, ta, h('span', { className: 'mvs', textContent: 'VS' }), tb, del);
+        const card = h('div', { className: 'mcard' }, h('span', { className: 'mno', textContent: n }), on, time, ta, h('span', { className: 'mvs', textContent: 'VS' }), tb, del);
         cards.push(card);
         const look = () => card.classList.toggle('off', !on.checked);
         on.addEventListener('change', look);
@@ -1573,7 +1605,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       const st = { v: n === 1 ? '1' : '0' };
       const paint = () => { nx.textContent = st.v === '1' ? '★ NEXT' : '☆ Next'; look(); };
       nx.onclick = () => { st.v = st.v === '1' ? '0' : '1'; paint(); send(p + 'next', st.v); };
-      const card = h('div', { className: 'mcard' }, on, h('div', { className: 'mwhen' }, title, time), ta, score, tb, nx, del);
+      const card = h('div', { className: 'mcard' }, h('span', { className: 'mno', textContent: n }), on, h('div', { className: 'mwhen' }, title, time), ta, score, tb, nx, del);
       cards.push(card);
       card.style.setProperty('--hot', cfg.accent);
       function look() {
@@ -1621,7 +1653,6 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     // the matches below move up one place
     function removeMatch(n) {
       const c = count(), m = readMatch(n), tag = t => (state.data || {})[triKey(t)] || t; if (c < 2) return;
-      if (!confirm('Remove match ' + n + ' (' + tag(m.a) + ' vs ' + tag(m.b) + ')?')) return;
       const body = { [rowsKey]: String(c - 1) };
       for (let i = n; i < c; i++) {
         const next = readMatch(i + 1);
@@ -1629,11 +1660,12 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         PARTS.forEach(s => body[rowKey(i, s)] = cfg.short && (s === 'title' || s === 'next') ? null : next[s]);
       }
       PARTS.forEach(s => body[rowKey(c, s)] = null);
+      offerUndo('Match ' + n + ' removed (' + tag(m.a) + ' vs ' + tag(m.b) + ')', body);
       save(body);
     }
     const add = h('button', { className: 'madd', onclick: addMatch }), info = h('span', { className: 'minfo' });
     const reset = h('button', { className: 'sm', textContent: 'Reset to defaults' });
-    reset.onclick = () => confirm(cfg.short ? 'Reset tomorrow\'s matches to the defaults?' : 'Reset all match-ups of this tournament to the defaults?') && api('/api/data', post(Object.fromEntries(keys().map(k => [k, null]))));
+    askTwice(reset, () => { const body = Object.fromEntries(keys().map(k => [k, null])); offerUndo(cfg.short ? 'Tomorrow matches reset' : 'Match-ups reset', body); api('/api/data', post(body)); });
     $(cfg.rowsId).after(h('div', { className: 'mfootbar' }, add, info, reset));
     function paintRows() {
       const c = count(), shown = cards.filter((x, i) => i < c && (state.data || {})[rowKey(i + 1, 'on')] !== '0').length;
@@ -1703,10 +1735,12 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       h('div', { class: 'pzhead' }, fld('Headline', box(prefix + '_title', title)), fld('Total', box(prefix + '_total', total))));
     if (prizes.length) $(host).append(h('div', { class: 'pzgrid' }, prizes
         .map(([amt, lbl], i) => h('div', { class: 'pzcell' }, fld('Prize ' + (i + 1), box(prefix + (i + 1) + '_amt', amt)), box(prefix + (i + 1) + '_lbl', lbl)))));
-    const reset = h('button', { class: 'sm', onclick: () => confirm('Reset the prize pool texts to the defaults?') && api('/api/data', post(Object.fromEntries(inputs.map(([k]) => [k, null])))) }, 'Reset to defaults');
+    const reset = h('button', { class: 'sm' }, 'Reset to defaults');
+    askTwice(reset, () => { const body = Object.fromEntries(inputs.map(([k]) => [k, null])); offerUndo('Prize pool reset', body); api('/api/data', post(body)); });
     $(host).append(h('div', { class: 'mfootbar' }, reset));
     editors.push(() => { const d = state.data || {}; for (const [k, el, def] of inputs) { const v = k in d ? d[k] : def; if (document.activeElement !== el && el.value !== v) el.value = v; } });
   }
+  editors.push(checkUndo);
   buildPrizes('pzEdit', 'pz', 'PRIZE POOL', '$1,000,000', [['$300,000', 'CHAMPIONS'], ['$160,000', '2ND PLACE'], ['$100,000', '3RD-4TH PLACE'], ['$45,000', '5-8TH PLACE'], ['$20,000', '9-16TH PLACE']]);
   buildPrizes('kpzEdit', 'kpz', 'TOTAL PRIZEPOOL', '12,000 USD', []);
 
