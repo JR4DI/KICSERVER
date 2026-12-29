@@ -833,6 +833,67 @@
   #picker small.own { padding: 2px 6px; border-radius: 4px; background: rgba(var(--a1), .3); color: #fff; font-size: 10px; }
   #picker p { grid-column: 1 / -1; margin: 0; padding: 14px; text-align: center; color: var(--muted); font-size: 12px; }
   #sec-matchups select.picking { border-color: rgb(var(--a1)) !important; }
+
+  /* wide panel: two matches side by side, name above flag and TRI code, so no row has a gap in the middle */
+  #sec-matchups .maddtile { display: none; }
+  @container (min-width: 1120px) {
+    .mlist.short { --cols: 30px 62px minmax(0, 1fr) 30px minmax(0, 1fr) 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(var(--half, 2), minmax(58px, 1fr)); max-height: calc(var(--half, 2) * 158px - 8px); grid-auto-flow: column; gap: 8px; }
+    .mlist.short .mlabels { display: none; }
+    .mlist.short .mcard { gap: 10px; padding: 0 12px; min-height: 58px; max-height: 150px; height: 100%; box-sizing: border-box; }
+    .mlist.short .mteam { display: grid; column-gap: 8px; row-gap: 3px; align-items: center; }
+    .mlist.short .mteam.a { grid-template: "name name logo" auto "tri flag logo" auto / minmax(0, 1fr) auto auto; }
+    .mlist.short .mteam.b { grid-template: "logo name name" auto "logo flag tri" auto / auto auto minmax(0, 1fr); }
+    .mlist.short .mteam > select { grid-area: name; } .mlist.short .mteam .tlogo { grid-area: logo; width: 44px; height: 44px; }
+    .mlist.short .mteam .flagbox { grid-area: flag; }
+    #sec-matchups .mlist.short .mteam > select { height: 24px; }
+    #sec-matchups .mlist.short input.tri { grid-area: tri; height: 22px; width: 54px; }
+    .mlist.short .mteam.a input.tri { justify-self: end; }
+    .mlist.short .mteam.a .flagbox { margin-right: 6px; } .mlist.short .mteam.b .flagbox { margin-left: 6px; }
+    #sec-matchups .mlist.short .maddtile { display: block; width: auto; height: 100%; min-height: 58px; max-height: 150px; border-radius: 11px; }
+    #sec-matchups .mlist.short.even .maddtile { display: none; }
+  }
+  @container (min-width: 1360px) {
+    .mlist:not(.short) { --cols: 30px 106px minmax(0, 1fr) 62px minmax(0, 1fr) 34px 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(var(--half, 2), minmax(58px, 1fr)); max-height: calc(var(--half, 2) * 158px - 8px); grid-auto-flow: column; gap: 8px; }
+    .mlist:not(.short) .mlabels { display: none; }
+    .mlist:not(.short) .mcard { gap: 10px; padding: 0 12px; min-height: 58px; max-height: 150px; height: 100%; box-sizing: border-box; }
+    .mlist:not(.short) .mteam { display: grid; column-gap: 8px; row-gap: 3px; align-items: center; }
+    .mlist:not(.short) .mteam.a { grid-template: "name name logo" auto "tri flag logo" auto / minmax(0, 1fr) auto auto; }
+    .mlist:not(.short) .mteam.b { grid-template: "logo name name" auto "logo flag tri" auto / auto auto minmax(0, 1fr); }
+    .mlist:not(.short) .mteam > select { grid-area: name; } .mlist:not(.short) .mteam .tlogo { grid-area: logo; width: 44px; height: 44px; }
+    .mlist:not(.short) .mteam .flagbox { grid-area: flag; }
+    #sec-matchups .mlist:not(.short) .mteam > select { height: 24px; }
+    #sec-matchups .mlist:not(.short) input.tri { grid-area: tri; height: 22px; width: 54px; }
+    .mlist:not(.short) .mteam.a input.tri { justify-self: end; }
+    .mlist:not(.short) .mteam.a .flagbox { margin-right: 6px; } .mlist:not(.short) .mteam.b .flagbox { margin-left: 6px; }
+    #sec-matchups .mlist:not(.short) .maddtile { display: block; width: auto; height: 100%; min-height: 58px; max-height: 150px; border-radius: 11px; }
+    #sec-matchups .mlist:not(.short).even .maddtile { display: none; }
+  }
+  @container (min-width: 1360px) {
+    .mlist:not(.short) .mwhen { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+    #sec-matchups .mlist:not(.short) .mwhen input { height: 24px; text-align: left; }
+    #sec-matchups .mlist:not(.short) .mcard { gap: 8px; }
+    #sec-matchups .mlist:not(.short) .mteam .tlogo { width: 40px; height: 40px; }
+    #sec-matchups .mlist:not(.short) .nx { font-size: 0; } #sec-matchups .mlist:not(.short) .nx::first-letter { font-size: 15px; }
+    :is(#tvcRows, #kwsRows):has(.mlist:not(.even)) + .mfootbar > .madd { display: none; }
+  }
+  /* Tomorrow has fewer fields per match: bigger names and logos */
+  @container (min-width: 1120px) {
+    #sec-matchups .mlist.short .mteam > select { height: 28px; font-size: 16px; padding: 0 3px; }
+    #sec-matchups .mlist.short .mteam .tlogo { width: 54px; height: 54px; }
+    #sec-matchups .mlist.short .mtime { height: 40px; font-size: 17px; }
+    .mlist.short { --cols: 30px 74px minmax(0, 1fr) 30px minmax(0, 1fr) 20px !important; }
+    .mlist.short .mteam .flagbox { width: 36px; height: 24px; }
+    #sec-matchups .mlist.short input.tri { height: 25px; width: 60px; font-size: 13px; }
+    .mlist.short.many { grid-template-rows: repeat(var(--half, 2), minmax(50px, 1fr)); gap: 6px 8px; }
+    .mlist.short.many .mcard { min-height: 50px; } #sec-matchups .mlist.short.many .mteam .tlogo { width: 42px; height: 42px; }
+    #sec-matchups .mlist.short.many .mteam > select { height: 22px; font-size: 15px; } .mlist.short.many .mteam { row-gap: 1px; }
+    #sec-matchups .mlist.short.many input.tri { height: 20px; } .mlist.short.many .mteam .flagbox { width: 30px; height: 20px; } #sec-matchups .mlist.short.many .mtime { height: 34px; }
+    #sec-matchups .mlist.short.many .maddtile { min-height: 50px; }
+    #tmRows:has(.mlist:not(.even)) + .mfootbar > .madd { display: none; }
+  }
+  @container (min-width: 1120px) and (max-width: 1360px) {
+    #sec-matchups .mlist.short .mteam > select { font-size: 14px; } #sec-matchups .mlist.short .mteam .tlogo { width: 44px; height: 44px; }
+  }
 </style>
 <link rel="stylesheet" href="/report.css">
 <script>
@@ -1527,6 +1588,8 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       inputs.push([p + 'next', nx, n === 1 ? '1' : '0', st, paint]);
       looks.push(look); list.append(card);
     });
+    const tile = h('button', { className: 'madd maddtile', textContent: '+ Add match', onclick: () => addMatch() });      // fills the free place next to an odd number of matches
+    list.append(tile);
     $(cfg.rowsId).append(list);
 
     const PARTS = ['on', 'title', 'time', 'score', 'tz', 'a', 'b', 'next', 'alogo', 'blogo', 'acc', 'bcc'];
@@ -1575,7 +1638,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     function paintRows() {
       const c = count(), shown = cards.filter((x, i) => i < c && (state.data || {})[rowKey(i + 1, 'on')] !== '0').length;
       cards.forEach((x, i) => x.hidden = i >= c);
-      list.classList.toggle('one', c < 2); list.classList.toggle('many', c > 5);
+      list.classList.toggle('one', c < 2); list.classList.toggle('even', c % 2 === 0); list.style.setProperty('--half', Math.ceil(c / 2)); list.classList.toggle('many', c > 5);
       add.disabled = c >= MAX; add.textContent = '+ Add match';
       add.title = c >= MAX ? MAX + ' matches is the most that fits on screen' : 'Add a match below';
       info.textContent = shown === c ? c + (c > 1 ? ' matches' : ' match') : shown + ' of ' + c + ' shown';
