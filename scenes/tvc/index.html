@@ -195,8 +195,15 @@
       let list = [], idx = -1, stillTimer = null, pauseTimer = null;
       const IMG = /\.(png|jpe?g|webp|gif)$/i;
       async function load() {
-        try { list = (await (await fetch('/api/media/tvc?dir=tvc')).json()).files || []; } catch (e) { list = []; }
+        try { list = (await (await fetch('/api/media/tvc?dir=tvc')).json()).files || []; } catch (e) { return; }
         idx = -1; next();
+      }
+      // server unreachable: keep the current picture on screen and ask again shortly
+      function advance() {
+        clearTimeout(stillTimer);
+        const retry = () => { stillTimer = setTimeout(advance, 2000); };
+        if (!list.length) return next();
+        fetch(list[(idx + 1) % list.length], { method: 'HEAD' }).then(r => r.ok ? next() : retry(), retry);
       }
       function next() {
         clearTimeout(stillTimer);
@@ -206,15 +213,15 @@
         if (IMG.test(src)) {
           video.pause(); video.style.display = 'none';
           image.src = src; image.style.display = '';
-          stillTimer = setTimeout(next, 10000);
+          stillTimer = setTimeout(advance, 10000);
         } else {
           image.style.display = 'none'; video.style.display = '';
           video.src = src; video.muted = GFX.isPreview;
           video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
         }
       }
-      video.addEventListener('ended', next);
-      video.addEventListener('error', () => { stillTimer = setTimeout(next, 1000); });
+      video.addEventListener('ended', advance);
+      video.addEventListener('error', () => { stillTimer = setTimeout(advance, 1000); });
       window.addEventListener('gfx:show', () => { clearTimeout(pauseTimer); load(); });
       window.addEventListener('gfx:hide', () => { pauseTimer = setTimeout(() => { video.pause(); clearTimeout(stillTimer); }, 600); });
       if (GFX.visible) load();

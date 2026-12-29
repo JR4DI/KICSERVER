@@ -971,9 +971,9 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
 
     $('addr').replaceChildren(...[['net', 'Other PCs · ' + net.replace('http://', '')], ['local', 'This PC · localhost:' + port]].map(([v, t]) => el('button', { textContent: t, className: v === addr ? 'on' : '', onclick: () => { addr = v; renderApi(); } })));
 
-    const source = (name, note, url) => row(name, note, el('button', { textContent: 'Open', onclick: () => window.open(url, '_blank') }), copyBtn('Copy link', url));
-    $('urls').replaceChildren(group('Recommended'), source('All-in-one output', 'every graphic in one source', base + '/output'),
-      group('Single scenes'), ...state.scenes.map(x => source(x.label, x.name, `${base}/scenes/${x.name}/`)));
+    const source = (name, note, url, id) => row(name, note, el('button', { textContent: 'vMix file', title: 'Download the fail-safe file to add in vMix', onclick: () => { location.href = `/failsafe/${id}.html`; } }), el('button', { textContent: 'Open', onclick: () => window.open(url, '_blank') }), copyBtn('Copy link', url));
+    $('urls').replaceChildren(group('Recommended'), source('All-in-one output', 'every graphic in one source', base + '/output', 'output'),
+      group('Single scenes'), ...state.scenes.map(x => source(x.label, x.name, `${base}/scenes/${x.name}/`, x.name)));
 
     const api_ = path => net + path;
     const cmd = (name, note, path) => row(name, note, copyBtn('Copy link', api_(path)));

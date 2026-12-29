@@ -9,5 +9,6 @@ data.json.broken-*
 # what is on air (restored after a restart) and last good copy of data.json
 data.state.json
 data.json.bak
+server.log*
 *.state.json.*.tmp
 .claude/preview-data.state.json

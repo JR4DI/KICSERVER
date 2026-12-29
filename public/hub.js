@@ -32,6 +32,8 @@
     }
   }
 
+  let announced = false;
+
   function connect() {
     const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
     ws.onopen = () => { connected = true; emit(statusSubs, true); };
@@ -39,6 +41,7 @@
       last = JSON.parse(e.data);
       if (last.timer) offset = last.timer.now - Date.now();
       emit(subs, last);
+      if (!announced && window.parent !== window) { announced = true; window.parent.postMessage('gfx-ready', '*'); }
     };
     ws.onclose = () => {
       if (connected) { connected = false; emit(statusSubs, false); }
