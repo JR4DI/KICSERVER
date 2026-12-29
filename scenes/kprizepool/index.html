@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>KWS Prize Pool</title>
+<meta name="gfx-out-ms" content="500">
+<!--
+  KWS PRIZE POOL (fullscreen 1920x1080) - from KWS4-L08 PRIZE POOL.psd
+  Edit in the control panel: Prize pool tab, KWS mode.
+  Fields: kpz_title, kpz_total (separate from the KIC prize pool)
+-->
+<link rel="stylesheet" href="/full.css">
+<style>
+  .trophy, .front { left: 1300px !important; }
+  .panel { left: 84px !important; top: 420px !important; }
+  .banner { left: 284px !important; top: 300px !important; }
+  .spark { left: 316px !important; top: 744px !important; }
+  #total { letter-spacing: -.064em; word-spacing: 21px; }
+  #title { letter-spacing: -.04em; }
+  .title { filter: drop-shadow(3px 4px 3px rgba(200, 50, 90, .45)); }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <img class="fill" src="assets/bg.png" alt="">
+    <img class="trophy side" src="assets/trophy.png" alt="">
+    <img class="front" src="assets/front.png" alt="">
+    <img class="panel a" style="--d:.1" src="assets/panel.png" alt="">
+    <svg class="type a" style="--d:.3" viewBox="0 0 1920 1080">
+      <defs>
+        <pattern id="pt" patternUnits="userSpaceOnUse" width="1100" height="350" patternTransform="scale(1.0363 1) translate(-542 -299.5)"><image href="assets/fill-total.png" width="1100" height="350"/></pattern>
+        <pattern id="ph" patternUnits="userSpaceOnUse" width="770" height="110" patternTransform="scale(1.0417 1) translate(-381 -97.7)"><image href="assets/fill-title.png" width="770" height="110"/></pattern>
+      </defs>
+      <text class="kic" id="total" data-k="kpz_total" transform="translate(662 739.5) scale(.965 1)" text-anchor="middle" font-size="366" data-max="985" fill="url(#pt)">12,000 USD</text>
+    </svg>
+    <img class="banner a" style="--d:.2" src="assets/banner.png" alt="">
+    <svg class="type a" style="--d:.35" viewBox="0 0 1920 1080"><g class="title"><text class="kic" id="title" data-k="kpz_title" transform="translate(711 417.7) scale(.96 1)" text-anchor="middle" font-size="106.7" data-max="560" fill="url(#ph)">TOTAL PRIZEPOOL</text></g></svg>
+    <img class="spark f" style="--d:.55" src="assets/spark.png" alt="">
+  </div>
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+  <script src="/full.js"></script>
+  <script>
+    const texts = [...document.querySelectorAll('[data-k]')].map(el => [el, el.dataset.k, el.textContent]);
+    let last = {};
+    const draw = d => { last = d; for (const [el, k, def] of texts) Full.text(el, k in d ? d[k] : def); };
+    addEventListener('gfx:data', e => draw(e.detail || {}));
+    document.fonts.ready.then(() => draw(last));
+    draw({});
+  </script>
+</body>
+</html>

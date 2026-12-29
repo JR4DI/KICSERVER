@@ -1,0 +1,10 @@
+{
+  "label": "KWS Upper Third · Score",
+  "group": "upperthird",
+  "layer": 31,
+  "order": 24,
+  "color": "#f8629a",
+  "type": "lowerthird",
+  "set": "kws",
+  "twin": "u3-score"
+}

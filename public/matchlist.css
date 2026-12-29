@@ -1,0 +1,11 @@
+/* rows of the KIC match lists (scenes/tomorrow, scenes/today): see /matchlist.js */
+.panel { left: 192px !important; top: 270px !important; }
+.row { position: absolute; left: 0; width: 1240px; height: 100px; margin-top: -50px; transform-origin: 621px 50%; transition: top .4s ease, scale .4s ease; }
+.row > * { position: absolute; }
+.row img { object-fit: contain; }
+.flag { top: 36px; width: 45px; height: 28px; } .flag.l { left: 252px; } .flag.r { left: 932px; }
+.lg { top: 17px; width: 80px; height: 66px; } .lg.l { left: 314px; } .lg.r { left: 835px; }
+.tag { top: 0; width: 116px; height: 100px; display: flex; align-items: center; justify-content: center; font: 400 75px/1 'KICDigits', Impact, sans-serif; letter-spacing: -.031em; color: #fff; text-transform: uppercase; white-space: nowrap; }
+.tag span { flex: none; transform: translateY(3px); } .tag.l { left: 409px; } .tag.r { left: 702px; }
+.time { left: 471px; top: -4px; width: 300px; text-align: center; font: 500 18.4px/22px 'Radikal', Arial, sans-serif; letter-spacing: -.045em; color: #fff; text-transform: uppercase; white-space: nowrap; }
+.vs { left: 531px; top: 12px; width: 180px; text-align: center; white-space: nowrap; font: 400 92px/92px 'KICDigits', Impact, sans-serif; background: linear-gradient(180deg, #fffbea 18%, #fcedbd 45%, #eccf7c 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }

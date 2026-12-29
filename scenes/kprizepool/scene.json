@@ -1,0 +1,10 @@
+{
+  "label": "KWS Prize Pool",
+  "group": "main",
+  "layer": 20,
+  "order": 2.6,
+  "color": "#f8629a",
+  "type": "fullscreen",
+  "set": "kws",
+  "twin": "prizepool"
+}

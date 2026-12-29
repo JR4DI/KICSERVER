@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Upper Third · Score</title>
+<meta name="gfx-out-ms" content="800">
+<!--
+  UPPER THIRD - SCORE BUG.  Edit in the control panel: Lower thirds > Upper third.
+  Fields: u3_a, u3_b (teams)  u3_sa, u3_sb (scores, both empty = VS)
+-->
+<style>
+  @font-face { font-family: 'KICDigits'; src: url('/fonts/kic/KIC2025-Bold.ttf') format('truetype'); font-display: block; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  .gfx-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; visibility: hidden; }
+  .gfx-visible .gfx-stage { visibility: visible; }
+  .card { position: absolute; left: 1416px; top: 34px; width: 480px; height: 96px; }
+  .bug { position: absolute; inset: 0; z-index: 1; font-family: 'KICDigits', Impact, sans-serif; text-transform: uppercase; white-space: nowrap; }
+  .bug > * { position: absolute; }
+  .bug img { object-fit: contain; }
+  .code, .mid { display: flex; align-items: center; justify-content: center; line-height: 1; }
+  .code > span { flex: none; display: block; }
+  .mid { inset: 0 auto 0 auto; }
+  .mid b { font-weight: 400; }
+  .score, .bug.scored .vs { opacity: 0; } .bug.scored .score { opacity: 1; }
+  .gfx-out .card.still { animation: fadeout .4s ease both; }
+  @keyframes fadeout { to { opacity: 0; } }
+  #flag-a { left: 46px; top: 35px; width: 34px; height: 23px; }
+  #flag-b { left: 398px; top: 35px; width: 34px; height: 23px; }
+  #logo-a { left: 92px; top: 27px; width: 45px; height: 40px; }
+  #logo-b { left: 339px; top: 27px; width: 45px; height: 40px; }
+  #code-a { left: 142px; top: 29px; width: 64px; height: 40px; }
+  #code-b { left: 270px; top: 29px; width: 64px; height: 40px; }
+  .code { color: #000; font-size: 36px; }
+  .mid { left: 209px; width: 60px; top: 26px; bottom: 24px; font-size: 45px; }
+  .mid, .mid b { background: linear-gradient(180deg, #000b62 25%, #1c39d2 78%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .score { gap: 6px; background: none; } .score i { width: 13px; height: 4px; background: #1428a4; }
+  /* the plate opens from its middle, and the teams with it; VS turns into the score afterwards, as in the original animation */
+  .gfx-in .card.anim.go:not(.still) .bug { animation: open .7s linear both; }
+  .gfx-in .card.anim.go:not(.still) .scored .vs { animation: vsout .42s linear .78s both; }
+  .gfx-in .card.anim.go:not(.still) .scored .score { animation: scin .5s linear .98s both; }
+  .gfx-out .card.anim:not(.still) .bug { opacity: 1; animation: shut .65s linear both; }
+  @keyframes vsout { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes scin { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes open { 0.0% { clip-path: inset(0 240px 0 240px); opacity: 0.00; } 11.9% { clip-path: inset(0 236px 0 236px); opacity: 0.18; } 23.8% { clip-path: inset(0 219px 0 219px); opacity: 0.36; } 35.7% { clip-path: inset(0 181px 0 181px); opacity: 0.54; } 47.6% { clip-path: inset(0 112px 0 112px); opacity: 0.71; } 59.5% { clip-path: inset(0 56px 0 56px); opacity: 0.89; } 71.4% { clip-path: inset(0 27px 0 27px); opacity: 1.00; } 83.3% { clip-path: inset(0 14px 0 14px); opacity: 1.00; } 100.0% { clip-path: inset(0 0px 0 0px); opacity: 1.00; } }
+  @keyframes shut { 0.0% { clip-path: inset(0 0px 0 0px); } 2.6% { clip-path: inset(0 18px 0 18px); } 7.7% { clip-path: inset(0 27px 0 27px); } 15.4% { clip-path: inset(0 42px 0 42px); } 23.1% { clip-path: inset(0 65px 0 65px); } 30.8% { clip-path: inset(0 99px 0 99px); } 38.5% { clip-path: inset(0 144px 0 144px); } 46.2% { clip-path: inset(0 181px 0 181px); } 53.8% { clip-path: inset(0 208px 0 208px); } 61.5% { clip-path: inset(0 225px 0 225px); } 69.2% { clip-path: inset(0 234px 0 234px); } 79.5% { clip-path: inset(0 240px 0 240px); } 100.0% { clip-path: inset(0 240px 0 240px); } }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <div class="card" data-anim="kic-bug">
+      <div class="bug">
+        <img class="flag" id="flag-a" alt=""><img class="flag" id="flag-b" alt="">
+        <img class="logo" id="logo-a" alt=""><img class="logo" id="logo-b" alt="">
+        <div class="code" id="code-a"><span></span></div><div class="code" id="code-b"><span></span></div>
+        <div class="mid vs">VS</div>
+        <div class="mid score"><b id="sa"></b><i></i><b id="sb"></b></div>
+      </div>
+    </div>
+  </div>
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+  <script src="/l3.js"></script>
+  <script src="/u3.js"></script>
+  <script>U3.start({ key: 'u3_', tri: 'm_tri_', assets: '/scenes/tvc/', a: 'NS', b: 'DMT' });</script>
+</body>
+</html>

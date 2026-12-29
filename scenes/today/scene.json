@@ -1,0 +1,9 @@
+{
+  "label": "Today's Matches",
+  "group": "main",
+  "layer": 20,
+  "order": 2.2,
+  "color": "#38bdf8",
+  "type": "fullscreen",
+  "set": "kic"
+}

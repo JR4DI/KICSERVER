@@ -2,7 +2,9 @@
   "label": "Prize Pool",
   "group": "main",
   "layer": 20,
-  "order": 3,
+  "order": 2.6,
   "color": "#f5b301",
-  "hidden": true
+  "type": "fullscreen",
+  "set": "kic",
+  "twin": "kprizepool"
 }

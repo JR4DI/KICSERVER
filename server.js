@@ -27,13 +27,6 @@ for (const k of ['log', 'error']) {
     try { fs.appendFileSync(LOG_FILE, `${new Date().toLocaleString()}  ${args.join(' ')}\n`); } catch {}
   };
 }
-for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129], ['SIGBREAK', 149]]) {
-  process.on(sig, () => { console.log(`[server] stopped by ${sig} (window closed, Ctrl+C or shutdown)`); process.exit(code); });
-}
-
-// Stay on air: an unexpected error is logged and the server keeps running.
-process.on('uncaughtException', e => console.error('[error]', e && e.stack || e));
-process.on('unhandledRejection', e => console.error('[error]', e && e.stack || e));
 
 const config = loadJson(CONFIG_FILE, {});
 const PORT = Number(process.env.PORT) || config.port || 5000;
@@ -41,6 +34,62 @@ const companion = Object.assign(
   { enabled: false, host: '127.0.0.1', port: 8000, variablePrefix: 'gfx_' },
   config.companion || {}
 );
+
+// ---------- report log + health (monitor.js) ----------
+const monitors = new Set();           // control panels listening to the report. Kept apart from the
+                                      // graphics connections, so an output never receives anything but its state.
+const tell = msg => { if (!monitors.size) return; const frame = wsFrame(JSON.stringify(msg)); for (const s of monitors) send(s, frame); };
+const report = require('./monitor.js')({
+  dir: process.env.GFX_DATA_FILE ? DATA_FILE + '.reports' : path.join(ROOT, 'reports'),
+  root: ROOT, port: PORT, ips: lanIps,
+  print: (text, bad) => console[bad ? 'error' : 'log'](text),
+  clients: () => [...sockets].map(s => s.info).filter(Boolean).map(({ key, name, kind, app, ip, since }) => ({ key, name, kind, app, ip, since })),
+  onEvent: event => tell({ type: 'event', event }),
+  onHealth: health => tell({ type: 'health', health }),
+  onWake: () => { for (const s of sockets) if (s.info) s.info.pong = Date.now(); },
+});
+
+// Stay on air: an unexpected error is logged and the server keeps running.
+process.on('uncaughtException', e => report.internalError('Unexpected error', e));
+process.on('unhandledRejection', e => report.internalError('Unexpected error', e));
+
+// ---------- going down on purpose: every control panel sees it coming ----------
+let down = null;                      // { at, reason, restart, canCancel, code, timer }
+const downInfo = () => down && { inMs: Math.max(0, down.at - Date.now()), reason: down.reason, restart: down.restart, canCancel: down.canCancel };
+function goDown({ sec, reason, restart = false, canCancel = true, code = 0 }) {
+  if (down) clearTimeout(down.timer);
+  down = { at: Date.now() + sec * 1000, reason, restart, canCancel, code };
+  down.timer = setTimeout(endNow, sec * 1000);
+  report.add('critical', 'server', `Server goes down in ${sec} seconds: ${reason}`);
+  tell({ type: 'shutdown', ...downInfo() });
+}
+function cancelDown() {
+  if (!down || !down.canCancel) return false;
+  clearTimeout(down.timer);
+  down = null;
+  report.add('ok', 'server', 'The stop was cancelled. The server keeps running');
+  tell({ type: 'cancel' });
+  return true;
+}
+function endNow() {
+  const { reason, code } = down;
+  try { saveAllNow(); } catch (e) { console.error('[save]', e.message); }
+  report.stop(reason);
+  process.exit(code);
+}
+// Windows gives a closing window about 5 seconds, so that countdown is short and can't be cancelled.
+for (const [sig, code, sec, reason] of [
+  ['SIGINT', 130, 10, 'Ctrl+C was pressed in the server window'],
+  ['SIGBREAK', 149, 10, 'Ctrl+Break was pressed in the server window'],
+  ['SIGTERM', 143, 5, 'The computer asked the server to stop'],
+  ['SIGHUP', 129, 4, 'The server window was closed'],
+]) process.on(sig, () => {
+  if (!server.listening) process.exit(code);
+  if (sig === 'SIGHUP') { if (!down || down.canCancel) goDown({ sec, reason, code, canCancel: false }); return; }
+  if (down && down.code === code) return endNow();        // pressed twice: stop at once
+  goDown({ sec, reason, code });
+  console.log(`\n  Stopping in ${sec} seconds. Press Ctrl+C again to stop now.\n`);
+});
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -71,64 +120,39 @@ const visible = {};                   // sceneName -> boolean
 const data = loadData();              // shared text/image fields for all scenes
 const sockets = new Set();            // WebSocket clients
 
-// ---------- transitions & stingers (vMix style) ----------
-const STINGER_DIR = path.join(PUBLIC_DIR, 'stingers');
-const STINGER_EXT = ['.webm', '.mp4'];
-const MIX_TYPES = ['cut', 'fade', 'slide', 'wipe', 'zoom'];
-const DEF_FX = {
-  t: [{ type: 'cut', ms: 0 }, { type: 'fade', ms: 500 }, { type: 'wipe', ms: 600 }, { type: 'slide', ms: 600 }],
-  s: [{ file: '', cut: 500 }, { file: '', cut: 500 }, { file: '', cut: 500 }, { file: '', cut: 500 }],
-};
-let fx = null;          // last transition fired; pages play it once
-let cutTimer = null;
-let cutScene = '';      // scene waiting for a stinger's cut point
-
-function fxSlot(kind, i) {
-  let cfg = {};
-  try { cfg = JSON.parse(data.fx_config || '{}'); } catch {}
-  return Object.assign({}, DEF_FX[kind][i], (cfg[kind] || [])[i]);
+// ---------- KIC / KWS versions ----------
+// Graphics that exist for both tournaments are paired in scene.json ("twin"), so ONE button
+// works for both: SHOW plays the version of the current mode, HIDE takes off either one.
+const gfxMode = () => (data.gfx_mode === 'kws' ? 'kws' : 'kic');
+function twinOf(name, scenes = scanScenes()) {
+  const s = scenes.find(x => x.name === name);
+  return (s && s.twin && scenes.find(x => x.name === s.twin)) || null;
 }
-function listStingers() {
-  try { return fs.readdirSync(STINGER_DIR).filter(f => STINGER_EXT.includes(path.extname(f).toLowerCase())).sort(); } catch { return []; }
+function forMode(name) {
+  const twin = twinOf(name);
+  return twin && twin.set === gfxMode() ? twin.name : name;
 }
-// SHOW / HIDE / TOGGLE from the panel or Companion: a scene going on air uses the
-// transition picked in its "⋮" menu (data.scene_fx), if any.
 function playScene(name, action) {
-  const on = action === 'show' || (action === 'toggle' && !visible[name]);
-  if (!on && cutScene === name) clearTimeout(cutTimer);
-  if (on && !visible[name]) {
-    let slot = '';
-    try { slot = JSON.parse(data.scene_fx || '{}')[name] || ''; } catch {}
-    if (/^[ts][1-4]$/.test(slot) && !runTransition(slot, name)) return true;   // falls back to a plain show
+  const twin = twinOf(name);
+  if (twin) {
+    if (action === 'toggle') action = visible[name] || visible[twin.name] ? 'hide' : 'show';
+    if (action === 'show') name = forMode(name);
+    else if (visible[twin.name]) setScene(twin.name, 'hide');
   }
   return setScene(name, action);
 }
-// Take a scene on air with transition slot "t1".."t4" or stinger slot "s1".."s4".
-function runTransition(slot, name) {
-  const kind = slot[0], i = Number(slot[1]) - 1, cfg = fxSlot(kind, i);
-  // a transition slot can be set to one of the stingers
-  if (kind === 't' && /^s[1-4]$/.test(cfg.type)) return runTransition(cfg.type, name);
-  const scenes = scanScenes(), scene = scenes.find(s => s.name === name);
-  if (!scene) return 'Unknown scene';
-  const from = scene.group ? scenes.filter(s => s.group === scene.group && s.name !== name && visible[s.name]).map(s => s.name) : [];
-  clearTimeout(cutTimer);
-  if (kind === 's') {
-    if (!cfg.file || !listStingers().includes(cfg.file)) return `Stinger ${i + 1} has no video file`;
-    const cut = Math.min(Math.max(Number(cfg.cut) || 0, 0), 20000);
-    fx = { id: Date.now(), kind: 'stinger', file: cfg.file, scene: name, from };
-    broadcast();                                   // start the video...
-    cutScene = name;
-    cutTimer = setTimeout(() => setScene(name, 'show'), cut);   // ...and switch underneath it at the cut point
-  } else {
-    const type = MIX_TYPES.includes(cfg.type) ? cfg.type : 'cut';
-    const ms = type === 'cut' ? 0 : Math.min(Math.max(Number(cfg.ms) || 500, 100), 5000);
-    fx = { id: Date.now(), kind: 'mix', type, ms, scene: name, from };
-    setScene(name, 'show');
+// Switching KIC <-> KWS swaps whatever is on air for the other tournament's version.
+// Graphics without a pair (countdown, end slate) stay as they are.
+function swapForMode() {
+  const scenes = scanScenes(), mode = gfxMode();
+  for (const s of scenes) {
+    const twin = visible[s.name] && s.set && s.set !== mode && twinOf(s.name, scenes);
+    if (!twin) continue;
+    visible[s.name] = false;
+    visible[twin.name] = true;
+    report.add('info', 'on air', `${twin.label} replaced ${s.label} (mode switched to ${mode.toUpperCase()})`);
   }
-  console.log(`[fx] ${slot} -> ${name}`);
-  return null;
 }
-
 function loadJson(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
 }
@@ -144,14 +168,13 @@ function loadData() {
   } catch (e) {
     const broken = `${DATA_FILE}.broken-${Date.now()}`;
     try { fs.copyFileSync(DATA_FILE, broken); } catch {}
-    console.error(`\n  !! ${path.basename(DATA_FILE)} could not be read (${e.message}).`);
-    console.error(`  !! A copy was saved as ${path.basename(broken)}; using the last good copy.\n`);
+    report.add('error', 'server', `The saved data (${path.basename(DATA_FILE)}) was damaged. The last good copy is used`, { alert: true, detail: `${e.message}. The damaged file was kept as ${path.basename(broken)}`, help: 'Check the match-ups and names before going on air: the very last changes may be missing.' });
     return loadJson(bak, {});
   }
 }
 
 // Scenes are folders in /scenes containing index.html. Optional scene.json:
-// { "label": "Waiting Screen", "group": "main", "layer": 20, "color": "#e11d48", "type": "fullscreen" | "lowerthird", "hidden": false }
+// { "label": "Waiting Screen", "group": "main", "layer": 20, "color": "#e11d48", "type": "fullscreen" | "lowerthird" | "ingame", "hidden": false }
 // Scenes sharing a group are mutually exclusive (showing one hides the others).
 function scanScenes() {
   let dirs = [];
@@ -165,11 +188,12 @@ function scanScenes() {
         name: d.name,
         label: meta.label || d.name,
         group: meta.group || '',
-        type: meta.type === 'lowerthird' ? 'lowerthird' : 'fullscreen',   // control-panel section
+        type: ['lowerthird', 'ingame'].includes(meta.type) ? meta.type : 'fullscreen',   // panel section and output layer
         layer: Number(meta.layer) || 0,
         order: Number(meta.order) || 0,
         color: meta.color || '#3b82f6',
         set: meta.set === 'kic' || meta.set === 'kws' ? meta.set : '',   // tournament mode; '' = both
+        twin: typeof meta.twin === 'string' ? meta.twin : '',             // same graphic for the other tournament
         visible: !!visible[d.name],
       };
     })
@@ -247,7 +271,7 @@ function timerAction(action, ms) {
     default:
       return false;
   }
-  console.log(`[timer] ${action} -> ${formatMs(timerRemaining())}${timer.running ? ' running' : ''}`);
+  report.add('info', 'timer', `Countdown ${{ start: 'started', pause: 'paused', reset: 'reset', set: 'set', add: 'changed' }[action]}: ${formatMs(timerRemaining())}${timer.running ? ' and running' : ''}`);
   broadcast();
   return true;
 }
@@ -255,12 +279,12 @@ function timerAction(action, ms) {
 // ---------- broadcast ----------
 
 function snapshot() {
-  return { scenes: scanScenes(), data, timer: timerSnapshot(), fx: fx && Date.now() - fx.id < 8000 ? fx : null, server: { port: PORT, ips: lanIps() } };
+  return { scenes: scanScenes(), data, timer: timerSnapshot(), server: { port: PORT, ips: lanIps() } };
 }
 
 function send(socket, frame) {
   // a client that stopped reading (sleeping laptop) is dropped instead of filling memory
-  if (socket.destroyed || socket.writableLength > 8e6) { sockets.delete(socket); return socket.destroy(); }
+  if (socket.destroyed || socket.writableLength > 8e6) { sockets.delete(socket); monitors.delete(socket); return socket.destroy(); }
   socket.write(frame);
 }
 
@@ -276,25 +300,43 @@ function setScene(name, action) {
   const scene = scenes.find(s => s.name === name);
   if (!scene) return false;
   const next = action === 'toggle' ? !visible[name] : action === 'show';
+  const replaced = [], was = !!visible[name];
   if (next && scene.group) {
-    for (const s of scenes) if (s.group === scene.group && s.name !== name) visible[s.name] = false;
+    for (const s of scenes) if (s.group === scene.group && s.name !== name) { if (visible[s.name]) replaced.push(s.label); visible[s.name] = false; }
   }
   visible[name] = next;
-  console.log(`[scene] ${name} -> ${next ? 'SHOW' : 'HIDE'}`);
+  report.add('info', 'on air', `${next ? 'SHOW' : 'HIDE'} ${scene.label}${replaced.length ? ` (replaced ${replaced.join(', ')})` : was === next ? ` (it was already ${next ? 'on' : 'off'} air)` : ''}`);
   broadcast();
   return true;
 }
 
 function hideAll() {
+  const on = scanScenes().filter(s => s.visible).map(s => s.label);
   for (const k of Object.keys(visible)) visible[k] = false;
-  console.log('[scene] HIDE ALL');
+  report.add('info', 'on air', `CLEAR ALL (${on.length ? 'took off: ' + on.join(', ') : 'nothing was on air'})`);
   broadcast();
 }
 
+function logEdit(changes) {
+  if (!changes.length) return;
+  const show = v => v === null ? 'default' : v === '' ? 'empty' : '"' + report.cut(v, 60) + '"';
+  const lines = changes.map(([k, a, b]) => `${report.fieldName(k)}` + (/^l3_(roster|heads)$/.test(k) ? ' list updated' : `: ${show(a)} -> ${show(b)}`));
+  if (lines.length <= 2) report.add('info', 'edit', lines.join('; '));
+  else report.add('info', 'edit', `${lines.length} fields changed: ${changes.slice(0, 3).map(x => report.fieldName(x[0])).join(', ')}${lines.length > 3 ? ', ...' : ''}`, { detail: lines.join('\n') });
+}
+
 function setData(fields) {
+  const mode = gfxMode(), changes = [];
   for (const [k, v] of Object.entries(fields)) {
+    const before = k in data ? data[k] : null, after = v === null ? null : String(v);
+    if (before !== after && k !== 'gfx_mode') changes.push([k, before, after]);
     if (v === null) delete data[k];
-    else data[k] = String(v);
+    else data[k] = after;
+  }
+  logEdit(changes);
+  if (gfxMode() !== mode) {
+    report.add('info', 'mode', `Switched to ${gfxMode().toUpperCase()} mode`);
+    swapForMode();
   }
   saveData();
   broadcast();
@@ -309,7 +351,8 @@ function fileSaver(file, content) {
     saving = true;
     const tmp = `${file}.${process.pid}.tmp`;
     const done = e => {
-      if (e) console.error(`[save] ${path.basename(file)} failed:`, e.message);
+      if (e) report.problem('save:' + path.basename(file), 'critical', `Changes cannot be saved (${path.basename(file)})`, `${e.message}. The graphics keep working, but the latest changes are lost if the server stops. Check the free space on the drive and that no other program has the file open.`);
+      else report.solve('save:' + path.basename(file), 'Saving works again');
       saving = false;
       if (queued) { queued = false; save(); }
     };
@@ -321,6 +364,16 @@ const writeState = fileSaver(STATE_FILE, () => JSON.stringify({ savedAt: Date.no
 // only the instance that owns the port may write, so a second copy cannot wipe the state
 const saveState = () => { if (server.listening) writeState(); };
 
+// used right before the program ends, when there is no time for a normal save
+function saveAllNow() {
+  if (!server.listening) return;
+  for (const [file, text] of [[DATA_FILE, JSON.stringify(data, null, 2)], [STATE_FILE, JSON.stringify({ savedAt: Date.now(), visible, timer })]]) {
+    const tmp = `${file}.${process.pid}.end.tmp`;
+    fs.writeFileSync(tmp, text);
+    fs.renameSync(tmp, file);
+  }
+}
+
 // After a crash or restart, put back what was on air. Ignored if it is older than
 // 4 hours, so yesterday's graphics never reappear by themselves.
 function restoreState() {
@@ -329,7 +382,8 @@ function restoreState() {
   Object.assign(visible, s.visible);
   Object.assign(timer, s.timer);
   const on = Object.keys(visible).filter(n => visible[n]);
-  console.log(`  Restored after restart: ${on.length ? on.join(', ') + ' on air' : 'nothing on air'}, timer ${formatMs(timerRemaining())}`);
+  zeroLogged = timerRemaining() ? 0 : timer.endsAt;
+  report.add('ok', 'server', `Put back after the restart: ${on.length ? on.map(n => (scanScenes().find(x => x.name === n) || { label: n }).label).join(', ') + ' on air' : 'nothing on air'}, countdown ${formatMs(timerRemaining())}`);
 }
 
 // Optional: mirror state into Companion custom variables so buttons can light up
@@ -342,14 +396,15 @@ function companionSet(name, value) {
     path: `/api/custom-variable/${encodeURIComponent(companion.variablePrefix + name)}/value?value=${encodeURIComponent(value)}`,
     timeout: 1500,
   });
-  req.on('error', () => {});
-  req.on('timeout', () => req.destroy());
+  req.on('response', res => { res.resume(); report.solve('companion', 'Companion answers again'); });
+  req.on('error', e => report.problem('companion', 'warn', 'Companion does not answer', `Button lights and the countdown on the Stream Deck may be out of date (${e.code || e.message} at ${companion.host}:${companion.port}). The buttons themselves may still work.`));
+  req.on('timeout', () => req.destroy(new Error('no answer')));
   req.end();
 }
 
 function pushToCompanion() {
   if (!companion.enabled) return;
-  for (const s of scanScenes()) companionSet(s.name, s.visible ? 1 : 0);
+  for (const s of scanScenes()) companionSet(s.name, s.visible || (s.twin && visible[s.twin]) ? 1 : 0);   // one button lights for both
   companionSet('timer', formatMs(timerRemaining()));
 }
 
@@ -360,13 +415,67 @@ setInterval(() => {
   if (text !== lastTimerText) companionSet('timer', (lastTimerText = text));
 }, 250);
 
-// note sleeps/freezes and network address changes: both cut vMix off
-let beat = Date.now(), lastIps = lanIps().join(' ');
+let zeroLogged = 0;                   // endsAt of the countdown whose end is already in the log
 setInterval(() => {
-  const gap = Date.now() - beat, ips = lanIps().join(' ');
-  beat = Date.now();
-  if (gap > 20000) console.log(`[server] computer was asleep or frozen for ${Math.round(gap / 1000)} s`);
-  if (ips !== lastIps) console.log(`[server] network address changed: ${lastIps || 'none'} -> ${(lastIps = ips) || 'none'}`);
+  if (!timer.running || timerRemaining() > 0 || zeroLogged === timer.endsAt) return;
+  zeroLogged = timer.endsAt;
+  report.add('info', 'timer', 'Countdown reached 00:00');
+}, 500);
+
+// ---------- who is connected ----------
+const ipOf = req => { const ip = (req.socket.remoteAddress || '').replace(/^::ffff:/, ''); return ip === '::1' || ip === '127.0.0.1' || lanIps().includes(ip) ? 'server PC' : ip; };
+function appOf(ua = '') {
+  for (const [re, name] of [[/vmix/i, 'vMix'], [/OBS\//, 'OBS'], [/companion/i, 'Companion'], [/Edg\//, 'Edge'], [/OPR\//, 'Opera'], [/Firefox\//, 'Firefox'], [/Chrome\//, 'Chrome'], [/Safari\//, 'Safari']]) if (re.test(ua)) return name;
+  return '';
+}
+const whoIs = req => `${/Mozilla/.test(req.headers['user-agent'] || '') ? 'Control panel' : 'Companion / API'}, ${ipOf(req)}`;
+
+// which page a connection belongs to; hub.js sends it along
+function describe(req) {
+  const ip = ipOf(req), app = appOf(req.headers['user-agent']);
+  const page = String(new URL(req.url, 'http://localhost').searchParams.get('page') || '').slice(0, 200);
+  let url = null; try { url = new URL(page, 'http://localhost'); } catch {}
+  let name = 'Unnamed page (reload it to see its name)', kind = 'other';
+  if (page && url) {
+    const scene = url.pathname.match(/^\/scenes\/([^/]+)/), q = url.searchParams;
+    if (url.pathname === '/' || url.pathname === '/control') { name = 'Control panel'; kind = 'panel'; }
+    else if (url.pathname === '/output') { name = { fullscreen: 'Fullscreen output', l3: 'L3 output', ingame: 'Ingame output' }[q.get('layer')] || 'All-in-one output'; kind = q.has('bg') ? 'other' : 'output'; }
+    else if (scene) { const s = scanScenes().find(x => x.name === decodeSafe(scene[1])); name = `Scene: ${s ? s.label : scene[1]}`; kind = q.has('preview') ? 'other' : 'output'; }
+    else name = report.cut(url.pathname, 60);
+    if (kind === 'other' && page) name += ' (preview)';
+  }
+  return { key: ip + '|' + page, name, kind, app, ip, since: Date.now(), pong: Date.now() };
+}
+const decodeSafe = s => { try { return decodeURIComponent(s); } catch { return s; } };
+const clientName = i => `${i.name} (${[i.app, i.ip].filter(Boolean).join(', ')})`;
+
+// A page that reloads is gone for a moment: only call it lost when it stays away for 6 seconds.
+const leaving = new Map();            // key -> timers
+function clientJoined(info) {
+  report.solve('lost:' + info.key, `Output is back: ${clientName(info)}`);
+  const gone = leaving.get(info.key);
+  if (gone && gone.length) { clearTimeout(gone.pop()); return; }
+  report.add('info', 'connection', `Connected: ${clientName(info)}`);
+}
+function clientLeft(info) {
+  report.solve('silent:' + info.key);
+  const list = leaving.get(info.key) || [];
+  leaving.set(info.key, list);
+  const t = setTimeout(() => {
+    list.splice(list.indexOf(t), 1);
+    if (!list.length) leaving.delete(info.key);
+    if (info.kind === 'output') report.lostOutput(info.key, clientName(info));
+    else report.add('info', 'connection', `Disconnected: ${clientName(info)}`);
+  }, 6000);
+  list.push(t);
+}
+setInterval(() => {
+  for (const { info } of sockets) {
+    if (!info || info.kind !== 'output') continue;
+    const quiet = Date.now() - info.pong;
+    if (quiet > 50000) report.problem('silent:' + info.key, 'warn', `Output does not answer: ${clientName(info)}`, 'It may be frozen, asleep or cut off from the network. Look at that input in vMix / OBS.', { area: 'connection' });
+    else if (quiet < 20000) report.solve('silent:' + info.key, `Output answers again: ${clientName(info)}`);
+  }
 }, 5000);
 
 // ---------- minimal WebSocket (server -> client push) ----------
@@ -385,13 +494,20 @@ function wsFrame(payload, opcode = 1) {
 
 function handleUpgrade(req, socket) {
   const key = req.headers['sec-websocket-key'];
-  socket.on('error', () => { sockets.delete(socket); socket.destroy(); });
+  socket.on('error', () => { sockets.delete(socket); monitors.delete(socket); socket.destroy(); });
   if (!req.url.startsWith('/ws') || !key) return socket.destroy();
   const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
   socket.setNoDelay(true);
-  sockets.add(socket);
-  socket.write(wsFrame(JSON.stringify(snapshot())));
+  if (/[?&]monitor=1/.test(req.url)) {
+    monitors.add(socket);
+    socket.write(wsFrame(JSON.stringify({ type: 'hello', run: report.run, health: report.health(), events: report.recent(400), shutdown: downInfo(), onAir: scanScenes().filter(s => s.visible).map(s => s.label) })));
+  } else {
+    socket.info = describe(req);
+    sockets.add(socket);
+    socket.write(wsFrame(JSON.stringify(snapshot())));
+    clientJoined(socket.info);
+  }
 
   let buf = Buffer.alloc(0);
   socket.on('data', chunk => {
@@ -413,14 +529,17 @@ function handleUpgrade(req, socket) {
       buf = buf.subarray(total);
       if (op === 8) socket.end(wsFrame(Buffer.alloc(0), 8));
       else if (op === 9) socket.write(wsFrame(payload, 10));
+      else if (op === 10 && socket.info) socket.info.pong = Date.now();
     }
   });
-  const drop = () => sockets.delete(socket);
-  socket.on('close', drop);
+  socket.on('close', () => {
+    sockets.delete(socket); monitors.delete(socket);
+    if (socket.info) clientLeft(socket.info);
+  });
 }
 
 // ping keeps idle connections alive and flushes out dead ones
-setInterval(() => { for (const s of sockets) send(s, wsFrame(Buffer.alloc(0), 9)); }, 15000);
+setInterval(() => { for (const s of [...sockets, ...monitors]) send(s, wsFrame(Buffer.alloc(0), 9)); }, 15000);
 setInterval(saveState, 30000);   // keeps the saved state "fresh" while nothing changes
 
 // ---------- http ----------
@@ -439,7 +558,7 @@ function serveFile(req, res, baseDir, relPath) {
   const file = path.normalize(path.join(baseDir, relPath));
   if (!file.startsWith(baseDir)) return notFound(res);
   fs.stat(file, (err, st) => {
-    if (err) return notFound(res);
+    if (err) { missingFile(req); return notFound(res); }
     if (st.isDirectory()) return serveFile(req, res, baseDir, path.join(relPath, 'index.html'));
     const ext = path.extname(file).toLowerCase();
     const headers = {
@@ -458,11 +577,24 @@ function serveFile(req, res, baseDir, relPath) {
         return res.end();
       }
       res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${st.size}`, 'Content-Length': end - start + 1 });
-      return pipeline(fs.createReadStream(file, { start, end }), res, () => {});
+      return pipeline(fs.createReadStream(file, { start, end }), res, e => readFailed(file, e));
     }
     res.writeHead(200, { ...headers, 'Content-Length': st.size });
-    pipeline(fs.createReadStream(file), res, () => {});
+    pipeline(fs.createReadStream(file), res, e => readFailed(file, e));
   });
+}
+
+// a picture, video or font that a page asked for but isn't there (each one logged once per 10 minutes)
+const missed = new Map();
+function missingFile(req) {
+  const p = decodeSafe(req.url.split('?')[0]), t = Date.now();
+  if (!/^\/(scenes|brand|fonts)\//.test(p) || t - (missed.get(p) || 0) < 600000) return;
+  if (missed.size > 500) missed.clear();
+  missed.set(p, t);
+  report.add('warn', 'files', `File not found: ${p}`, { by: whoIs(req).replace('Control panel', 'Browser page'), help: 'A graphic asked for this file. If something is missing on screen, put the file back.' });
+}
+function readFailed(file, e) {
+  if (e && e.code !== 'ERR_STREAM_PREMATURE_CLOSE' && e.code !== 'ECONNRESET' && e.code !== 'EPIPE') report.add('error', 'files', `Could not read ${path.relative(ROOT, file)}`, { detail: e.message, alert: true });
 }
 
 function notFound(res) {
@@ -481,16 +613,19 @@ function readBody(req) {
 
 const server = http.createServer((req, res) => {
   // one bad request answers with an error and nothing else is affected
-  handleRequest(req, res).catch(e => {
-    console.error('[error]', req.method, req.url, e && e.stack || e);
+  report.actor.run(whoIs(req), () => handleRequest(req, res)).catch(e => {
+    report.internalError(`Error while answering ${req.method} ${req.url.slice(0, 200)}`, e);
     if (res.headersSent) res.destroy();
     else { res.writeHead(500, { 'Content-Type': 'text/plain' }); res.end('Server error'); }
   });
 });
 
+let clientErrors = 0, panelActions = 0;   // per minute: at most 30 page errors and 200 panel clicks get into the log
+setInterval(() => { clientErrors = panelActions = 0; }, 60000);
+
 async function handleRequest(req, res) {
-  const url = new URL(req.url, 'http://localhost');
-  let p;
+  let url, p;
+  try { url = new URL(req.url, 'http://localhost'); } catch { return notFound(res); }
   try { p = decodeURIComponent(url.pathname); } catch { return notFound(res); }
 
   if (req.method === 'OPTIONS') {
@@ -509,32 +644,18 @@ async function handleRequest(req, res) {
   if (m) {
     const action = { on: 'show', off: 'hide' }[m[2]] || m[2];
     if (!playScene(m[1], action)) return sendJson(res, 404, { ok: false, error: `Unknown scene "${m[1]}"` });
-    return sendJson(res, 200, { ok: true, scene: m[1], visible: !!visible[m[1]] });
+    const shown = forMode(m[1]);
+    return sendJson(res, 200, { ok: true, scene: shown, visible: !!visible[shown] });
   }
 
-  // /api/transition/t1?scene=tvc   /api/transition/s2?scene=tvc
-  m = p.match(/^\/api\/transition\/([ts][1-4])$/);
+  // /api/mode/kic   /api/mode/kws   /api/mode/toggle
+  m = p.match(/^\/api\/mode\/(kic|kws|toggle)$/);
   if (m) {
-    const err = runTransition(m[1], url.searchParams.get('scene') || '');
-    return err ? sendJson(res, 400, { ok: false, error: err }) : sendJson(res, 200, { ok: true });
-  }
-  if (p === '/api/stingers') return sendJson(res, 200, { files: listStingers() });
-  if (p === '/api/stingers/upload' && req.method === 'POST') {
-    const name = path.basename(url.searchParams.get('name') || '').replace(/[^\w .()-]/g, '_');
-    if (!STINGER_EXT.includes(path.extname(name).toLowerCase())) return sendJson(res, 400, { ok: false, error: 'Use a .webm or .mp4 file' });
-    if (Number(req.headers['content-length']) > 300e6) return sendJson(res, 413, { ok: false, error: 'File is over 300 MB' });
-    fs.mkdirSync(STINGER_DIR, { recursive: true });
-    const tmp = path.join(STINGER_DIR, name + '.part');
-    const out = fs.createWriteStream(tmp);
-    req.pipe(out);
-    req.on('aborted', () => { out.destroy(); fs.rm(tmp, { force: true }, () => {}); });
-    out.on('error', () => sendJson(res, 500, { ok: false, error: 'Could not save file' }));
-    out.on('finish', () => fs.rename(tmp, path.join(STINGER_DIR, name), e => sendJson(res, e ? 500 : 200, e ? { ok: false, error: 'Could not save file' } : { ok: true, file: name })));
-    return;
+    setData({ gfx_mode: m[1] === 'toggle' ? (gfxMode() === 'kws' ? 'kic' : 'kws') : m[1] });
+    return sendJson(res, 200, { ok: true, mode: gfxMode() });
   }
 
   if (p === '/api/hide-all' || p === '/api/clear') {
-    clearTimeout(cutTimer);
     hideAll();
     return sendJson(res, 200, { ok: true });
   }
@@ -582,6 +703,42 @@ async function handleRequest(req, res) {
     return sendJson(res, 200, { files: files.map(f => base + encodeURIComponent(f)) });
   }
 
+  // ----- report log -----
+  if (p === '/api/report') {
+    const day = url.searchParams.get('day');
+    return sendJson(res, 200, { days: report.days(), day: day || report.today(), events: day ? await report.readDay(day) : report.recent(1500), health: report.health(), run: report.run });
+  }
+  if (p === '/api/report/export') {
+    const day = url.searchParams.get('day') || report.today();
+    if (!/^\d{4}-\d\d-\d\d$/.test(day)) return notFound(res);
+    const text = report.csv(await report.readDay(day));
+    res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="GFX-report-${day}.csv"`, 'Cache-Control': 'no-store' });
+    return res.end(text);
+  }
+  // things done in a control panel that never reach the server otherwise: previews and copied links
+  if (p === '/api/report/action' && req.method === 'POST') {
+    let b = {}; try { b = JSON.parse(await readBody(req)) || {}; } catch {}
+    if (!req.headers['x-gfx-panel'] || !['preview', 'link'].includes(b.area) || !b.text) return sendJson(res, 400, { ok: false });
+    if (panelActions++ < 200) report.add('info', b.area, report.cut(String(b.text).replace(/\s+/g, ' '), 200));
+    return sendJson(res, 200, { ok: true });
+  }
+  // a page tells us about its own script errors
+  if (p === '/api/report/client' && req.method === 'POST') {
+    let b = {}; try { b = JSON.parse(await readBody(req)) || {}; } catch {}
+    if (clientErrors++ < 30 && b.text) report.add('error', 'page', `Error on page ${report.cut(b.page || '?', 80)}: ${report.cut(b.text, 250)}`, { detail: b.detail ? report.cut(b.detail, 1500) : '', by: `${appOf(req.headers['user-agent']) || 'Browser'}, ${ipOf(req)}` });
+    return sendJson(res, 200, { ok: true });
+  }
+
+  // ----- restart (only from the control panel: other websites can't send this header) -----
+  if (p === '/api/server/restart' || p === '/api/server/cancel') {
+    if (req.method !== 'POST' || !req.headers['x-gfx-panel']) return sendJson(res, 403, { ok: false, error: 'Use the control panel' });
+    if (p.endsWith('cancel')) return sendJson(res, 200, { ok: cancelDown() });
+    if (down) return sendJson(res, 409, { ok: false, error: 'The server is already going down' });
+    if (!report.autoRestart) return sendJson(res, 409, { ok: false, error: 'This server was not started with start.bat, so it would not come back by itself. Restart it on the server PC.' });
+    goDown({ sec: 10, reason: `Restart requested from the control panel (${ipOf(req)})`, restart: true });
+    return sendJson(res, 200, { ok: true });
+  }
+
   if (p.startsWith('/api/')) return sendJson(res, 404, { ok: false, error: 'Unknown endpoint' });
 
   // ----- pages -----
@@ -589,11 +746,12 @@ async function handleRequest(req, res) {
   m = p.match(/^\/failsafe\/([\w-]+)\.html$/);
   if (m) {
     const name = m[1];
-    if (name !== 'output' && !scanScenes().some(s => s.name === name)) return notFound(res);
+    const layer = (name.match(/^output-(fullscreen|l3|ingame)$/) || [])[1];
+    if (name !== 'output' && !layer && !scanScenes().some(s => s.name === name)) return notFound(res);
     const hosts = [(req.headers.host || '').replace(/[^\w.:-]/g, ''), ...lanIps().map(ip => `${ip}:${PORT}`), `localhost:${PORT}`];
     const html = fs.readFileSync(path.join(PUBLIC_DIR, 'failsafe.html'), 'utf8')
       .replace('__SERVERS__', JSON.stringify([...new Set(hosts.filter(Boolean))].map(h => 'http://' + h)))
-      .replace('__PAGE__', JSON.stringify(name === 'output' ? '/output' : `/scenes/${name}/`));
+      .replace('__PAGE__', JSON.stringify(layer ? `/output?layer=${layer}` : name === 'output' ? '/output' : `/scenes/${name}/`));
     res.writeHead(200, { 'Content-Type': MIME['.html'], 'Content-Disposition': `attachment; filename="gfx-${name}.html"`, 'Cache-Control': 'no-store' });
     return res.end(html);
   }
@@ -623,15 +781,37 @@ function disableQuickEdit() {
 }
 
 server.on('error', err => {
+  if (server.listening) return report.internalError('Network error', err);
   if (err.code !== 'EADDRINUSE') { console.error('[server]', err.message); return process.exit(1); }
   console.log('\n  Port ' + PORT + ' is already in use: the server is probably running in another window.');
   console.log('  Use that one, or close it and start this again.\n');
   setTimeout(() => process.exit(1), 15000);   // leave the message readable
 });
 
+// the helper behind "Start server" in the control panel's alert (starter.js). It outlives this window.
+function launchStarter() {
+  if (config.starter === false) return;
+  const open = () => {
+    try {
+      const child = require('child_process').spawn(process.execPath, [path.join(ROOT, 'starter.js'), String(PORT), report.dir], { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true });
+      child.on('error', () => {});
+      child.unref();
+    } catch (e) { console.error('[starter]', e.message); }
+  };
+  // an older one may still be waiting: ask it to leave first
+  const req = http.request({ host: '127.0.0.1', port: PORT + 1, path: '/quit', method: 'POST', headers: { 'X-GFX-Panel': '1' }, timeout: 2000 }, res => { res.resume(); setTimeout(open, 300); });
+  let once = false;
+  const none = () => { if (!once) { once = true; open(); } };
+  req.on('error', none);
+  req.on('timeout', () => req.destroy(new Error('no answer')));
+  req.end();
+}
+
 server.listen(PORT, '0.0.0.0', () => {
   disableQuickEdit();
+  report.start();
   restoreState();
+  launchStarter();
   const ips = lanIps();
   console.log('\n  GFX Control · Broadcast Server');
   console.log('  -------------------------');

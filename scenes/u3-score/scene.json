@@ -1,0 +1,10 @@
+{
+  "label": "Upper Third · Score",
+  "group": "upperthird",
+  "layer": 31,
+  "order": 14,
+  "color": "#38bdf8",
+  "type": "lowerthird",
+  "set": "kic",
+  "twin": "ku3-score"
+}

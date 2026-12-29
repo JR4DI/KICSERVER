@@ -4,20 +4,27 @@
 <meta charset="utf-8">
 <title>GFX Output</title>
 <!-- All-in-one output: stacks every scene as a transparent layer.
-     Add this ONE browser source (1920x1080) in OBS / vMix / Wirecast. -->
+     Add this ONE browser source (1920x1080) in OBS / vMix / Wirecast.
+     Or one source per layer: /output?layer=fullscreen, ?layer=l3 or ?layer=ingame.
+     Add &bg=1 to look at it in a normal browser (checkerboard instead of transparency). -->
 <style>
   html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
-  video#stinger { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; z-index: 9999; display: none; pointer-events: none; }
+  html.bg { background: #171b24 repeating-conic-gradient(#242a37 0 25%, transparent 0 50%) 0 0 / 32px 32px; }
   iframe { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; border: 0; background: transparent; }
 </style>
 <script src="/hub.js"></script>
 </head>
 <body>
-<video id="stinger" playsinline preload="auto"></video>
 <script>
+  const query = new URLSearchParams(location.search);
+  // which kind of graphic this output carries ('' = everything)
+  const only = { fullscreen: 'fullscreen', l3: 'lowerthird', ingame: 'ingame' }[query.get('layer')] || '';
+  if (query.has('bg')) document.documentElement.classList.add('bg');
+  if (only) document.title = 'GFX Output · ' + query.get('layer');
+
   let current = '';
   function build(scenes) {
-    const ordered = [...scenes].sort((a, b) => a.layer - b.layer);
+    const ordered = scenes.filter(s => !only || s.type === only).sort((a, b) => a.layer - b.layer);
     const key = ordered.map(s => s.name + ':' + s.layer).join('|');
     if (key === current) return;
     current = key;
@@ -49,41 +56,8 @@
     }
   }
   setInterval(() => document.querySelectorAll('iframe').forEach(f => { if (f.style.opacity === '0') check(f); }), 1000);
-  // ---- transitions & stingers ----
-  const video = document.getElementById('stinger');
-  let preview = false;
-  try { preview = !!window.parent.GFX_PREVIEW; } catch (e) {}
-  const done = () => { video.style.display = 'none'; };
-  video.onended = video.onerror = done;
-
-  const FRAMES = {
-    fade:  [{ opacity: 0 }, { opacity: 1 }],
-    slide: [{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }],
-    wipe:  [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }],
-    zoom:  [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }],
-  };
-  let lastFx = null;
-  function playFx(fx) {
-    if (lastFx === null) { lastFx = fx ? fx.id : 0; return; }   // never replay an old one after a reload
-    if (!fx || fx.id === lastFx) return;
-    lastFx = fx.id;
-    if (fx.kind === 'stinger') {
-      video.src = '/stingers/' + encodeURIComponent(fx.file);
-      video.muted = preview;
-      video.style.display = 'block';
-      video.play().catch(() => { video.muted = true; video.play().catch(done); });
-      return;
-    }
-    const f = document.querySelector('iframe[data-scene="' + fx.scene + '"]');
-    if (!f || !fx.ms || !FRAMES[fx.type] || !f.animate) return;
-    const z = f.style.zIndex;
-    f.style.zIndex = 500;                                          // incoming scene above the outgoing one
-    const a = f.animate(FRAMES[fx.type], { duration: fx.ms, easing: 'ease-in-out', fill: 'backwards' });
-    a.onfinish = a.oncancel = () => { f.style.zIndex = z; };
-  }
-
   // rebuild only when the scene list changes (new scene folder added, etc.)
-  GFXHub.subscribe(state => { build(state.scenes || []); playFx(state.fx); });
+  GFXHub.subscribe(state => { build(state.scenes || []); });
 </script>
 </body>
 </html>

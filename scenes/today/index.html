@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Today's Matches</title>
+<meta name="gfx-out-ms" content="500">
+<!--
+  TODAY'S MATCHES (fullscreen 1920x1080) - from KIC2026-B05-TODAY_S MATCHES.psd
+  Edit in the control panel: Match-ups (KIC). It shows the same matches as the waiting screen, with their scores.
+  Fields: td_title, m_rows, m<n>_* (see /matchlist.js)
+-->
+<link rel="stylesheet" href="/full.css">
+<link rel="stylesheet" href="/matchlist.css">
+<style>
+  .hero { left: 972px !important; top: 30px !important; }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <video class="fill" src="/brand/bg-loop.mp4" autoplay muted loop playsinline preload="auto" data-gfx-restart></video>
+    <img class="fill" src="/brand/kic/glow.png" alt="">
+    <img class="hero side" src="assets/hero.png" alt="">
+    <img class="ribbon" src="/brand/kic/ribbon.png" alt="">
+    <div class="bar"><i></i></div>
+    <img class="logo" src="/brand/kic/logo.png" alt="">
+    <img class="panel f" style="--d:.15" src="assets/panel.png" alt="">
+    <svg class="type a" style="--d:.1" viewBox="0 0 1920 1080"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="136" x2="0" y2="250"><stop offset="0" stop-color="#fffbea"/><stop offset=".45" stop-color="#fcedbd"/><stop offset="1" stop-color="#eccf7c"/></linearGradient></defs>
+      <g class="glow"><text class="kic" id="title" x="622" y="249" text-anchor="middle" font-size="160" data-max="830" fill="url(#g)">TODAY’S MATCHES</text></g></svg>
+    <div id="rows"></div>
+  </div>
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+  <script src="/full.js"></script>
+  <script src="/matchlist.js"></script>
+  <script>
+    // the same matches as the waiting screen: edited once, in Match-ups
+    MatchList({ prefix: 'm', titleKey: 'td_title', title: "TODAY'S MATCHES", tz: 'GMT +8', scores: true,
+      defs: [['13:00', 'NS', 'DMT'], ['14:00', 'NS', 'DMT'], ['15:00', 'NS', 'DMT'], ['16:00', 'NS', 'DMT']] });
+  </script>
+</body>
+</html>

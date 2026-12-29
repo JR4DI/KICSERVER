@@ -1,0 +1,9 @@
+{
+  "label": "Upper Third · Technical Pause",
+  "group": "upperthird",
+  "layer": 31,
+  "order": 15,
+  "color": "#7c5cf0",
+  "type": "lowerthird",
+  "set": "kic"
+}

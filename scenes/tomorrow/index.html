@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tomorrow Matches</title>
+<meta name="gfx-out-ms" content="500">
+<!--
+  TOMORROW MATCHES (fullscreen 1920x1080) - from KIC2026-E10-TOMORROW MATCHES.psd
+  Edit in the control panel: Tomorrow matches.  Fields: tm_title, tm_rows, tm<n>_* (see /matchlist.js)
+-->
+<link rel="stylesheet" href="/full.css">
+<link rel="stylesheet" href="/matchlist.css">
+<style>
+  .hero { left: 200px !important; top: 120px !important; }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <video class="fill" src="/brand/bg-loop.mp4" autoplay muted loop playsinline preload="auto" data-gfx-restart></video>
+    <img class="fill" src="/brand/kic/glow.png" alt="">
+    <img class="hero side" src="assets/hero.png" alt="">
+    <img class="ribbon" src="/brand/kic/ribbon.png" alt="">
+    <div class="bar"><i></i></div>
+    <img class="logo" src="/brand/kic/logo.png" alt="">
+    <img class="panel f" style="--d:.15" src="assets/panel.png" alt="">
+    <svg class="type a" style="--d:.1" viewBox="0 0 1920 1080"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" y1="149" x2="0" y2="250"><stop offset="0" stop-color="#fffbea"/><stop offset=".45" stop-color="#fcedbd"/><stop offset="1" stop-color="#eccf7c"/></linearGradient></defs>
+      <g class="glow"><text class="kic" id="title" x="622" y="249" text-anchor="middle" font-size="142" data-max="830" fill="url(#g)">TOMORROW MATCHES</text></g></svg>
+    <div id="rows"></div>
+  </div>
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+  <script src="/full.js"></script>
+  <script src="/matchlist.js"></script>
+  <script>
+    MatchList({ prefix: 'tm', titleKey: 'tm_title', title: 'TOMORROW MATCHES', tz: 'GMT+7',
+      defs: [['15:00', 'NS', 'DMT'], ['16:00', 'NS', 'DMT'], ['18:00', 'NS', 'DMT'], ['20:00', 'NS', 'DMT']] });
+  </script>
+</body>
+</html>

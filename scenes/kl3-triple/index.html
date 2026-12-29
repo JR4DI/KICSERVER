@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>KWS Lower Third · Triple</title>
-<meta name="gfx-out-ms" content="500">
+<meta name="gfx-out-ms" content="350">
 <!--
-  KWS LOWER THIRD - TRIPLE NAME (KWS4-L05).  Fields: l3t1..3_name/role
+  KWS LOWER THIRD - TRIPLE NAME (KWS4-L05).  Fields: l3t<n>_name, l3t<n>_role, n = 1..6 (4 to 6 only show while they have a name)
 -->
 <style>
   @font-face { font-family: 'KICDigits'; src: url('/fonts/kic/KIC2025-Bold.ttf') format('truetype'); font-display: block; }
@@ -31,34 +31,42 @@
 </head>
 <body>
   <div class="gfx-stage">
-    <div class="card" style="left:51px;top:758px;width:593px;height:113px;--d:0">
-      <img src="/brand/l3/k-card.png" alt="">
+    <div class="card" data-anim="kws-name" style="left:51px;top:758px;width:593px;height:113px;--d:0">
       <div class="nm" id="tn1" style="left:150px;width:350px;top:13px;font-size:60px">TALENT NAME</div>
       <div class="rl" id="tr1" style="left:38px;width:116px;top:92px;font-size:22px">CASTER</div>
     </div>
-    <div class="card" style="left:664px;top:758px;width:593px;height:113px;--d:0.12">
-      <img src="/brand/l3/k-card.png" alt="">
+    <div class="card" data-anim="kws-name" style="left:664px;top:758px;width:593px;height:113px;--d:0.12">
       <div class="nm" id="tn2" style="left:150px;width:350px;top:13px;font-size:60px">TALENT NAME</div>
       <div class="rl" id="tr2" style="left:38px;width:116px;top:92px;font-size:22px">CASTER</div>
     </div>
-    <div class="card" style="left:1277px;top:758px;width:593px;height:113px;--d:0.24">
-      <img src="/brand/l3/k-card.png" alt="">
+    <div class="card" data-anim="kws-name" style="left:1277px;top:758px;width:593px;height:113px;--d:0.24">
       <div class="nm" id="tn3" style="left:150px;width:350px;top:13px;font-size:60px">TALENT NAME</div>
       <div class="rl" id="tr3" style="left:38px;width:116px;top:92px;font-size:22px">CASTER</div>
+    </div>
+    <div class="card off" data-anim="kws-name" style="left:1277px;top:758px;width:593px;height:113px;--d:0.36">
+      <div class="nm" id="tn4" style="left:150px;width:350px;top:13px;font-size:60px"></div>
+      <div class="rl" id="tr4" style="left:38px;width:116px;top:92px;font-size:22px"></div>
+    </div>
+    <div class="card off" data-anim="kws-name" style="left:1277px;top:758px;width:593px;height:113px;--d:0.48">
+      <div class="nm" id="tn5" style="left:150px;width:350px;top:13px;font-size:60px"></div>
+      <div class="rl" id="tr5" style="left:38px;width:116px;top:92px;font-size:22px"></div>
+    </div>
+    <div class="card off" data-anim="kws-name" style="left:1277px;top:758px;width:593px;height:113px;--d:0.60">
+      <div class="nm" id="tn6" style="left:150px;width:350px;top:13px;font-size:60px"></div>
+      <div class="rl" id="tr6" style="left:38px;width:116px;top:92px;font-size:22px"></div>
     </div>
   </div>
   <script src="/hub.js"></script>
   <script src="/gfx.js"></script>
   <script src="/l3.js"></script>
   <script>
-    L3.bind([
-      { el: document.getElementById('tn1'), key: 'l3t1_name', def: 'TALENT NAME', max: 330 },
-      { el: document.getElementById('tr1'), key: 'l3t1_role', def: 'CASTER', max: 106 },
-      { el: document.getElementById('tn2'), key: 'l3t2_name', def: 'TALENT NAME', max: 330 },
-      { el: document.getElementById('tr2'), key: 'l3t2_role', def: 'CASTER', max: 106 },
-      { el: document.getElementById('tn3'), key: 'l3t3_name', def: 'TALENT NAME', max: 330 },
-      { el: document.getElementById('tr3'), key: 'l3t3_role', def: 'CASTER', max: 106 },
-    ]);
+    const N = [1, 2, 3, 4, 5, 6], $ = id => document.getElementById(id);
+    L3.group(Object.assign({ key: 'l3t', cards: N.map(i => $('tn' + i).closest('.card')) }, { pitch: 613, width: 593, mid: 960.5, top: 758, step: 150 }));
+    L3.bind(N.flatMap(i => [
+      { el: $('tn' + i), key: 'l3t' + i + '_name', def: i < 4 ? 'TALENT NAME' : '', max: 330 },
+      { el: $('tr' + i), key: 'l3t' + i + '_role', def: i < 4 ? 'CASTER' : '', max: 106 },
+    ]));
+
   </script>
 </body>
 </html>

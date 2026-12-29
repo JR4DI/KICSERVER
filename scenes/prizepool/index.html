@@ -3,121 +3,54 @@
 <head>
 <meta charset="utf-8">
 <title>Prize Pool</title>
-<meta name="gfx-out-ms" content="600">
+<meta name="gfx-out-ms" content="500">
 <!--
-  PRIZE POOL  (fullscreen, 1920x1080 16:9) — Honda Street Jam
-  Fields:
-    prize_1            Champion          ₱5,000 + TROPHY
-    prize_2            1st Runner Up     ₱4,000 + TROPHY
-    prize_3            2nd Runner Up     ₱3,000 + TROPHY
-    prize_cons         Consolation       ₱1,000 + CERTIFICATE
-    prize_cons_note    4TH TO 8TH PLACE
-  Brush banners: /brand/timer-brush.png (navy) with a white copy behind it for the dry-brush rim.
+  PRIZE POOL (fullscreen 1920x1080) - from KIC2026-B01-PRIZE POOL.psd
+  Edit in the control panel: Tomorrow & prize pool.
+  Fields: pz_title, pz_total, and for n = 1..5: pz<n>_amt, pz<n>_lbl
 -->
-<link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/full.css">
 <style>
-  .tint {
-    position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
-    background:
-      radial-gradient(900px 520px at 50% 34%, rgba(2, 8, 24, .55), rgba(2, 8, 24, 0) 100%),
-      linear-gradient(180deg, rgba(3, 10, 30, .55) 0%, rgba(3, 10, 30, .15) 45%, rgba(3, 10, 30, .55) 100%);
-  }
-
-  .abs { position: absolute; }
-  .logo { left: 20px; top: 35px; width: 192px; height: auto; }
-
-  /* brush banner: white rim copy + navy brush + label */
-  .bb { position: absolute; }
-  .bb img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-  .bb .rim { filter: brightness(0) invert(1); transform: translate(-6px, 7px) scale(1.035, 1.12); opacity: .95; }
-  .bb .label {
-    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center;
-    font-family: var(--f-brush); line-height: 1; color: #fff; white-space: nowrap; padding-bottom: 4px;
-  }
-
-  .title    { left: 580px; top: 150px; width: 760px; height: 142px; }
-  .title .label { font-size: 96px; }
-
-  .amount {
-    position: absolute; text-align: center; white-space: nowrap; color: #fff;
-    font-family: var(--f-anton); line-height: 1; text-shadow: 0 6px 24px rgba(0, 0, 0, .55);
-  }
-
-  /* champion, centred on its own — the hero of the screen */
-  .champ    { left: 650px; top: 380px; width: 620px; height: 112px; }
-  .champ .label { font-size: 72px; }
-  .champ-amt { left: 460px; width: 1000px; top: 516px; font-size: 76px; }
-
-  /* bottom row: 1st RU · 2nd RU · consolation */
-  .tier { top: 700px; width: 445px; height: 90px; }
-  .tier .label { font-size: 54px; }
-  .t1 { left: 198px; }  .t2 { left: 738px; }  .t3 { left: 1277px; }
-  .tier-amt { top: 808px; width: 520px; font-size: 50px; }
-  .a1 { left: 160px; }  .a2 { left: 700px; }  .a3 { left: 1239px; }
-  .note { top: 872px; left: 1239px; width: 520px; font-size: 26px; letter-spacing: 2px; color: rgba(255, 255, 255, .78); text-shadow: 0 4px 16px rgba(0, 0, 0, .6); }
-
-  /* ---------- IN / OUT ---------- */
-  .gfx-in .bb img:not(.rim) { animation: wipe-in .6s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
-  .gfx-in .bb .rim  { animation: wipe-in .6s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s - .06s); }
-  .gfx-in .bb .label { animation: pop .6s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s + .25s); }
-  .gfx-in .amount   { animation: rise .7s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
-  .gfx-in .logo     { animation: logo-in .8s .2s var(--ease) both; }
-  @keyframes wipe-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-20px -20px -20px -20px); } }
-  @keyframes logo-in { from { opacity: 0; transform: translateY(-50px) rotate(-10deg) scale(.7); } }
+  .trophy { left: 1040px !important; top: 40px !important; }
+  .lines { left: 90px !important; top: 590px !important; }
+  .sl { left: 112px !important; top: 215px !important; } .sr { left: 888px !important; top: 290px !important; }
 </style>
 </head>
 <body>
   <div class="gfx-stage">
-    <div class="scene-bg anim-fade">
-      <img class="photo" src="/brand/bg-arena.webp" alt="" onerror="this.remove()">
-    </div>
-    <div class="tint anim-fade"></div>
-
-    <img class="abs logo" src="/brand/logo.png" alt="">
-
-    <div class="bb title" style="--d:.3">
-      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
-      <div class="label">PRIZE POOL</div>
-    </div>
-
-    <div class="bb champ" style="--d:.6">
-      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
-      <div class="label">CHAMPION</div>
-    </div>
-    <div class="amount champ-amt" style="--d:.85" data-field="prize_1">₱5,000 + TROPHY</div>
-
-    <div class="bb tier t1" style="--d:1.15">
-      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
-      <div class="label">1ST RUNNER UP</div>
-    </div>
-    <div class="bb tier t2" style="--d:1.25">
-      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
-      <div class="label">2ND RUNNER UP</div>
-    </div>
-    <div class="bb tier t3" style="--d:1.35">
-      <img class="rim" src="/brand/timer-brush.png" alt=""><img src="/brand/timer-brush.png" alt="">
-      <div class="label">CONSOLATION</div>
-    </div>
-    <div class="amount tier-amt a1" style="--d:1.35" data-field="prize_2">₱4,000 + TROPHY</div>
-    <div class="amount tier-amt a2" style="--d:1.45" data-field="prize_3">₱3,000 + TROPHY</div>
-    <div class="amount tier-amt a3" style="--d:1.55" data-field="prize_cons">₱1,000 + CERTIFICATE</div>
-    <div class="amount note" style="--d:1.65" data-field="prize_cons_note">4TH TO 8TH PLACE</div>
+    <video class="fill" src="/brand/bg-loop.mp4" autoplay muted loop playsinline preload="auto" data-gfx-restart></video>
+    <img class="fill" src="/brand/kic/glow.png" alt="">
+    <img class="trophy side" src="assets/trophy.png" alt="">
+    <img class="lines f" style="--d:.3" src="assets/lines.png" alt="">
+    <img class="sl f" style="--d:.35" src="assets/spark-l.png" alt="">
+    <svg class="type a" style="--d:.1" viewBox="0 0 1920 1080"><defs><linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="0" y1="144" x2="0" y2="240"><stop offset="0" stop-color="#fffbea"/><stop offset=".45" stop-color="#fcedbd"/><stop offset="1" stop-color="#eccf7c"/></linearGradient><linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="0" y1="266" x2="0" y2="514"><stop offset="0" stop-color="#fffbea"/><stop offset=".45" stop-color="#fcedbd"/><stop offset="1" stop-color="#eccf7c"/></linearGradient><linearGradient id="g3" gradientUnits="userSpaceOnUse" x1="0" y1="609" x2="0" y2="698"><stop offset="0" stop-color="#fffbea"/><stop offset=".45" stop-color="#fcedbd"/><stop offset="1" stop-color="#eccf7c"/></linearGradient><linearGradient id="g4" gradientUnits="userSpaceOnUse" x1="0" y1="709" x2="0" y2="730"><stop offset="0" stop-color="#fffbea"/><stop offset=".45" stop-color="#fcedbd"/><stop offset="1" stop-color="#eccf7c"/></linearGradient></defs>
+      <g class="glow"><text class="kic" data-k="pz_title" x="617.5" y="239" text-anchor="middle" font-size="135" data-max="800" fill="url(#g1)">PRIZE POOL</text>
+      <text class="kic" data-k="pz_total" x="616.5" y="491" text-anchor="middle" font-size="291" data-max="796" fill="url(#g2)">$1,000,000</text></g></svg>
+    <img class="sr f" style="--d:.35" src="assets/spark-r.png" alt="">
+    <svg class="type a" style="--d:0.30" viewBox="0 0 1920 1080"><g class="glow"><text class="kic" data-k="pz1_amt" x="301.5" y="690" text-anchor="middle" font-size="105" data-max="285" fill="url(#g3)">$300,000</text>
+      <text class="rad" data-ord data-k="pz1_lbl" x="301.5" y="729" text-anchor="middle" font-size="28" data-max="285" fill="url(#g4)">CHAMPIONS</text></g></svg>
+    <svg class="type a" style="--d:0.38" viewBox="0 0 1920 1080"><g><text class="kic" data-k="pz2_amt" x="633.5" y="690" text-anchor="middle" font-size="105" data-max="285" fill="#fff">$160,000</text>
+      <text class="rad" data-ord data-k="pz2_lbl" x="633.5" y="729" text-anchor="middle" font-size="28" data-max="285" fill="#fff">2ND PLACE</text></g></svg>
+    <svg class="type a" style="--d:0.46" viewBox="0 0 1920 1080"><g><text class="kic" data-k="pz3_amt" x="953.5" y="690" text-anchor="middle" font-size="105" data-max="285" fill="#fff">$100,000</text>
+      <text class="rad" data-ord data-k="pz3_lbl" x="953.5" y="729" text-anchor="middle" font-size="28" data-max="285" fill="#fff">3RD-4TH PLACE</text></g></svg>
+    <svg class="type a" style="--d:0.54" viewBox="0 0 1920 1080"><g><text class="kic" data-k="pz4_amt" x="430" y="874" text-anchor="middle" font-size="105" data-max="300" fill="#fff">$45,000</text>
+      <text class="rad" data-ord data-k="pz4_lbl" x="430" y="913" text-anchor="middle" font-size="28" data-max="300" fill="#fff">5-8TH PLACE</text></g></svg>
+    <svg class="type a" style="--d:0.62" viewBox="0 0 1920 1080"><g><text class="kic" data-k="pz5_amt" x="802.5" y="874" text-anchor="middle" font-size="105" data-max="300" fill="#fff">$20,000</text>
+      <text class="rad" data-ord data-k="pz5_lbl" x="802.5" y="913" text-anchor="middle" font-size="28" data-max="300" fill="#fff">9-16TH PLACE</text></g></svg>
+    <img class="ribbon" src="/brand/kic/ribbon.png" alt="">
+    <div class="bar"><i></i></div>
+    <img class="logo" src="/brand/kic/logo.png" alt="">
   </div>
   <script src="/hub.js"></script>
   <script src="/gfx.js"></script>
+  <script src="/full.js"></script>
   <script>
-    // keep long amounts inside their column
-    function fit(el) {
-      el.style.fontSize = '';
-      const base = parseFloat(getComputedStyle(el).fontSize);
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      const k = el.getBoundingClientRect().width / range.getBoundingClientRect().width;
-      if (k < 1) el.style.fontSize = Math.floor(base * k) + 'px';
-    }
-    const fitAll = () => document.querySelectorAll('.amount').forEach(fit);
-    document.fonts.ready.then(fitAll);
-    addEventListener('gfx:data', fitAll);
+    const texts = [...document.querySelectorAll('[data-k]')].map(el => [el, el.dataset.k, el.textContent]);
+    let last = {};
+    const draw = d => { last = d; for (const [el, k, def] of texts) Full.text(el, k in d ? d[k] : def); };
+    addEventListener('gfx:data', e => draw(e.detail || {}));
+    document.fonts.ready.then(() => draw(last));
+    draw({});
   </script>
 </body>
 </html>

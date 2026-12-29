@@ -17,6 +17,21 @@
     return null;
   }
 
+  // script errors on this page go to the server's report log (at most 5 per page)
+  let told = 0;
+  function tellError(text, detail) {
+    if (!text || told++ >= 5) return;
+    try {
+      fetch('/api/report/client', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page: location.pathname + location.search, text: String(text), detail: String(detail || '') }) }).catch(function () {});
+    } catch (e) { /* never let reporting break a graphic */ }
+  }
+  addEventListener('error', function (e) { if (e.message && e.message.indexOf('ResizeObserver') < 0) tellError(e.message, (e.error && e.error.stack) || (e.filename + ':' + e.lineno)); });
+  addEventListener('unhandledrejection', function (e) {
+    const r = e.reason;
+    if (r && (r.name === 'AbortError' || /fetch|network/i.test(r.message || ''))) return;   // the server being away is reported elsewhere
+    tellError((r && r.message) || r, r && r.stack);
+  });
+
   const parentHub = findParentHub();
   if (parentHub) { window.GFXHub = parentHub; return; }
 
@@ -35,7 +50,7 @@
   let announced = false;
 
   function connect() {
-    const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+    const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws?page=' + encodeURIComponent(location.pathname + location.search));
     ws.onopen = () => { connected = true; emit(statusSubs, true); };
     ws.onmessage = e => {
       last = JSON.parse(e.data);

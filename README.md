@@ -64,8 +64,24 @@ The **Show data** box has one tab per job:
 
 Text boxes turn orange while you type. Press **Enter** (or **Send** on the bar at the bottom) to put them on air, or **Esc** to undo. Buttons and dropdowns go live straight away.
 
+## Server report and alerts
+The **Report** button in the control panel opens the server report. Its dot is green (all good), orange (something to check) or red (serious problem, or the server is down). It works on every PC that has the control panel open, also through `http://<server-ip>:5000`.
+
+- **Log:** everything that happens, with the time and who did it (control panel or Companion, and the PC's IP address): show / hide, mode switches, edits (old and new value), countdown, connections, missing files, errors, start and stop. Filter, search, pick a day, or save it for Excel.
+- **Activity** (under the scene list): the same log, live, newest first. It also shows previews, copied links and outputs that connect. Click its title to fold it away.
+- **Health:** checked every 5 seconds: processor, memory, response time, free disk space, network, and every connected output.
+- **Alerts** appear in the bottom left corner of the control panel, never on an output:
+  - *Going down*: a countdown when the server is stopped on purpose. 10 seconds for **Restart server** and Ctrl+C (can be cancelled), 4 seconds when the window is closed (Windows does not allow more).
+  - *Server is down*: how long, what stays on air and what to do. A crash or power cut can't be announced beforehand.
+  - *Server is back*: what caused it and what is on air.
+  - *Problems*: output disconnected, changes can't be saved, disk or memory full, no network, Companion not answering and so on, with what to do about it.
+- **Start server** in the "server is down" alert opens `start.bat` / `start.command` on the server PC, from any PC with the panel open. A small hidden helper (`starter.js`, on the server's port + 1, normally 5001) waits for that button after the server window is closed. It starts together with the server and ends by itself after the server has been off for 12 hours. After the server PC itself restarts, open `start.bat` by hand once. To do without the helper, set `"starter": false` in `config.json`.
+- **Sound:** every alert plays a soft warning chime; "going down" and "server is down" repeat it every 6 seconds until it is over or you press **Silence**. Turn the sound off per PC with **Sound on / off** in the report. Browsers allow sound only after the first click on the page.
+- **Restart server** in the report works only when the server was started with `start.bat` / `start.command`, because those start it again.
+- Files: `reports/<date>.jsonl`, kept for 30 days. The code is in `monitor.js` (server) and `public/report.js` (panel).
+
 ## Bitfocus Companion
-1. In Companion, go to **Connections**, add **Generic: HTTP Requests**, and set the Base URL to `http://<this-pc-ip>:5000`. The control panel shows the IP.
+1. In Companion, go to **Connections**, add **Generic: HTTP Requests**, and set the Base URL to `http://<this-pc-ip>:5000`. The control panel shows it under **Setup → Companion**, with a copy button.
 2. On a button, add a **GET** action with a path:
    - Scenes: `/api/scenes/<name>/show` · `/hide` · `/toggle`, and `/api/hide-all`
    - Timer:
@@ -90,3 +106,10 @@ Text boxes turn orange while you type. Press **Enter** (or **Send** on the bar a
 - **Animations:** add `class="anim"` (or `anim-fade`, `anim-left`, `anim-right`, `anim-pop`) with `style="--d:.3"` for a delay. You can also style against `.gfx-in` and `.gfx-out` on `<html>`.
 - Every scene needs `<script src="/hub.js"></script><script src="/gfx.js"></script>`.
 - **New scene:** copy a folder and edit its `scene.json` (`label`, `group`, `layer`, `order`, `color`). It shows up in the panel without a restart.
+
+## Match lists and names: add or remove rows
+
+- **Match-ups** (KIC and KWS) and **Tomorrow matches**: **+ Add match** (up to 8), ✕ removes one. The switch in front of a match shows or hides it; the graphics rearrange themselves around the matches that are on.
+- A match added while its graphic is on air starts switched off: fill it in, then switch it on.
+- **Today's Matches** shows the KIC Match-ups (teams, times and scores); there is nothing to type twice.
+- **Lower thirds → Triple**: **+ Add name** (up to 6). An added name shows once it is filled in.

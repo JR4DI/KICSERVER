@@ -1,0 +1,9 @@
+{
+  "label": "Tomorrow Matches",
+  "group": "main",
+  "layer": 20,
+  "order": 2.4,
+  "color": "#38bdf8",
+  "type": "fullscreen",
+  "set": "kic"
+}

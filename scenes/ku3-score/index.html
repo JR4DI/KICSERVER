@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>KWS Upper Third · Score</title>
+<meta name="gfx-out-ms" content="550">
+<!--
+  UPPER THIRD - SCORE BUG.  Edit in the control panel: Lower thirds > Upper third.
+  Fields: ku3_a, ku3_b (teams)  ku3_sa, ku3_sb (scores, both empty = VS)
+-->
+<style>
+  @font-face { font-family: 'KICDigits'; src: url('/fonts/kic/KIC2025-Bold.ttf') format('truetype'); font-display: block; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  .gfx-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; visibility: hidden; }
+  .gfx-visible .gfx-stage { visibility: visible; }
+  .card { position: absolute; left: 8px; top: 26px; width: 704px; height: 112px; }
+  .bug { position: absolute; inset: 0; z-index: 1; font-family: 'KICDigits', Impact, sans-serif; text-transform: uppercase; white-space: nowrap; }
+  .bug > * { position: absolute; }
+  .bug img { object-fit: contain; }
+  .code, .mid { display: flex; align-items: center; justify-content: center; line-height: 1; }
+  .code > span { flex: none; display: block; }
+  .mid { inset: 0 auto 0 auto; }
+  .mid b { font-weight: 400; }
+  .score, .bug.scored .vs { opacity: 0; } .bug.scored .score { opacity: 1; }
+  .gfx-out .card.still { animation: fadeout .4s ease both; }
+  @keyframes fadeout { to { opacity: 0; } }
+  #logo-a { left: 136px; top: 32px; width: 48px; height: 48px; }
+  #logo-b { left: 500px; top: 32px; width: 48px; height: 48px; }
+  #code-a { left: 192px; top: 36px; width: 78px; height: 40px; }
+  #code-b { left: 418px; top: 36px; width: 78px; height: 40px; }
+  .code { color: #fff; font-size: 36px; }
+  .mid { left: 306px; width: 82px; top: 33px; bottom: 31px; font-size: 44px; color: #d92850; }
+  .score { gap: 16px; } .score i { width: 13px; height: 5px; background: #d92850; }
+  .gfx-in .card.anim.go:not(.still) .bug { animation: appear .01s linear both; }
+  .gfx-in .card.anim.go:not(.still) .code, .gfx-in .card.anim.go:not(.still) .logo { animation: rise .36s ease-in-out .42s both; }
+  .gfx-in .card.anim.go:not(.still) .bug:not(.scored) .vs, .gfx-in .card.anim.go:not(.still) .scored .score { animation: rise .45s linear .3s both; }
+  .gfx-out .card.anim:not(.still) .bug { opacity: 1; animation: shut .433s linear both; }
+  @keyframes appear { from { opacity: 1; } to { opacity: 1; } }
+  @keyframes rise { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes shut { 0.0% { clip-path: inset(0 0px 0 0px); } 3.8% { clip-path: inset(0 29px 0 29px); } 7.7% { clip-path: inset(0 58px 0 58px); } 15.4% { clip-path: inset(0 105px 0 105px); } 23.1% { clip-path: inset(0 169px 0 169px); } 30.8% { clip-path: inset(0 234px 0 234px); } 38.5% { clip-path: inset(0 281px 0 281px); } 46.2% { clip-path: inset(0 313px 0 313px); } 53.8% { clip-path: inset(0 334px 0 334px); } 61.5% { clip-path: inset(0 346px 0 346px); } 69.2% { clip-path: inset(0 352px 0 352px); } 100.0% { clip-path: inset(0 352px 0 352px); } }
+</style>
+</head>
+<body>
+  <div class="gfx-stage">
+    <div class="card" data-anim="kws-bug">
+      <div class="bug">
+        <img class="logo" id="logo-a" alt=""><img class="logo" id="logo-b" alt="">
+        <div class="code" id="code-a"><span></span></div><div class="code" id="code-b"><span></span></div>
+        <div class="mid vs">VS</div>
+        <div class="mid score"><b id="sa"></b><i></i><b id="sb"></b></div>
+      </div>
+    </div>
+  </div>
+  <script src="/hub.js"></script>
+  <script src="/gfx.js"></script>
+  <script src="/l3.js"></script>
+  <script src="/u3.js"></script>
+  <script>U3.start({ key: 'ku3_', tri: 'k_tri_', assets: '/scenes/kws/', a: 'BTR', b: 'AG' });</script>
+</body>
+</html>

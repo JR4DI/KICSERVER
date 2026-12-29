@@ -1,0 +1,26 @@
+/* shared look of the KIC fullscreen scenes: moving background, ribbon and the running text bar */
+@font-face { font-family: 'KICDigits'; src: url('/fonts/kic/KIC2025-Bold.ttf') format('truetype'); font-display: block; }
+@font-face { font-family: 'Radikal'; font-weight: 700; src: url('/fonts/kic/Radikal-Bold.otf') format('opentype'); font-display: block; }
+@font-face { font-family: 'Radikal'; font-weight: 500; src: url('/fonts/kic/Radikal-Medium.otf') format('opentype'); font-display: block; }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+.gfx-stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; background: #050a2a; visibility: hidden; }
+.gfx-visible .gfx-stage { visibility: visible; }
+.gfx-stage > * { position: absolute; left: 0; top: 0; }
+.fill { width: 1920px; height: 1080px; }
+video.fill { object-fit: cover; }
+.ribbon { top: 620px !important; }
+.logo { left: 20px !important; top: 20px !important; width: 230px; height: 130px; }
+.bar { top: 1024px !important; width: 1920px; height: 56px; background: url('/brand/kic/bar.png'); overflow: hidden; }
+.bar i { position: absolute; left: -765px; top: 12px; height: 36px; width: 3955px; background: url('/brand/kic/run.png') repeat-x; animation: run 14s linear infinite; }
+@keyframes run { to { transform: translateX(-791px); } }
+svg.type { width: 1920px; height: 1080px; overflow: visible; }
+.kic { font-family: 'KICDigits', Impact, sans-serif; letter-spacing: -.031em; text-transform: uppercase; }
+.rad { font-family: 'Radikal', Arial, sans-serif; font-weight: 700; text-transform: uppercase; }
+.glow { filter: drop-shadow(0 0 7px rgba(255, 120, 60, .55)); }
+.gfx-in .a { animation: rise .7s cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(var(--d, 0) * 1s); }
+.gfx-in .f { animation: fade .6s ease both; animation-delay: calc(var(--d, 0) * 1s); }
+.gfx-in .side { animation: side .9s cubic-bezier(.2, .9, .3, 1) both; }
+.gfx-out .gfx-stage { animation: fade .5s ease reverse both; }
+@keyframes rise { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes side { from { opacity: 0; transform: translateX(90px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }

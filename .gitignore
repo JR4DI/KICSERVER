@@ -12,3 +12,6 @@ data.json.bak
 server.log*
 *.state.json.*.tmp
 .claude/preview-data.state.json
+
+# report log (one file per day)
+reports/

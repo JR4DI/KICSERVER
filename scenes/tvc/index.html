@@ -9,7 +9,7 @@
   Background : /brand/bg-loop.mp4
   TVC window : plays assets/tvc/*  (see _PUT_TVC_HERE.txt), placeholder art when empty
   Match-ups  : edited in the control panel ("Waiting TVC match-ups"); stored as data fields:
-      tvc_stage, tvc_day, tvc_label, and for n = 1..4:
+      tvc_stage, tvc_day, tvc_label, m_rows (how many matches, default 4, up to 8), and for each match n:
       m<n>_on (0 hides row), m<n>_title, m<n>_a, m<n>_b, m<n>_time, m<n>_score (e.g. "3-2": replaces the time once the match is done), m<n>_next (1 = highlight: shows NEXT in cyan + cyan pill), m<n>_tz, m<n>_acc, m<n>_bcc (flag override), m<n>_alogo, m<n>_blogo (logo file in assets/teams, "none", or blank = by team code)
   Teams      : teams.json (code + country). Logos: assets/teams/<CODE>.png (optional).
   Timer      : control panel / Companion
@@ -46,7 +46,7 @@
 
   /* match panel */
   .panel { left: 93px; top: 287px; width: 535px; height: 696px; }
-  .row { position: absolute; left: 0; width: 720px; height: 140px; }
+  .row { position: absolute; left: 0; width: 720px; height: 140px; transform-origin: 360px 0; }
   .row .pill { position: absolute; left: 278px; top: -3px; width: 164px; height: 42px; }
   .row .ptxt { position: absolute; left: 278px; top: -3px; width: 164px; line-height: 42px; text-align: center; font-weight: 500; font-size: 17px; color: #fff; text-transform: uppercase; white-space: nowrap; }
   .row.next .ptxt { color: #04122e; }
@@ -63,7 +63,18 @@
   .row .nm.l { left: 132px; } .row .nm.r { left: 426px; }
   .row .flag { position: absolute; top: 26px; height: 24px; }
   .row .flag.l { left: 120px; } .row .flag.r { left: 568px; }
+  /* switching a match on or off: the others glide to their new place, a new one fades in */
+  .row { transition: top .45s cubic-bezier(.3,.8,.3,1), scale .45s cubic-bezier(.3,.8,.3,1); animation: rowin .5s ease both; }
+  @keyframes rowin { from { opacity: 0; } to { opacity: 1; } }
   .row.off { display: none; }
+  /* 6 to 8 matches: the same parts, side by side in lower rows */
+  .row.dense .pill, .row.dense .ptxt { left: 294px; top: 0; width: 132px; }
+  .row.dense .pill { height: 25px; } .row.dense .ptxt { font-size: 13.5px; line-height: 25px; }
+  .row.dense .time { top: 26px; height: 38px; font-size: 46px; line-height: 46px; }
+  .row.dense .tz { top: 67px; font-size: 12px; line-height: 12px; }
+  .row.dense .logo { top: 9px; width: 58px; height: 58px; } .row.dense .logo.l { left: 160px; } .row.dense .logo.r { left: 502px; }
+  .row.dense .nm { top: 19px; width: 82px; font-size: 31px; } .row.dense .nm.l { left: 221px; } .row.dense .nm.r { left: 417px; }
+  .row.dense .flag { top: 27px; height: 21px; } .row.dense .flag.l { left: 118px; } .row.dense .flag.r { left: 569px; }
 
   /* TVC window */
   .tvc { left: 650px; top: 299px; width: 1182px; height: 669px; box-sizing: border-box; border: 2px solid #ecd9a0; overflow: hidden; background: transparent; }
@@ -106,7 +117,8 @@
       ['MATCH 1 - BO3', 'NS', 'DMT', '13:00'], ['MATCH 2 - BO3', 'NS', 'DMT', '14:00'],
       ['MATCH 3 - BO3', 'NS', 'DMT', '15:00'], ['MATCH 4 - BO3', 'NS', 'DMT', '16:00'],
     ];
-    const ROW_TOP = [329, 491, 654, 816];
+    const ROW_TOP = [329, 491, 654, 816], MAX = 8;
+    while (DEF_M.length < MAX) DEF_M.push(['MATCH ' + (DEF_M.length + 1) + ' - BO3', 'TBC', 'TBC', 'TBC']);
     let TEAMS = {};
     let last = {};
 
@@ -116,9 +128,9 @@
     }).catch(() => {});
 
     const rowsEl = document.getElementById('rows');
-    const rows = ROW_TOP.map((top, i) => {
+    const rows = DEF_M.map(() => {
       const el = document.createElement('div');
-      el.className = 'row'; el.style.top = top + 'px';
+      el.className = 'row';
       el.innerHTML =
         '<img class="pill" alt="">' + '<div class="ptxt"></div>' +
         '<div class="time"></div><div class="tz"></div>' +
@@ -142,8 +154,24 @@
       if (el.dataset.t === t) return; el.dataset.t = t; el.innerHTML = ''; for (const ch of String(t)) { const s = document.createElement('span'); if (/[0-9]/.test(ch)) s.className = 'd'; else if (ch === ':') s.className = 'c'; s.textContent = ch; el.appendChild(s); }
     }
 
+    // Only the matches that are switched on take space: they always fill the panel evenly, whatever their number.
+    function place(d) {
+      const count = Math.max(1, Math.min(MAX, Number(d.m_rows) || 4)), isOn = i => i < count && d['m' + (i + 1) + '_on'] !== '0';
+      const shown = rows.filter((r, i) => isOn(i)), v = shown.length, dense = v > 5;
+      const step = v > 5 ? Math.min(104, 561 / (v - 1)) : [0, 0, 230, 190, 0, 130][v], start = (dense ? 633 : 635) - ((v - 1) * step + (dense ? 79 : v === 5 ? 102 : 125)) / 2;
+      rows.forEach((r, i) => {
+        const at = shown.indexOf(r);
+        r.el.classList.toggle('off', at < 0); if (at < 0) return;
+        r.el.classList.toggle('dense', dense);
+        r.el.style.scale = v === 5 ? .8 : 1;
+        r.el.style.top = (v === 4 ? ROW_TOP[at] : start + at * step) + 'px';      // 4 = the places of the design
+      });
+    }
+    // a long tag gets narrower instead of running into the time or the logo
+    function fitName(el) { el.style.transform = ''; const w = el.scrollWidth, c = el.clientWidth; if (c && w > c) el.style.transform = 'scaleX(' + c / w + ')'; }
+
     function draw(d) {
-      last = d;
+      last = d; place(d);
       const v = (k, def) => (k in d && d[k] !== '') ? d[k] : def;
       setText(document.getElementById('stage'), v('tvc_stage', DEF.tvc_stage));
       setText(document.getElementById('day'), v('tvc_day', DEF.tvc_day));
@@ -151,8 +179,6 @@
       rows.forEach((r, i) => {
         const n = i + 1, def = DEF_M[i];
         const get = (k, dv) => (('m' + n + '_' + k) in d) ? d['m' + n + '_' + k] : dv;
-        const on = get('on', '1') !== '0';
-        r.el.classList.toggle('off', !on);
         const a = String(get('a', def[1])).trim(), b = String(get('b', def[2])).trim();
         const time = String(get('time', def[3])).trim();
         const score = String(get('score', '')).trim();
@@ -162,17 +188,19 @@
         setSrc(r.pill, next ? 'assets/pill1.png' : 'assets/pill2.png');
         setText(r.ptxt, get('title', def[0]));
         setTime(r.time, score ? score : next ? 'NEXT' : time);
-        setText(r.tz, get('tz', 'GMT +8'));
+        setText(r.tz, /\d/.test(time) ? get('tz', 'GMT +8') : '');
         setText(r.nl, d['m_tri_' + a] || a); setText(r.nr, d['m_tri_' + b] || b);
+        for (const el of [r.nl, r.nr]) { el.style.transformOrigin = el === r.nl ? '0 0' : '100% 0'; if (r.el.classList.contains('dense')) fitName(el); else el.style.transform = ''; }
         const ta = TEAMS[a.toUpperCase()] || {}, tb = TEAMS[b.toUpperCase()] || {};
         const cca = get('acc', '') || ta.country || '', ccb = get('bcc', '') || tb.country || '';
         const flag = c => (c && c !== 'none') ? 'assets/flags/' + c + '.png' : '';
         setSrc(r.fl, flag(cca)); setSrc(r.fr, flag(ccb));
-        const logo = (sel, code) => sel === 'none' ? '' : sel ? 'assets/teams/' + encodeURIComponent(sel) : (code ? 'assets/teams/' + encodeURIComponent(code.toUpperCase()) + '.png' : '');
+        const logo = (sel, code) => sel === 'none' ? '' : sel ? 'assets/teams/' + encodeURIComponent(sel) : (code && code !== 'TBC' ? 'assets/teams/' + encodeURIComponent(code.toUpperCase()) + '.png' : '');
         setSrc(r.ll, logo(get('alogo', ''), a)); setSrc(r.lr, logo(get('blogo', ''), b));
       });
     }
     window.addEventListener('gfx:data', e => draw(e.detail || {}));
+    if (document.fonts) document.fonts.ready.then(() => draw(last));
     draw({});
 
     // ---------------- big countdown: mirror #tsrc into fixed-width glyph cells ----------------

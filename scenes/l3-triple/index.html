@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>Lower Third · Triple</title>
-<meta name="gfx-out-ms" content="500">
+<meta name="gfx-out-ms" content="900">
 <!--
   LOWER THIRD — TRIPLE NAME (from KIC2026-A07).  Edit in the control panel: Lower thirds.
-  Fields: l3t1_name, l3t1_role, l3t2_name, l3t2_role, l3t3_name, l3t3_role
+  Fields: l3t<n>_name, l3t<n>_role, n = 1..6 (4 to 6 only show while they have a name)
 -->
 <style>
   @font-face { font-family: 'KICDigits'; src: url('/fonts/kic/KIC2025-Bold.ttf') format('truetype'); font-display: block; }
@@ -27,30 +27,42 @@
 </head>
 <body>
   <div class="gfx-stage">
-    <div class="card" style="left:146px;top:817px;width:503px;height:145px;--d:0">
-      <img src="/brand/l3/card-triple.png" alt="">
+    <div class="card" data-anim="kic-name" data-scale="0.867" style="left:146px;top:817px;width:503px;height:145px;--d:0">
       <div class="nm" id="tn1" style="left:166px;top:33px;font-size:57px">TALENT NAME</div>
       <div class="rl" id="tr1" style="left:166px;top:83px;font-size:20px">CASTER</div>
     </div>
-    <div class="card" style="left:709px;top:817px;width:503px;height:145px;--d:0.12">
-      <img src="/brand/l3/card-triple.png" alt="">
+    <div class="card" data-anim="kic-name" data-scale="0.867" style="left:709px;top:817px;width:503px;height:145px;--d:0.12">
       <div class="nm" id="tn2" style="left:166px;top:33px;font-size:57px">TALENT NAME</div>
       <div class="rl" id="tr2" style="left:166px;top:83px;font-size:20px">CASTER</div>
     </div>
-    <div class="card" style="left:1273px;top:817px;width:503px;height:145px;--d:0.24">
-      <img src="/brand/l3/card-triple.png" alt="">
+    <div class="card" data-anim="kic-name" data-scale="0.867" style="left:1273px;top:817px;width:503px;height:145px;--d:0.24">
       <div class="nm" id="tn3" style="left:166px;top:33px;font-size:57px">TALENT NAME</div>
       <div class="rl" id="tr3" style="left:166px;top:83px;font-size:20px">CASTER</div>
+    </div>
+    <div class="card off" data-anim="kic-name" data-scale="0.867" style="left:1273px;top:817px;width:503px;height:145px;--d:0.36">
+      <div class="nm" id="tn4" style="left:166px;top:33px;font-size:57px"></div>
+      <div class="rl" id="tr4" style="left:166px;top:83px;font-size:20px"></div>
+    </div>
+    <div class="card off" data-anim="kic-name" data-scale="0.867" style="left:1273px;top:817px;width:503px;height:145px;--d:0.48">
+      <div class="nm" id="tn5" style="left:166px;top:33px;font-size:57px"></div>
+      <div class="rl" id="tr5" style="left:166px;top:83px;font-size:20px"></div>
+    </div>
+    <div class="card off" data-anim="kic-name" data-scale="0.867" style="left:1273px;top:817px;width:503px;height:145px;--d:0.60">
+      <div class="nm" id="tn6" style="left:166px;top:33px;font-size:57px"></div>
+      <div class="rl" id="tr6" style="left:166px;top:83px;font-size:20px"></div>
     </div>
   </div>
   <script src="/hub.js"></script>
   <script src="/gfx.js"></script>
   <script src="/l3.js"></script>
   <script>
-    L3.bind([1, 2, 3].flatMap(i => [
-      { el: document.getElementById('tn' + i), key: 'l3t' + i + '_name', def: 'TALENT NAME', max: 270 },
-      { el: document.getElementById('tr' + i), key: 'l3t' + i + '_role', def: 'CASTER', max: 270 },
+    const N = [1, 2, 3, 4, 5, 6], $ = id => document.getElementById(id);
+    L3.group(Object.assign({ key: 'l3t', cards: N.map(i => $('tn' + i).closest('.card')) }, { pitch: 563.5, width: 503, mid: 961, top: 817, step: 158 }));
+    L3.bind(N.flatMap(i => [
+      { el: $('tn' + i), key: 'l3t' + i + '_name', def: i < 4 ? 'TALENT NAME' : '', max: 270 },
+      { el: $('tr' + i), key: 'l3t' + i + '_role', def: i < 4 ? 'CASTER' : '', max: 270 },
     ]));
+
   </script>
 </body>
 </html>

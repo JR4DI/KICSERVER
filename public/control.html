@@ -60,32 +60,10 @@
   .l3t button { padding: 5px 9px; }
   .l3t tr.grp td { background: rgba(255,255,255,.03); }
   /* ---- match-up card ---- */
-  .mhead-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 12px; }
-  .mtable { width: 100%; table-layout: fixed; border-collapse: collapse; }
-  .mtable th { text-align: left; font-size: 11px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); padding: 0 4px 6px; border-bottom: 1px solid var(--line); }
-  .mtable td { padding: 4px 3px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-  .mtable input, .mtable select { height: 30px; padding: 2px 6px; font-size: 12px; }
-  .mtable input[type=checkbox] { width: 16px; height: 16px; padding: 0; }
-  .mtable .team { display: flex; align-items: center; gap: 4px; }
-  .mtable .tlogo { width: 26px; height: 26px; flex: none; object-fit: contain; }
-  .mtable .team select { flex: 1; min-width: 0; }
-  .mtable .flagbox { position: relative; flex: none; width: 30px; height: 20px; border-radius: 3px; background: rgba(255,255,255,.06); }
-  .mtable .flagbox img { display: block; width: 100%; height: 100%; object-fit: contain; }
-  .mtable .flagbox select.flag { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
-  .mtable .flagbox:hover { outline: 1px solid rgb(var(--a1)); }
-  .mtable .nx { width: 100%; height: 30px; font-size: 11px; padding: 0; white-space: nowrap; }
-  .mfootbar { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .mfootbar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 10px; }
 
   /* ---- on-air page: even grid, equal cards ---- */
   .wrap { max-width: 1900px; margin: 0 auto; }
-  #sec-scenes .scenes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  @container (max-width: 620px) { #sec-scenes .scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  #sec-scenes .scene { display: flex; flex-direction: column; padding: 10px; min-width: 0; }
-  #sec-scenes .scene .badge { float: none; align-self: flex-start; margin-bottom: 6px; }
-  #sec-scenes .scene .name { font-size: 13px; line-height: 1.3; min-height: 34px; }
-  #sec-scenes .scene .meta { margin: 2px 0 8px; font-size: 11px; }
-  #sec-scenes .scene .row { margin-top: auto; flex-wrap: nowrap; gap: 4px; }
-  #sec-scenes .scene .row button { padding: 8px 4px; font-size: 12px; min-width: 0; }
   #sec-timer .timer-display { font-size: 48px; padding: 0 0 10px; }
   #sec-timer .row button, #sec-timer .timer-set button, #sec-timer input { padding-top: 7px; padding-bottom: 7px; }
 
@@ -133,17 +111,9 @@
   .mon-pgm .preview { box-shadow: 0 0 0 2px var(--live); }
   .preview .empty { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center;
     color: var(--muted); font-size: 13px; text-align: center; padding: 20px; }
-  .scene.pvw { outline: 2px dashed var(--ok); outline-offset: 3px; }
   button.pvw { flex: 0 0 auto; background: transparent; border-color: var(--ok); color: var(--ok); }
   button.pvw.on { background: var(--ok); color: #111; }
 
-  .scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
-  .scene { border: 2px solid var(--line); border-radius: 10px; padding: 14px; background: var(--panel-2); transition: border-color .15s, box-shadow .15s; }
-  .scene.live { border-color: var(--c); box-shadow: 0 0 0 1px var(--c), 0 0 20px -6px var(--c); }
-  .scene .name { font-weight: 600; font-size: 15px; }
-  .scene .meta { color: var(--muted); font-size: 12px; margin: 2px 0 12px; }
-  .scene .badge { float: right; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; background: #262c38; color: var(--muted); }
-  .scene.live .badge { background: var(--c); color: #111; }
   .row { display: flex; gap: 6px; flex-wrap: wrap; }
   button { flex: 1; border: 1px solid var(--line); background: #1d2230; color: var(--text); padding: 10px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
   button:hover { background: #262c3c; }
@@ -296,31 +266,11 @@
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
   button { transition: background .15s, filter .15s, transform .08s, border-color .15s; }
   button:active { transform: scale(.97); }
-  #sec-scenes .scene:hover { border-color: rgba(var(--a1), .55); }
-  #sec-scenes .scene.live, #sec-scenes .scene.live:hover { border-color: var(--c); animation: onair 1.8s ease-in-out infinite; }
-  @keyframes onair { 50% { box-shadow: 0 0 0 1px var(--c), 0 0 28px -2px var(--c); } }
-  .scene.live .badge { animation: blink 1.4s ease-in-out infinite; }
 
   @media (prefers-reduced-motion: reduce) {
-    .bg *, header.nav::after, .eq i, .dot.on, section, details, .scene.live, .scene.live .badge { animation: none !important; }
+    .bg *, header.nav::after, .eq i, .dot.on, section, details { animation: none !important; }
   }
 
-  /* transitions / stingers */
-  .fxbar { display: flex; align-items: stretch; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-  .fxrow { flex: 1 1 300px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-  .fxlbl { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
-  .fxbtns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
-  .fxbtns button { padding: 8px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fxbtns button b { color: rgb(var(--a1)); margin-right: 2px; }
-  .fxbtns button:disabled { opacity: .4; cursor: default; transform: none; }
-  #fxEdit { align-self: flex-end; }
-  .fxset { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 6px 16px; }
-  .fxset[hidden] { display: none; }
-  .fxline { display: flex; align-items: center; gap: 6px; font-size: 12px; }
-  .fxline > span { width: 84px; flex: none; color: var(--muted); }
-  .fxline select { flex: 1; min-width: 0; padding: 5px 8px; }
-  .fxline input[type=number] { width: 78px; flex: none; padding: 5px 8px; }
-  .fxline small { color: var(--muted); width: 40px; flex: none; }
 
   /* even containers: the timer fills its card, both rows end level */
   .wrap { max-width: 1900px; margin: 0 auto; }
@@ -333,9 +283,6 @@
   }
 
   /* scene card "⋮" menu */
-  #sec-scenes .scene { position: relative; }
-  #sec-scenes .scene .more { position: absolute; top: 6px; right: 6px; flex: none; width: 26px; height: 26px; padding: 0; font-size: 18px; line-height: 1; background: transparent; border-color: transparent; color: var(--muted); }
-  #sec-scenes .scene .more:hover { background: #262c3c; color: var(--text); }
   .smenu { position: fixed; z-index: 60; width: 232px; padding: 10px; border-radius: 10px; background: #1a1f2b; border: 1px solid #343c4d; box-shadow: 0 18px 40px rgba(0,0,0,.55); }
   .smenu[hidden] { display: none; }
   .smenu label { display: block; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
@@ -379,8 +326,7 @@
   /* ================= glass containers ================= */
   body { --panel: rgba(23, 28, 40, .52); }
   section, details { background: linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.012) 45%), var(--panel); border-color: rgba(255,255,255,.11); border-radius: 14px; }
-  #sec-scenes .scene, .side, .mcard { background: rgba(9, 12, 20, .46); border-color: rgba(255,255,255,.09); }
-  #sec-scenes .scene.live { border-color: var(--c); }
+  .side, .mcard { background: rgba(9, 12, 20, .46); border-color: rgba(255,255,255,.09); }
   input, select { background: rgba(6, 8, 14, .6); border-color: rgba(255,255,255,.1); }
   select option { background: #141925; }
   button { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); }
@@ -393,7 +339,6 @@
   .mtabs button.on { background: var(--accent); }
   button.pvw { background: transparent; border-color: var(--ok); }
   button.pvw.on { background: var(--ok); }
-  #sec-scenes .scene .more { background: transparent; border-color: transparent; }
   header.nav { background: rgba(11, 13, 19, .78); }
 
   /* ================= navbar: one tidy bar, two rows when narrow ================= */
@@ -427,14 +372,6 @@
   @media (max-width: 620px) { header.nav { grid-template-columns: 1fr; grid-template-areas: 'brand' 'tools'; } }
 
   /* ================= pages inside the match-ups card ================= */
-  .subtabs { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); margin-bottom: 14px; }
-  .subtabs { display: inline-flex; margin-bottom: 8px; }
-  .subtabs button { height: 28px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12px; }
-  .subtabs button.on { background: rgba(255,255,255,.12); color: #fff; }
-  .cphead { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
-  .cphead h2 { margin: 0 auto 0 0; }
-  .cphead button { flex: none; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; border-radius: 7px; }
-  .cpcount { font-size: 11px; color: var(--muted); margin-right: 4px; }
   .cpage { display: none; }
   .cpage.on { display: block; min-width: 0; }
   #sec-matchups { container-type: inline-size; }
@@ -449,13 +386,12 @@
   .dhead { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); }
   .dhead h3 { margin: 0; font-size: 14px; letter-spacing: 2px; text-transform: uppercase; }
   .dhead .x { flex: none; width: 30px; height: 30px; padding: 0; }
-  .dialog .dnav button, .dialog .fxset button, .dialog .lbtns button, .dialog .addr button { flex: none; }
+  .dialog .dnav button, .dialog .lbtns button, .dialog .addr button { flex: none; }
   .dbody { flex: 1; min-height: 0; display: grid; grid-template-columns: 180px 1fr; }
   .dnav { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-right: 1px solid var(--line); }
   .dnav button { text-align: left; padding: 9px 12px; border: 0; background: transparent; color: var(--muted); }
   .dnav button.on { background: rgba(var(--a1), .24); color: #fff; }
   .dpane { overflow: auto; padding: 16px 18px; min-width: 0; }
-  .dpane .fxset { margin: 0; border: 0; padding: 0; grid-template-columns: 1fr; gap: 8px; }
   .dpane .api { font-family: inherit; }
   .dpane .api h4 { margin: 16px 0 4px; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
   .dpane .api h4:first-child { margin-top: 0; }
@@ -465,6 +401,12 @@
   .dpane .api .lname small { font-size: 11px; color: var(--muted); }
   .dpane .api .lbtns { display: flex; gap: 4px; flex: none; padding: 0; border: 0; }
   .dpane .api .lbtns button { min-width: 68px; padding: 6px 10px; font-size: 11px; }
+  .baseurl { margin: 8px 0 18px; }
+  .baseurl .lrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; margin-bottom: 5px; border: 1px solid rgba(var(--a1), .45); border-radius: 9px; background: rgba(var(--a1), .1); }
+  .baseurl .lname { min-width: 0; }
+  .baseurl .lname b { display: block; font-size: 11px; font-weight: 600; color: var(--muted); }
+  .baseurl .lname code { font: 700 15px/1.5 ui-monospace, Consolas, monospace; color: #fff; overflow-wrap: anywhere; user-select: all; }
+  .baseurl .lbtns button { min-width: 78px; padding: 7px 12px; font-size: 12px; }
   .addr { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
   .addr button { padding: 6px 12px; font-size: 12px; }
   .addr button.on { background: rgba(var(--a1), .3); border-color: rgb(var(--a1)); }
@@ -476,10 +418,6 @@
 
   /* ================= lower thirds page ================= */
   #sec-l3.cpage.on { max-height: 560px; overflow: auto; padding-right: 6px; }
-  .subtabs { display: flex; gap: 18px; padding: 0; margin: 0 0 12px; border: 0; border-bottom: 1px solid rgba(255,255,255,.09); border-radius: 0; background: none; }
-  .subtabs button { flex: none; height: 30px; padding: 0 2px; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: inset 0 -2px 0 transparent; }
-  .subtabs button:hover { background: none; color: var(--text); }
-  .subtabs button.on { background: none; color: #fff; box-shadow: inset 0 -2px 0 rgb(var(--a1)); }
   .l3title { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; }
   .l3title ~ .l3title { margin-top: 16px; }
   .l3title b { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
@@ -511,7 +449,7 @@
   iframe { color-scheme: normal; }
 
   /* ================= dashboard: fits the window, two independent columns ================= */
-  @media (min-width: 1201px) and (min-height: 680px) {
+  @media (min-width: 1201px) and (min-height: 720px) {
     html, body { height: 100%; overflow: hidden; }
     body { display: flex; flex-direction: column; padding-bottom: 0; }
     header.nav { flex: none; }
@@ -535,68 +473,376 @@
     .tpair label, #sec-timer .timer-set label { margin-bottom: 2px; }
     #sec-timer .timer-set input, #sec-timer .timer-set button { height: 30px; }
 
-    /* compact scene cards */
-    #sec-scenes .scene { padding: 9px 10px; gap: 6px; min-height: 0; }
-    #sec-scenes .scene .meta { display: none; }
-    #sec-scenes .scene .name { min-height: 0; }
-    #sec-scenes .scene .row button { padding-top: 6px; padding-bottom: 6px; }
-    #sec-scenes .scene .more { top: 5px; right: 5px; }
-    #sec-scenes h2 { margin-bottom: 8px; }
-    #sec-scenes h2 + .scenes + h2 { margin-top: 12px !important; }
   }
 
-  /* ================= vMix-style switcher between the two monitors ================= */
-  #sec-monitors .monitors { grid-template-columns: minmax(0, 1fr) 104px minmax(0, 1fr); gap: 10px; align-items: start; }
-  .monitors .fxbar { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 4px; margin: 38px 0 0; min-width: 0; }
-  .monitors .fxbar > button { flex: none; height: 28px; padding: 0 4px; font-size: 12px; white-space: nowrap; }
-  .monitors .fxbar #pvwTake { height: 32px; font-weight: 800; letter-spacing: .5px; }
-  .monitors .fxbar #fxEdit { align-self: stretch; font-size: 11px; }
-  .monitors .fxbtns { display: flex; flex-direction: column; gap: 4px; }
-  .monitors .fxbtns button { flex: none; height: 28px; padding: 0 4px; font-size: 12px; }
-  .monitors .fxbar .fxlbl { text-align: center; margin-top: 2px; }
-  .monitors .fxbtns.stingers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
-  .monitors .fxbtns.stingers button { padding: 0; }
-  .monitors .fxbtns.stingers button b { margin: 0; }
-  .monitors .fxbtns.stingers button span { display: none; }
+  /* ================= the two monitors ================= */
+  #sec-monitors .monitors { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
   @container (max-width: 820px) {
     #sec-monitors .monitors { grid-template-columns: minmax(0, 1fr); }
-    .monitors .fxbar { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; margin: 2px 0; }
-    .monitors .fxbar > button, .monitors .fxbar #fxEdit { align-self: center; padding: 0 12px; }
-    .monitors .fxbtns { flex-direction: row; }
-    .monitors .fxbtns button { padding: 0 10px; }
-    .monitors .fxbtns.stingers { width: 130px; }
   }
 
-  .monitors .l3pads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
-  .monitors .l3pads button { height: 26px; padding: 0; font-size: 12px; font-weight: 800; }
-  .monitors .l3pads button.on { background: var(--ok); border-color: var(--ok); color: #04130a; }
-  .monitors .fxbar { gap: 3px; }
-  .monitors .fxbar > button, .monitors .fxbtns button { height: 26px; }
-  .monitors .fxbar #pvwTake { height: 30px; }
-  .monitors .fxbtns { gap: 3px; }
-  @container (max-width: 820px) { .monitors .l3pads { width: 130px; } }
 
-  .monitors .split { display: flex; gap: 1px; }
-  .monitors .split .go { flex: 1; min-width: 0; border-radius: 6px 0 0 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .monitors .split .dd { flex: none; width: 24px; padding: 0; border-radius: 0 6px 6px 0; }
-  .monitors .fxbtns.stingers, .monitors .l3pads { margin-top: 5px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.1); }
-  .monitors .fxbtns.stingers button { height: 26px; font-size: 11px; font-weight: 700; }
-  .fxmenu { position: fixed; z-index: 60; width: 170px; max-height: calc(100vh - 16px); overflow: auto; padding: 5px; border-radius: 8px; background: #1a1f2b; border: 1px solid #343c4d; box-shadow: 0 18px 40px rgba(0,0,0,.55); display: flex; flex-direction: column; gap: 1px; }
-  .fxmenu[hidden] { display: none; }
-  .fxmenu button { flex: none; text-align: left; padding: 6px 10px; font-size: 12px; border: 0; background: transparent; }
-  .fxmenu button:hover:not(:disabled) { background: rgba(255,255,255,.1); }
-  .fxmenu button.on { background: rgba(var(--a1), .3); }
-  .fxmenu button:disabled { opacity: .4; cursor: default; }
-  .fxmenu hr { width: 100%; border: 0; border-top: 1px solid rgba(255,255,255,.1); margin: 3px 0; }
-  @container (max-width: 820px) {
-    .monitors .split .go { min-width: 58px; }
-    .monitors .fxbtns.stingers, .monitors .l3pads { margin: 0; padding: 0; border: 0; }
+  .outs { display: flex; flex: none; gap: 2px; }
+  .outs button { flex: none; height: 24px; padding: 0 7px; font-size: 11px; }
+  .outs button.on { background: var(--live); border-color: var(--live); color: #fff; }
+  .smenu-links { flex-wrap: wrap; }
+  .smenu-links button { flex: 1 1 40%; }
+  .smenu-links button { flex-basis: 0; }
+  .outs button.air::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--live); vertical-align: 1px; }
+  .outs button.on.air::before { background: #fff; }
+  #pvwOuts button.on { background: var(--ok); border-color: var(--ok); color: #04130a; }
+  #sec-timer .tpair { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  @media (max-width: 560px) { #sec-timer .tpair { grid-template-columns: minmax(0, 1fr); } }
+  #pgmOuts button { display: inline-flex; align-items: center; gap: 4px; }
+  #pgmOuts button svg { flex: none; width: 11px; height: 11px; opacity: .7; }
+  #pgmOuts button.copied { background: var(--ok); border-color: var(--ok); color: #04130a; }
+  #pvwOuts button.on.air::before { background: var(--live); }
+
+  /* ================= layout: scene list | big monitors, timer + match-ups below ================= */
+  body { --panel: rgba(18, 22, 31, .88); }
+  section, details { background: var(--panel); }
+  .wrap { max-width: 2560px; }
+  #sec-scenes { display: flex; flex-direction: column; gap: 10px; }
+  .sfind { position: relative; flex: none; }
+  .sfind svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  .sfind input { height: 36px; padding: 0 10px 0 34px; border-radius: 8px; }
+  .slist { flex: 1; min-height: 0; overflow: auto; margin-right: -8px; padding-right: 8px; scrollbar-gutter: stable; }
+  .slist .hint { padding: 10px 4px; overflow-wrap: anywhere; }
+  .sgroup { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 4px; border: 0; border-radius: 0; background: #14181f; color: #c5ccdb; font-size: 12px; text-align: left; }
+  .sgroup:hover { background: #1b202a; }
+  .sgroup:active { transform: none; }
+  .srow + .sgroup, .sgroup + .sgroup { margin-top: 8px; }
+  .sgroup .arr { width: 7px; height: 7px; margin: 0 3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); opacity: .6; }
+  .sgroup.shut .arr { transform: rotate(-45deg); }
+  .sgroup i { font-style: normal; font-weight: 500; color: var(--muted); }
+  .sgroup em { margin-left: auto; font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .5px; color: #ff8fa3; }
+  .srow { display: grid; grid-template-columns: minmax(0, 1fr) 58px 50px 24px; align-items: center; gap: 4px; height: 42px; padding: 0 4px 0 0; margin-bottom: 3px; border-radius: 8px; border: 1px solid transparent; background: rgba(255,255,255,.035); }
+  .srow:hover { background: rgba(255,255,255,.075); }
+  .srow button { flex: none; height: 28px; padding: 0; font-size: 11px; }
+  .srow .pick { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 6px 0 12px; border: 0; background: none; font-size: 13px; text-align: left; }
+  .srow .pick:active { transform: none; }
+  .srow .pick span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.2; }
+  .srow .pick small { flex: none; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,.12); font-size: 10px; }
+  .srow .more { border: 0; background: none; color: var(--muted); font-size: 17px; line-height: 1; }
+  .srow .more:hover { background: rgba(255,255,255,.12); color: var(--text); }
+  .srow .pv { border-color: rgba(34,197,94,.55); background: none; color: #4ade80; }
+  .srow .pv:hover { background: rgba(34,197,94,.18); }
+  .srow.pvw .pv { background: var(--ok); border-color: var(--ok); color: #04130a; }
+  .srow .air:hover { background: rgb(var(--a1)); border-color: transparent; color: #0b0d13; }
+  .srow.pvw { border-color: var(--ok); background: rgba(34,197,94,.12); }
+  .srow.live { background: rgba(225,29,72,.2); }
+  .srow.live:not(.pvw) { border-color: rgba(225,29,72,.6); }
+  .srow.live .air, .srow.live .air:hover { background: var(--live); border-color: transparent; color: #fff; }
+  button:focus-visible, a:focus-visible { outline: 2px solid rgb(var(--a1)); outline-offset: 1px; }
+  @container (max-width: 560px) { #sec-timer .seg button { padding: 0 1px; font-size: 11px; letter-spacing: -.2px; } }
+  .preview .empty > div { line-height: 1.6; }
+  #l3Slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 8px; align-items: start; }
+  #l3Slots .l3block { margin: 0; }
+
+  @media (max-width: 1200px) { #sec-scenes .slist { max-height: 420px; } .col-left, .col-right { min-width: 0; } }
+  @media (min-width: 1201px) {
+    body[data-pg="live"] main { display: grid; grid-template-columns: clamp(280px, 17.5vw, 350px) minmax(0, .72fr) minmax(0, 1fr); grid-template-rows: auto minmax(330px, 1fr); grid-template-areas: 'list mon mon' 'list timer match'; gap: 12px; align-items: stretch; }
+    body[data-pg="live"] .col-left, body[data-pg="live"] .col-right { display: contents; }
+    body[data-pg="live"] main section { padding: 12px; }
+    body[data-pg="live"] #sec-scenes { grid-area: list; overflow: hidden; min-height: 0; }
+    body[data-pg="live"] #sec-monitors { grid-area: mon; }
+    body[data-pg="live"] #sec-timer { grid-area: timer; min-height: 0; overflow: auto; }
+    body[data-pg="live"] #sec-matchups { grid-area: match; }
+    #sec-timer .tface { flex: 1; }
+    #sec-timer { container-type: inline-size; }
   }
-  .mtable input.tri { width: 100%; text-align: center; text-transform: uppercase; font-weight: 700; }
+  @media (min-width: 1201px) and (min-height: 720px) {
+    .wrap { padding: 12px; }
+    /* as wide as the window allows while the row below keeps the height it needs */
+    #sec-monitors .monitors { max-width: calc((100vh - 495px) * 3.5556 + 14px); }
+  }
+  @media (min-width: 1201px) { .cphead { margin-bottom: 6px; } .mhead-row { margin-bottom: 8px; } body[data-pg="live"] #sec-matchups .mfootbar { padding-top: 4px; margin-top: auto; } }
+  #pvwTake { flex: none; height: 30px; padding: 0 18px; font-size: 12px; font-weight: 800; letter-spacing: .5px; }
+
+  /* wide screens: medium monitors with the timer beside them, match-ups across the full width below */
+  @media (min-width: 1700px) and (min-height: 720px) {
+    body[data-pg="live"] main { grid-template-columns: clamp(280px, 17.5vw, 350px) minmax(0, 66vw) minmax(330px, 1fr); grid-template-areas: 'list mon timer' 'list match match'; }
+    #sec-timer .tpair { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    #sec-timer .timer-set { grid-template-columns: 1fr 1fr 92px; }
+    #sec-timer .tmain button { padding: 0 4px; font-size: 12px; letter-spacing: .5px; }
+  }
+  /* upper third editor */
+  .u3load, .u3tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .u3load span { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+  #sec-l3 .u3load button, #sec-l3 .u3tools button { flex: none; height: 28px; padding: 0 10px; font-size: 12px; }
+  .u3row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: center; margin: 10px 0; }
+  .u3row > i { font-style: normal; font-weight: 800; font-size: 12px; color: var(--muted); }
+  .u3side { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+  .u3team { display: flex; flex: 1 1 170px; gap: 8px; align-items: center; min-width: 0; }
+  .u3team img { width: 34px; height: 34px; flex: none; object-fit: contain; }
+  #sec-l3 .u3team select { flex: 1; min-width: 0; height: 36px; }
+  .u3num { display: flex; flex: none; gap: 4px; }
+  #sec-l3 .u3num button { flex: none; width: 36px; height: 36px; padding: 0; font-size: 18px; font-weight: 700; }
+  #sec-l3 .u3num input { width: 48px; height: 36px; padding: 0; text-align: center; font-size: 18px; font-weight: 800; box-sizing: border-box; }
+  /* tomorrow matches, prize pool, technical pause */
+  #sec-full .fullpane[hidden] { display: none; }
+  #sec-full .l3act button { flex: none; width: 62px; height: 26px; padding: 0; font-size: 11px; font-weight: 700; }
+  #sec-full .l3act .l3show { background: rgba(var(--a1), .28); border-color: rgba(var(--a1), .6); }
+  .pzhead { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .pzgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .pzcell > input { width: 100%; box-sizing: border-box; margin-top: 5px; }
+  #sec-full .fld input { width: 100%; box-sizing: border-box; }
+  .tprow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .tprow > span { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-left: 6px; }
+  .tpclock { min-width: 78px; font-size: 24px; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .tprun .tpclock { color: #fbf265; }
+  #sec-l3 .tprow button { flex: none; height: 32px; padding: 0 12px; font-size: 12px; font-weight: 700; }
+  #sec-l3 .tprow > .l3show { width: 70px; background: rgba(var(--a1), .28); border-color: rgba(var(--a1), .6); }
+  #sec-l3 .tprow input { flex: 1 1 150px; min-width: 0; height: 32px; box-sizing: border-box; padding: 0 9px; font-size: 12px; }
+  #sec-l3 .tprow .tptime { flex: 0 0 68px; text-align: center; }
+  .tpdir { display: flex; gap: 4px; }
+  #sec-l3 .tpdir button.on { background: rgba(255,255,255,.16); color: #fff; }
+  /* editor tabs (Match-ups, Lower thirds, ...) */
+  .cptabs { flex: none; display: flex; flex-wrap: wrap; gap: 0 22px; margin: -4px 0 12px; border-bottom: 1px solid rgba(255,255,255,.09); }
+  #sec-matchups .cptabs button { flex: none; height: 34px; padding: 0 2px; border: 0; border-radius: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 700; white-space: nowrap; box-shadow: inset 0 -2px 0 transparent; }
+  #sec-matchups .cptabs button:hover { color: var(--text); }
+  #sec-matchups .cptabs button.on { color: #fff; box-shadow: inset 0 -2px 0 rgb(var(--a1)); }
+  @container (max-width: 640px) { .cptabs { gap: 0 14px; } #sec-matchups .cptabs button { font-size: 12px; } }
+  #sec-matchups .cptabs button:focus-visible { outline: 0; color: #fff; background: rgba(255,255,255,.07); border-radius: 6px 6px 0 0; }
+
+  /* ================= match cards ================= */
+  .mhead-row { flex: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0; margin-bottom: 10px; border: 1px solid rgba(255,255,255,.09); border-radius: 10px; background: rgba(255,255,255,.035); overflow: hidden; }
+  .mhead-row .fld { gap: 0; padding: 6px 12px 5px; border-left: 1px solid rgba(255,255,255,.08); transition: background .15s; }
+  .mhead-row .fld:first-child { border-left: 0; }
+  .mhead-row .fld:focus-within { background: rgba(var(--a1), .14); }
+  .mhead-row .fld > span { font-size: 10px; letter-spacing: .6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sec-matchups .mhead-row input { width: 100%; height: 24px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; outline: 0; font-size: 14px; font-weight: 700; color: #fff; }
+
+  .mlist { --cols: 34px 188px minmax(0, 1fr) 78px minmax(0, 1fr) 82px 20px; flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .mlist.short { --cols: 34px 62px minmax(0, 1fr) 48px minmax(0, 1fr) 20px; }
+  #tvcRows, #kwsRows { flex: 1; display: flex; }
+  .mlabels, .mcard { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 8px; padding: 0 10px; border: 1px solid transparent; }
+  .mlabels { flex: none; margin-bottom: -2px; }
+  .mlabels span { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; text-align: center; color: var(--muted); }
+  .mcard { position: relative; flex: 1 0 auto; min-height: 46px; max-height: 66px; border-color: rgba(255,255,255,.08); border-radius: 11px;
+    background: linear-gradient(90deg, rgba(255,255,255,.025), rgba(255,255,255,.075) 50%, rgba(255,255,255,.025)); transition: border-color .15s, background .15s, opacity .15s; }
+  .mcard[hidden], .l3row[hidden], .u3load button[hidden] { display: none !important; }
+  .mcard.fresh { animation: fresh 1.2s ease; }
+  @keyframes fresh { from { border-color: rgb(var(--a1)); background-color: rgba(var(--a1), .35); } }
+  .mcard:hover { border-color: rgba(255,255,255,.2); }
+  .mcard.off { opacity: .42; }
+  .mcard.next { border-color: color-mix(in srgb, var(--hot) 65%, transparent); background: linear-gradient(90deg, color-mix(in srgb, var(--hot) 20%, transparent), rgba(255,255,255,.07) 45%, rgba(255,255,255,.025)); box-shadow: 0 0 18px color-mix(in srgb, var(--hot) 14%, transparent); }
+
+  /* fields inside a card stay quiet until you point at them */
+  #sec-matchups :where(.mcard) input:where(:not(.sw)), #sec-matchups .mcard .mteam > select { height: 32px; min-width: 0; width: 100%; padding: 0 6px; border: 1px solid transparent; border-radius: 7px; background-color: transparent; font-size: 13px; color: var(--text); }
+  #sec-matchups :where(.mcard) input:where(:not(.sw)):hover, #sec-matchups .mcard .mteam > select:hover { border-color: rgba(255,255,255,.2); background-color: rgba(0,0,0,.25); }
+  #sec-matchups :where(.mcard) input:where(:not(.sw)):focus, #sec-matchups .mcard .mteam > select:focus { border-color: rgb(var(--a1)); background-color: rgba(0,0,0,.4); outline: 0; }
+  #sec-matchups .mcard .mname { font-size: 12px; font-weight: 600; color: #b9c1d2; }
+  #sec-matchups .mcard .mtime { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; background-color: rgba(255,255,255,.06); }
+  .mteam { display: flex; align-items: center; gap: 9px; min-width: 0; transition: opacity .15s; }
+  .mcard .mteam.lost { opacity: .5; }
+  .mteam .tlogo { flex: none; width: 38px; height: 38px; object-fit: contain; filter: drop-shadow(0 2px 5px rgba(0,0,0,.5)); }
+  #sec-matchups .mcard .mteam > select { flex: 1; appearance: none; font-size: 14px; font-weight: 700; color: #fff; text-overflow: ellipsis; cursor: pointer; }
+  #sec-matchups .mcard .mteam.a > select { text-align: right; text-align-last: right; }
+  .mteam > select option { font-weight: 400; background: #12151d; color: #fff; }
+  .mteam .flagbox { position: relative; flex: none; width: 30px; height: 20px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.06); }
+  .mteam .flagbox img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .mteam .flagbox select.flag { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
+  .mteam .flagbox:hover, .mteam .flagbox:focus-within { box-shadow: 0 0 0 2px rgb(var(--a1)); }
+  #sec-matchups .mcard input.tri { flex: none; width: 58px; padding: 0 2px; height: 28px; text-align: center; text-transform: uppercase; font-size: 12px; font-weight: 800; letter-spacing: .4px; background-color: rgba(255,255,255,.08); }
+  #sec-matchups .mcard .mscore { height: 36px; padding: 0; text-align: center; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; color: #fff; background-color: rgba(0,0,0,.38); border-color: rgba(255,255,255,.1); }
+  .mscore::placeholder { color: #7f889c; font-size: 13px; letter-spacing: 1px; opacity: 1; }
+  .mvs { text-align: center; font-size: 13px; font-weight: 800; letter-spacing: 1px; color: #7f889c; }
+  .mcard.next .mscore::placeholder { color: var(--hot); }
+  #sec-matchups .mcard .nx { width: 100%; height: 30px; padding: 0; border-radius: 99px; border: 1px solid rgba(255,255,255,.12); background: none; color: var(--muted); font-size: 11px; font-weight: 700; white-space: nowrap; }
+  #sec-matchups .mcard .nx:hover { color: #fff; border-color: rgba(255,255,255,.35); }
+  #sec-matchups .mcard.next .nx { color: #fff; border-color: var(--hot); background: color-mix(in srgb, var(--hot) 24%, transparent); }
+  /* on / off switch */
+  #sec-matchups .mcard .sw { appearance: none; position: relative; width: 30px; height: 17px; margin: 0; padding: 0; border: 0; border-radius: 99px; background: rgba(255,255,255,.18); cursor: pointer; transition: background .15s; }
+  .mcard .sw::after { content: ''; position: absolute; left: 2px; top: 2px; width: 13px; height: 13px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  #sec-matchups .mcard .sw:checked { background: #22c55e; }
+  .mcard .sw:checked::after { transform: translateX(13px); }
+  .mcard .sw:focus-visible { outline: 2px solid rgb(var(--a1)); outline-offset: 2px; }
+  #sec-matchups .mfootbar button:not(.madd) { height: 28px; padding: 0 10px; background: none; border-color: transparent; color: var(--muted); font-size: 12px; }
+  /* add / remove a row */
+  #sec-matchups .madd { flex: none; width: auto; height: 28px; padding: 0 14px; border: 1px dashed rgba(255,255,255,.25); border-radius: 8px; background: none; color: #cdd4e2; font-size: 12px; font-weight: 700; }
+  #sec-matchups .madd:not(:disabled):hover { border-color: rgb(var(--a1)); background: rgba(var(--a1), .16); color: #fff; }
+  #sec-matchups .madd:disabled { opacity: .4; cursor: default; }
+  body[data-pg="live"] #sec-matchups .mfootbar:has(> .madd) { position: sticky; bottom: 0; z-index: 2; padding: 7px 0 2px; background: #0d101a; }
+  .mlist.many .mcard { min-height: 42px; }
+  .minfo { flex: none; margin-right: auto; font-size: 11px; color: var(--muted); }
+  #sec-matchups .mdel { flex: none; width: 20px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 11px; opacity: .55; }
+  #sec-matchups .mdel:hover, #sec-matchups .mdel:focus-visible { opacity: 1; background: rgba(225,29,72,.3); color: #fff; }
+  .mlist.one .mdel, .l3block:not(.more) .mdel { display: none; }
+  .l3block > .madd { margin-top: 6px; }
+  .l3block.more .l3row { grid-template-columns: 20px minmax(0, 1.3fr) minmax(0, 1fr) 84px 20px; }
+  #sec-matchups .mfootbar button:not(.madd):hover { color: #fff; border-color: rgba(255,255,255,.2); }
+  @container (max-width: 900px) {
+    .mlist { --cols: 30px 94px minmax(0, 1fr) 42px minmax(0, 1fr) 30px 16px; gap: 5px; }
+    .mlist.short { --cols: 30px 52px minmax(0, 1fr) 30px minmax(0, 1fr) 16px; }
+    .mlabels, .mcard { gap: 5px; padding: 0 7px; }
+    .mcard { min-height: 38px; }
+    .mteam { gap: 4px; }
+    .mteam .tlogo { width: 25px; height: 25px; }
+    .mteam .flagbox { width: 22px; height: 15px; }
+    #sec-matchups .mcard input.tri { width: 40px; font-size: 11px; letter-spacing: 0; }
+    #sec-matchups :where(.mcard) input:where(:not(.sw)), #sec-matchups .mcard .mteam > select { padding: 0 3px; }
+    #sec-matchups .mcard .mteam > select { font-size: 12px; }
+    #sec-matchups .mcard .mname { font-size: 10.5px; }
+    #sec-matchups .mcard .mscore { height: 30px; font-size: 15px; }
+    #sec-matchups .mcard .nx { font-size: 0; } #sec-matchups .mcard .nx::first-letter { font-size: 14px; }
+    .mhead-row { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); } .mhead-row .fld { padding: 5px 8px; }
+  }
+  .mwhen { display: grid; grid-template-columns: minmax(0, 1fr) 62px; gap: 8px; align-items: center; min-width: 0; }
+
+  /* ================= one look for every editor tab ================= */
+  #sec-matchups .l3block, #sec-matchups .pzcell, .pztotal { border: 1px solid rgba(255,255,255,.08); border-radius: 11px; background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025)); }
+  #sec-matchups .l3block { padding: 0 12px 11px; transition: border-color .15s, box-shadow .15s; }
+  #sec-matchups .l3block:hover { border-color: rgba(255,255,255,.15); }
+  .l3block > .l3bhead { margin: 0 -12px 9px; padding: 7px 8px 7px 12px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .l3bhead b { display: flex; align-items: center; gap: 8px; margin-right: auto; font-size: 13px; font-weight: 700; letter-spacing: .2px; }
+  .l3bhead b small { padding: 1px 6px; border-radius: 4px; background: rgba(var(--a1), .22); color: #cfe0ff; font-size: 10px; letter-spacing: .8px; }
+  /* on air: red frame and badge */
+  .l3act::before { content: 'ON AIR'; display: none; align-self: center; margin-right: 6px; padding: 2px 7px; border-radius: 4px; background: var(--live); color: #fff; font-size: 10px; font-weight: 800; letter-spacing: .8px; }
+  .l3act.live::before { display: block; }
+  #sec-matchups .l3block:has(.l3act.live:not([data-mode])), body[data-mode="kic"] #sec-matchups .l3block:has(.l3act.live[data-mode="kic"]), body[data-mode="kws"] #sec-matchups .l3block:has(.l3act.live[data-mode="kws"]) { border-color: rgba(225,29,72,.75); box-shadow: 0 0 18px rgba(225,29,72,.16); }
+  #sec-matchups .l3act button { width: 64px; height: 27px; border-radius: 7px; font-size: 11px; font-weight: 700; }
+  #sec-matchups .l3act .l3show { background: rgb(var(--a1)); border-color: transparent; color: #fff; }
+  #sec-matchups .l3act .l3show:hover { filter: brightness(1.12); }
+  #sec-matchups .l3act button:not(.l3show) { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.12); color: #b9c1d2; }
+  #sec-matchups .l3act.live button:not(.l3show) { background: rgba(225,29,72,.85); border-color: transparent; color: #fff; }
+
+  /* text boxes */
+  #sec-matchups :is(.l3row, .l3hl, .l3t, .tprow, .pzcell, .u3team) :is(input, select) { border: 1px solid rgba(255,255,255,.08); border-radius: 7px; background-color: rgba(0,0,0,.28); color: #fff; transition: border-color .15s, background .15s; }
+  #sec-matchups :is(.l3row, .l3hl, .l3t, .tprow, .pzcell, .u3team) :is(input, select):hover { border-color: rgba(255,255,255,.2); }
+  #sec-matchups :is(.l3row, .l3hl, .l3t, .tprow, .pzcell, .u3team) :is(input, select):focus { border-color: rgb(var(--a1)); outline: 0; box-shadow: 0 0 0 2px rgba(var(--a1), .22); }
+  #sec-matchups :is(.l3row, .l3t td:nth-child(2), .l3hl .l3field:first-child) input:first-of-type { font-weight: 700; }
+
+  /* lower thirds */
+  .l3title b, #sec-l3 .l3h { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #cdd4e2; }
+  #sec-l3 .l3h small { text-transform: none; letter-spacing: 0; }
+  .l3title { margin-bottom: 7px; } .l3title ~ .l3title { margin-top: 13px; }
+  #l3Slots, #l3Slots .l3block { align-items: stretch; }
+  .l3row { grid-template-columns: 20px minmax(0, 1.3fr) minmax(0, 1fr) 84px; margin-top: 5px; }
+  .l3row i { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.08); font-size: 10px; font-weight: 700; color: #b9c1d2; }
+  #sec-l3 .l3row select { color: var(--muted); background-color: transparent; }
+  #sec-l3 .l3block .l3field span { letter-spacing: .6px; }
+  #l3Head .l3block { margin-bottom: 0; }
+
+  /* upper thirds: scoreboard + pause clock */
+  #u3Edit { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+  #sec-matchups #u3Edit .l3block { min-width: 0; margin: 0; }
+  #u3Edit .u3score { flex: 1.7 1 560px; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-content: start; }
+  .u3score > .l3bhead, .u3score > .u3row { grid-column: 1 / -1; }
+  .u3score > .u3row { order: 1; } .u3score > .u3load { order: 2; } .u3score > .u3tools { order: 3; justify-content: flex-end; flex-wrap: nowrap; }
+  .u3row { gap: 10px; margin: 4px 0 13px; }
+  .u3row > i { padding: 0 4px; font-size: 13px; letter-spacing: 1px; color: #7f889c; }
+  .u3side { flex-wrap: nowrap; gap: 14px; }
+  .u3side.b, .u3side.a .u3team { flex-direction: row-reverse; }
+  .u3team { flex: 1 1 0; gap: 10px; }
+  .u3side.b .u3team { flex-direction: row; }
+  .u3team img { width: 50px; height: 50px; filter: drop-shadow(0 2px 6px rgba(0,0,0,.5)); }
+  #sec-l3 .u3team select { height: 42px; appearance: none; padding: 0 12px; font-size: 15px; font-weight: 700; text-overflow: ellipsis; cursor: pointer; }
+  .u3side.a .u3team select { text-align: right; text-align-last: right; }
+  .u3num { gap: 0; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; background: rgba(0,0,0,.38); overflow: hidden; }
+  #sec-l3 .u3num button { width: 34px; height: 50px; border: 0; border-radius: 0; background: none; color: #b9c1d2; }
+  #sec-l3 .u3num button:hover { background: rgba(var(--a1), .3); color: #fff; }
+  #sec-l3 .u3num input { width: 46px; height: 50px; border: 0; background: none; color: #fff; font-size: 27px; outline: 0; }
+  #sec-l3 :is(.u3load, .u3tools) button { height: 27px; padding: 0 11px; border-radius: 99px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #cdd4e2; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  #sec-l3 :is(.u3load, .u3tools) button:hover { border-color: rgb(var(--a1)); background: rgba(var(--a1), .2); color: #fff; }
+  #u3Edit .u3pause { flex: 1 1 380px; }
+  .tprow { gap: 8px; }
+  .tprow > span { margin: 0; }
+  .tpclock { flex: 1 1 130px; padding: 2px 0; border-radius: 9px; background: rgba(0,0,0,.38); text-align: center; font-size: 33px; line-height: 46px; letter-spacing: 1px; }
+  .tprun .tpclock { box-shadow: inset 0 0 0 1px rgba(251,242,101,.4); }
+  #sec-l3 .tprow > button { height: 50px; border-radius: 9px; padding: 0 16px; }
+  #sec-l3 .tprow > .l3show { width: 92px; background: #16a34a; border-color: transparent; color: #fff; }
+  #sec-l3 .tprun .tprow > .l3show { background: #d97706; }
+  .tpdir { gap: 0; margin-left: auto; padding: 2px; border-radius: 8px; background: rgba(0,0,0,.3); }
+  #sec-l3 .tpdir button { height: 28px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 11px; }
+  #sec-l3 .tprow > input:last-child { flex: 1 1 100%; }
+  .tprow > span { order: 1; } .tprow .tptime { order: 1; } .tpdir { order: 1; } .tprow > input:last-child { order: 2; }
+
+  /* tomorrow matches + prize pool */
+  body[data-pg="live"] #sec-matchups #sec-full.on { display: flex; flex-direction: column; }
+  #sec-full .fullpane:not([hidden]) { flex: 1; display: flex; flex-direction: column; }
+  #sec-full .l3bhead { flex: none; margin-bottom: 9px; }
+  #tmRows, .pzedit { flex: 1; display: flex; flex-direction: column; }
+  .pzedit .mfootbar { margin-top: auto; }
+  .pzhead { gap: 10px; }
+  .pzhead .fld { padding: 8px 14px; border: 1px solid rgba(255,255,255,.08); border-radius: 11px; background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025)); }
+  #sec-matchups .pzhead .fld input { height: 34px; padding: 0; border: 0; background: none; outline: 0; box-shadow: none; font-size: 21px; font-weight: 800; color: #fff; }
+  .pzhead .fld:focus-within, #sec-matchups .pzcell:focus-within { border-color: rgb(var(--a1)); }
+  #sec-matchups .pzhead .fld:last-child input, #sec-matchups .pzcell:first-child .fld input { color: #f6dc98; }
+  #sec-matchups .pzcell { padding: 9px 11px 11px; }
+  #sec-matchups .pzcell .fld > span { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  #sec-matchups .pzcell .fld input { height: 36px; padding: 0 9px; font-size: 18px; font-weight: 800; }
+  #sec-matchups .pzcell > input { height: 30px; padding: 0 9px; font-size: 12px; color: #cdd4e2; }
+
+  /* saved names */
+  #sec-l3 .l3t thead { display: none; }
+  #sec-l3 .l3t, #sec-l3 .l3t tbody { display: block; }
+  #sec-l3 .l3t tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 7px; }
+  #sec-l3 #l3Heads tbody { grid-template-columns: minmax(0, 1fr); }
+  #sec-l3 .l3t tr { display: flex; align-items: center; gap: 7px; padding: 6px 8px 6px 10px; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.025)); }
+  #sec-l3 .l3t tr:hover { border-color: rgba(255,255,255,.18); }
+  #sec-l3 .l3t td { padding: 0; border: 0; }
+  #sec-l3 .l3t td:first-child { flex: 0 0 20px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  #sec-l3 .l3t td:nth-child(2), #sec-l3 .l3t td:nth-child(3) { flex: 1 1 0; min-width: 0; }
+  #sec-l3 #l3Heads td:nth-child(3) { flex-grow: 1.6; }
+  #sec-l3 .l3t td:last-child { flex: none; display: flex; }
+  #sec-l3 .l3t input { width: 100%; height: 30px; padding: 0 9px; font-size: 12px; }
+  #sec-l3 .l3t button { height: 28px; padding: 0 9px; border: 1px solid transparent; background: none; color: var(--muted); font-size: 11px; }
+  #sec-l3 .l3t button:hover { background: rgba(225,29,72,.25); color: #fff; }
+  #sec-l3 #l3Heads button:first-child { border-color: rgba(var(--a1), .6); background: rgba(var(--a1), .25); color: #fff; }
+  #sec-l3 .toolbar { margin: 8px 0 14px; display: flex; }
+  #sec-l3 .toolbar button { flex: none; width: auto; height: 32px; padding: 0 16px; border: 1px dashed rgba(255,255,255,.25); border-radius: 9px; background: none; color: #cdd4e2; font-size: 12px; font-weight: 700; }
+  #sec-l3 .toolbar button:hover { border-color: rgb(var(--a1)); background: rgba(var(--a1), .16); color: #fff; }
+
+  @container (max-width: 900px) {
+    .mwhen { grid-template-columns: minmax(0, 1fr); gap: 1px; }
+    .mcard { min-height: 41px; max-height: 58px; }
+    #sec-matchups .mwhen input { height: 19px !important; text-align: left !important; }
+    #sec-matchups .mcard .mwhen .mtime { background-color: transparent; font-size: 13px; }
+    .mlist.short .mcard { min-height: 40px; }
+    #u3Edit .u3score { grid-template-columns: minmax(0, 1fr); row-gap: 7px; }
+    .u3score > .u3tools { justify-content: flex-start; }
+    .u3row { gap: 5px; margin-bottom: 4px; } .u3side { gap: 6px; } .u3team { gap: 5px; }
+    .u3team img { width: 32px; height: 32px; }
+    #sec-l3 .u3team select { height: 36px; padding: 0 6px; font-size: 12px; }
+    #sec-l3 .u3num button { width: 24px; height: 40px; } #sec-l3 .u3num input { width: 32px; height: 40px; font-size: 20px; }
+    #sec-matchups .pzhead .fld input { font-size: 17px; height: 28px; }
+    .pzgrid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px; }
+  }
+  /* lower thirds fit the card without scrolling */
+  #l3Slots .l3bhead, #l3Head .l3bhead { padding-top: 5px; padding-bottom: 5px; margin-bottom: 6px; }
+  #sec-matchups :is(#l3Slots, #l3Head) .l3block { padding-bottom: 8px; }
+  .l3title { margin-bottom: 5px; } .l3title ~ .l3title { margin-top: 9px; }
+
+  /* ================= picker (teams, flags, roster) ================= */
+  #picker { position: fixed; z-index: 1000; display: flex; flex-direction: column; gap: 8px; padding: 9px; border: 1px solid rgba(255,255,255,.14); border-radius: 13px; background: #141926; box-shadow: 0 18px 50px rgba(0,0,0,.65); animation: pickin .12s ease-out; }
+  @keyframes pickin { from { opacity: 0; transform: translateY(4px); } }
+  #picker > input { flex: none; width: 100%; height: 34px; padding: 0 12px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; background: rgba(0,0,0,.35); color: #fff; font-size: 13px; outline: 0; box-shadow: none; }
+  #picker > input:focus { border-color: rgb(var(--a1)); }
+  #picker .plist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; overflow: auto; }
+  #picker.two .plist { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; }
+  #picker button { display: flex; align-items: center; gap: 10px; width: 100%; height: 38px; padding: 0 9px; border: 1px solid transparent; border-radius: 8px; background: none; box-shadow: none; color: #dfe4ee; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer; }
+  #picker button[hidden], #picker p[hidden] { display: none; }
+  #picker button:hover, #picker button.at { background: rgba(255,255,255,.08); color: #fff; }
+  #picker button.cur { border-color: rgba(var(--a1), .7); background: rgba(var(--a1), .2); color: #fff; }
+  #picker button.cur.at, #picker button.cur:hover { background: rgba(var(--a1), .32); }
+  #picker i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; }
+  #picker i img { max-width: 28px; max-height: 28px; object-fit: contain; }
+  #picker.flags button { height: 32px; } #picker.flags i { height: 18px; } #picker.flags i img { max-height: 18px; border-radius: 2px; }
+  #picker span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #picker small { flex: none; color: #8b93a5; font-size: 11px; font-weight: 700; letter-spacing: .4px; }
+  #picker h6 { grid-column: 1 / -1; margin: 7px 0 2px; padding: 7px 9px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 10px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--muted); }
+  #picker h6[hidden] { display: none; }
+  #picker small.own { padding: 2px 6px; border-radius: 4px; background: rgba(var(--a1), .3); color: #fff; font-size: 10px; }
+  #picker p { grid-column: 1 / -1; margin: 0; padding: 14px; text-align: center; color: var(--muted); font-size: 12px; }
+  #sec-matchups select.picking { border-color: rgb(var(--a1)) !important; }
 </style>
+<link rel="stylesheet" href="/report.css">
 <script>
 window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
+<script src="/countries.js"></script>
 <script src="/hub.js"></script>
+<script src="/pausetime.js"></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><div class="stripes"></div></div>
@@ -615,7 +861,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   </div>
   <div class="actions">
     <button class="sm danger" onclick="api('/api/hide-all')" title="Take every scene off air">CLEAR ALL</button>
-    <a class="out" href="/output" target="_blank" title="Open the all-in-one output">Output ↗</a>
+    <a class="out" id="outLink" href="/output?layer=fullscreen" target="_blank" title="Open the output shown on the Program monitor">Output ↗</a>
     <button class="gear" id="gearBtn" title="Setup" aria-label="Setup"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   </div>
@@ -629,31 +875,29 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         <div class="mon-pvw">
           <div class="mon-head">
             <span class="lbl">PREVIEW</span><span class="what" id="pvwName">nothing selected</span><span class="spacer"></span>
-            <button class="sm" id="pvwReplay" title="Play the scene's intro animation again" onclick="replayPreview()">↻ Replay</button>
+            <span class="outs" id="pvwOuts">
+              <button data-layer="fullscreen" class="on" title="Show the main program on both monitors">Main</button><button data-layer="l3" title="Show the lower thirds output on both monitors">L3</button><button data-layer="ingame" title="Show the ingame output on both monitors">Ingame</button></span>
+            <button class="sm" id="pvwReplay" title="Play the scene's intro animation again" aria-label="Replay" onclick="replayPreview()">↻</button>
+            <button class="take" id="pvwTake" style="--c:#e11d48" title="Put the previewed scene on air" onclick="takePreview()">TAKE ▶</button>
           </div>
           <div class="preview" id="pvwBox">
-            <div class="empty" id="pvwEmpty">Press <b>&nbsp;PVW&nbsp;</b> on a scene to check it here.<br>Nothing goes on air until you press TAKE or SHOW.</div>
+            <div class="empty" id="pvwEmpty"><div>Press Preview on a scene to check it here.<br>Nothing goes on air until you press TAKE or SHOW.</div></div>
           </div>
         </div>
-        <div class="fxbar">
-          <button class="take" id="pvwTake" style="--c:#e11d48" title="Put the previewed scene on air" onclick="takePreview()">TAKE ▶</button>
-          <div class="fxbtns" id="fxT" aria-label="Transitions"></div>
-          <div class="fxbtns stingers" id="fxS"></div>
-          <div class="l3pads" id="l3pads"></div>
-          <button id="fxEdit" title="Set up the transitions and stingers">⚙ Set up</button>
-        </div>
         <div class="mon-pgm">
-          <div class="mon-head"><span class="lbl">PROGRAM</span><span class="what" id="pgmName">—</span></div>
-          <div class="preview" id="preview"><iframe src="/output" title="Program output"></iframe></div>
+          <div class="mon-head"><span class="lbl">PROGRAM</span><span class="what" id="pgmName">—</span><span class="spacer"></span>
+            <span class="outs" id="pgmOuts"></span></div>
+          <div class="preview" id="preview"><iframe src="/output?layer=fullscreen" title="Program output"></iframe></div>
         </div>
       </div>
     </section>
-    <section id="sec-scenes" data-page="live">
-      <h2>Fullscreen</h2>
-      <div class="scenes" id="scenes"></div>
-      <h2 style="margin-top:20px">Lower thirds</h2>
-      <div class="scenes" id="scenesLt"></div>
+    <div class="lcol" data-page="live">
+    <section id="sec-scenes">
+      <div class="sfind"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sceneFind" type="search" placeholder="Search scenes" aria-label="Search scenes" title="Shortcut: /   Enter previews the first result" autocomplete="off" spellcheck="false"></div>
+      <div class="slist" id="sceneList"></div>
     </section>
+    <section class="act" id="activity"></section>
+    </div>
   </div>
 
   <div class="col-right">
@@ -672,7 +916,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         <div>
           <label>Adjust</label>
           <div class="seg">
-            <button onclick="api('/api/timer/add?sec=-60')">−1:00</button><button onclick="api('/api/timer/add?sec=-10')">−0:10</button><button onclick="api('/api/timer/add?sec=10')">+0:10</button><button onclick="api('/api/timer/add?sec=60')">+1:00</button>
+            <button onclick="api('/api/timer/add?sec=-60')">−1:00</button><button onclick="api('/api/timer/add?sec=-10')">−0:10</button><button onclick="api('/api/timer/add?sec=-5')">−0:05</button><button onclick="api('/api/timer/add?sec=5')">+0:05</button><button onclick="api('/api/timer/add?sec=10')">+0:10</button><button onclick="api('/api/timer/add?sec=60')">+1:00</button>
           </div>
         </div>
         <div>
@@ -689,7 +933,14 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       </div>
     </section>
     <section id="sec-matchups" data-page="live">
-      <div class="cphead"><h2 id="cpTitle">Match-ups</h2><span class="cpcount" id="cpCount">1 / 2</span><button id="cpPrev" title="Previous page" aria-label="Previous page"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="cpNext" title="Next page" aria-label="Next page"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+      <div class="cptabs" id="cpTabs" role="tablist" aria-label="Editors">
+        <button role="tab" data-p="match">Match-ups</button>
+        <button role="tab" data-p="l3" data-i="0">Lower thirds</button>
+        <button role="tab" data-p="l3" data-i="1">Upper thirds</button>
+        <button role="tab" data-p="full" data-i="0">Tomorrow matches</button>
+        <button role="tab" data-p="full" data-i="1">Prize pool</button>
+        <button role="tab" data-p="l3" data-i="2">Saved names</button>
+      </div>
       <div class="cpage on" data-cpage="match">
       <div class="mtabs" id="mtabs">
         <button data-tab="kic" class="on">KIC</button>
@@ -704,15 +955,29 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         <div id="kwsRows"></div>
       </div>
       </div>
+    <div id="sec-full" class="cpage" data-cpage="full">
+      <div class="fullpane">
+        <div class="l3bhead"><b>Tomorrow matches <small>KIC</small></b><div class="l3act" data-scene="tomorrow"><button class="l3show" onclick="api('/api/scenes/tomorrow/show')">Show</button><button onclick="api('/api/scenes/tomorrow/hide')">Hide</button></div></div>
+        <div id="tmHead"></div>
+        <div id="tmRows"></div>
+      </div>
+      <div class="fullpane" hidden>
+        <div class="l3bhead"><b>Prize pool <small data-mode="kic">KIC</small><small data-mode="kws">KWS</small></b><div class="l3act" data-mode="kic" data-scene="prizepool"><button class="l3show" onclick="api('/api/scenes/prizepool/show')">Show</button><button onclick="api('/api/scenes/prizepool/hide')">Hide</button></div><div class="l3act" data-mode="kws" data-scene="kprizepool"><button class="l3show" onclick="api('/api/scenes/kprizepool/show')">Show</button><button onclick="api('/api/scenes/kprizepool/hide')">Hide</button></div></div>
+        <div id="pzEdit" class="pzedit" data-mode="kic"></div>
+        <div id="kpzEdit" class="pzedit" data-mode="kws"></div>
+      </div>
+    </div>
     <div id="sec-l3" class="cpage" data-cpage="l3">
       <div class="mtabs" id="l3tabs"><button data-set="kic" class="on">KIC</button><button data-set="kws">KWS</button></div>
-      <div class="subtabs" id="l3sub"><button data-sub="0" class="on">On screen</button><button data-sub="1">Saved</button></div>
       <div class="l3grid">
         <div>
           <div class="l3title"><b>Names</b><small>shared by KIC and KWS</small></div>
           <div id="l3Slots"></div>
           <div class="l3title"><b>Headline</b><small>separate for KIC and KWS</small></div>
           <div id="l3Head"></div>
+        </div>
+        <div>
+          <div id="u3Edit"></div>
         </div>
         <div>
           <h3 class="l3h">Roster <small>(saved people)</small></h3>
@@ -732,11 +997,10 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   <div class="dialog" role="dialog" aria-modal="true" aria-label="Setup">
     <div class="dhead"><h3>Setup</h3><button class="x" id="setupClose" aria-label="Close">✕</button></div>
     <div class="dbody">
-      <div class="dnav" id="setupTabs"><button data-t="fx" class="on">Transitions</button><button data-t="urls">Browser sources</button><button data-t="companion">Companion</button></div>
+      <div class="dnav" id="setupTabs"><button data-t="urls" class="on">Browser sources</button><button data-t="companion">Companion</button></div>
       <div class="dpane">
-        <div data-pane="fx"><p class="hint">Transitions and stingers used by the buttons under the monitors and by each scene's ⋮ menu.</p><div class="fxset" id="fxSet"></div></div>
-        <div data-pane="urls" hidden><p class="hint">vMix: <b>Add Input → Web Browser</b>, paste a link, size <b>1920×1080</b>.</p><div class="addr" id="addr"></div><div class="api" id="urls"></div></div>
-        <div data-pane="companion" hidden><p class="hint">Companion: add <b>Generic: HTTP Requests</b>, then give a button a <b>GET</b> action and paste a copied link as the URL.</p><div class="api" id="api"></div></div>
+        <div data-pane="urls"><p class="hint">vMix: <b>Add Input → Web Browser</b>, paste a link, size <b>1920×1080</b>.</p><div class="addr" id="addr"></div><div class="api" id="urls"></div></div>
+        <div data-pane="companion" hidden><p class="hint">1. In Companion, add the connection <b>Generic: HTTP Requests</b> and paste this <b>Base URL</b>:</p><div class="baseurl" id="baseUrl"></div><p class="hint">2. Give a button a <b>GET</b> action and paste one of these links as the URL:</p><div class="api" id="api"></div></div>
       </div>
     </div>
   </div>
@@ -775,11 +1039,27 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   }
 
   // ---- PREVIEW monitor: shows one scene forced visible (?preview), local to this panel only ----
-  let pvwScene = '';
-  try { pvwScene = localStorage.getItem('gfx-pvw') || ''; } catch (e) {}
+  // Every output (Main / L3 / Ingame) keeps its own previewed scene; the two monitors follow each other.
+  const LAYER_TYPE = { fullscreen: 'fullscreen', l3: 'lowerthird', ingame: 'ingame' };
+  let pvwScene = '', pvwLayer = 'fullscreen', pgmLayer = 'fullscreen';
+  let cued = {};
+  try { cued = JSON.parse(localStorage.getItem('gfx-cued')) || {}; } catch (e) {}
+  const layerOf = name => { const s = state.scenes.find(x => x.name === name); return s ? Object.keys(LAYER_TYPE).find(l => LAYER_TYPE[l] === s.type) : ''; };
+  function watchOutput(layer) {            // '' = everything together (Program only)
+    if (layer !== pgmLayer) {
+      pgmLayer = layer;
+      $('preview').querySelector('iframe').src = $('outLink').href = '/output' + (layer ? '?layer=' + layer : '');
+    }
+    if (layer && layer !== pvwLayer) { pvwLayer = layer; setPreview(cued[layer] || ''); }
+    else renderPgm();
+  }
   function setPreview(name) {
+    if (name && !layerOf(name)) name = '';
+    const layer = name ? layerOf(name) : pvwLayer;
+    cued[layer] = name;
+    try { localStorage.setItem('gfx-cued', JSON.stringify(cued)); } catch (e) {}
+    if (layer !== pvwLayer) return pgmLayer ? watchOutput(layer) : (pvwLayer = layer, setPreview(name));   // go to that output's monitors
     pvwScene = name;
-    try { localStorage.setItem('gfx-pvw', name); } catch (e) {}
     const box = $('pvwBox');
     box.querySelectorAll('iframe').forEach(f => f.remove());
     $('pvwEmpty').style.display = name ? 'none' : '';
@@ -800,9 +1080,17 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     $('pvwName').textContent = pv ? pv.label : 'nothing selected';
     $('pvwTake').disabled = $('pvwReplay').disabled = !pv;
     $('pvwTake').style.opacity = $('pvwReplay').style.opacity = pv ? '' : '.4';
-    if (typeof fxFiles !== 'undefined') renderFx();
-    const live = state.scenes.filter(s => s.visible).map(s => s.label);
-    $('pgmName').textContent = live.length ? live.join(' + ') : 'nothing on air';
+    renderPgm();
+  }
+  // Program monitor: one output at a time, like the real sources. A dot marks every output that has something on air.
+  function renderPgm() {
+    document.querySelectorAll('#pvwOuts button').forEach(b => b.classList.toggle('on', b.dataset.layer === pvwLayer));
+    const on = layer => state.scenes.filter(s => s.visible && (!layer || s.type === LAYER_TYPE[layer])).map(s => s.label);
+    $('pgmName').textContent = $('pgmName').title = on(pgmLayer).join(' + ') || 'nothing on air';
+    document.querySelectorAll('#pvwOuts button').forEach(b => {
+      b.classList.toggle('on', b.dataset.layer === pvwLayer);
+      b.classList.toggle('air', !!b.dataset.layer && on(b.dataset.layer).length > 0);
+    });
   }
 
   // ---- scenes ----
@@ -816,59 +1104,78 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       for (const sel of [`#mtabs button[data-tab="${mode}"]`, `#l3tabs button[data-set="${mode}"]`]) {
         const b = document.querySelector(sel); if (b) b.click();
       }
+      // the Preview monitor follows too
+      let changed = false;
+      for (const l of Object.keys(cued)) {
+        const pv = state.scenes.find(s => s.name === cued[l]);
+        if (pv && pv.twin && pv.set !== mode) { cued[l] = pv.twin; changed = true; }
+      }
+      if (changed) setTimeout(() => setPreview(cued[pvwLayer] || ''));
     }
     return mode;
   }
   document.querySelectorAll('#modes button').forEach(b => b.onclick = () => api('/api/data', post({ gfx_mode: b.dataset.m })));
 
-  // numbered lower-third keys (like vMix overlay buttons): press to toggle, green = on air
-  function renderL3Pads(mode) {
-    const list = state.scenes.filter(s => s.type === 'lowerthird' && (!s.set || s.set === mode || s.visible));
-    $('l3pads').replaceChildren(...list.map((s, i) => {
-      const b = document.createElement('button');
-      b.textContent = i + 1;
-      b.className = s.visible ? 'on' : '';
-      b.title = s.label + (s.visible ? ' - on air, press to hide' : ' - press to show');
-      b.setAttribute('aria-pressed', s.visible ? 'true' : 'false');
-      b.onclick = () => api(`/api/scenes/${encodeURIComponent(s.name)}/toggle`);
-      return b;
-    }));
-  }
-
+  // upper thirds go out with the L3 output but have their own group in the list
+  const sectionOf = s => s.group === 'upperthird' ? 'u3' : Object.keys(LAYER_TYPE).find(l => LAYER_TYPE[l] === s.type);
+  let found = [], folded = {};
+  try { folded = JSON.parse(localStorage.getItem('gfx-folded')) || {}; } catch (e) {}
   function renderScenes() {
     const mode = applyMode();
-    const elFull = $('scenes'), elLt = $('scenesLt');
-    elFull.innerHTML = ''; elLt.innerHTML = '';
-    renderL3Pads(mode);
-    for (const s of state.scenes) {
-      if (s.set && s.set !== mode && !s.visible) continue;   // other tournament: hidden unless still on air
-      const el = s.type === 'lowerthird' ? elLt : elFull;
-      const card = document.createElement('div');
-      card.className = 'scene' + (s.visible ? ' live' : '') + (s.name === pvwScene ? ' pvw' : '');
-      card.style.setProperty('--c', s.color);
-      card.innerHTML = `
-        <span class="badge">${s.visible ? 'ON AIR' : 'OFF'}</span>
-        <div class="name"></div>
-        <div class="meta"></div>
-        <div class="row">
-          <button class="pvw${s.name === pvwScene ? ' on' : ''}" title="Check this scene on the PREVIEW monitor (not on air)">PVW</button>
-          <button class="take">SHOW</button>
-          <button>HIDE</button>
-        </div>`;
-      card.querySelector('.name').textContent = s.label;
-      card.querySelector('.meta').textContent = s.name;
-      const [pvw, show, hide] = card.querySelectorAll('button');
-      pvw.onclick = () => setPreview(s.name === pvwScene ? '' : s.name);
-      show.onclick = () => api(`/api/scenes/${encodeURIComponent(s.name)}/show`);
-      hide.onclick = () => api(`/api/scenes/${encodeURIComponent(s.name)}/hide`);
-      const more = document.createElement('button');
-      more.className = 'more'; more.textContent = '⋮'; more.title = 'Bitfocus Companion links';
-      more.onclick = e => { e.stopPropagation(); openSceneMenu(s, more); };
-      card.appendChild(more);
-      el.appendChild(card);
+    const find = $('sceneFind').value.trim().toLowerCase();
+    const el = (tag, props) => Object.assign(document.createElement(tag), props || {});
+    const list = $('sceneList'), focus = list.contains(document.activeElement) ? document.activeElement.dataset.k : '';
+    const out = [];
+    found = [];
+    for (const [layer, title] of [['fullscreen', 'Fullscreen'], ['l3', 'Lower thirds'], ['u3', 'Upper thirds'], ['ingame', 'Ingame']]) {
+      // the other tournament's scenes are hidden unless still on air
+      const all = state.scenes.filter(s => sectionOf(s) === layer && (!s.set || s.set === mode || s.visible));
+      const rows = all.filter(s => !find || (s.label + ' ' + s.name).toLowerCase().includes(find));
+      if (!rows.length) continue;
+      const shut = !find && folded[layer];
+      const head = el('button', { className: 'sgroup' + (shut ? ' shut' : ''), title: shut ? 'Open this group' : 'Close this group' });
+      head.dataset.k = 'g:' + layer;
+      head.setAttribute('aria-expanded', String(!shut));
+      head.append(el('span', { className: 'arr' }), el('b', { textContent: title }), el('i', { textContent: rows.length }));
+      const live = all.filter(s => s.visible).length;
+      if (live) head.append(el('em', { textContent: 'ON AIR' }));
+      head.onclick = () => { folded[layer] = !folded[layer]; try { localStorage.setItem('gfx-folded', JSON.stringify(folded)); } catch (e) {} renderScenes(); };
+      out.push(head);
+      if (shut) continue;
+      for (const s of rows) {
+        found.push(s.name);
+        const row = el('div', { className: 'srow' + (s.visible ? ' live' : '') + (s.name === pvwScene ? ' pvw' : '') });
+        const pick = el('button', { className: 'pick', title: s.label + ' - click to preview (not on air)' });
+        pick.append(el('span', { textContent: s.label.replace(/^(KWS )?(Lower|Upper) Third · /, '') }));
+        if (s.set && s.set !== mode) pick.append(el('small', { textContent: s.set.toUpperCase() }));
+        pick.onclick = () => { const off = s.name === pvwScene; setPreview(off ? '' : s.name); note('preview', off ? 'Preview cleared' : 'Preview: ' + s.label); };
+        const pvw = el('button', { className: 'pv', textContent: 'Preview', title: s.name === pvwScene ? 'On the Preview monitor - press to clear it' : 'Check it on the Preview monitor (not on air)' });
+        pvw.setAttribute('aria-pressed', String(s.name === pvwScene));
+        pvw.onclick = pick.onclick; pvw.dataset.k = 'v:' + s.name;
+        const air = el('button', { className: 'air', textContent: s.visible ? 'HIDE' : 'SHOW', title: s.visible ? 'On air - press to take it off' : 'Put on air now' });
+        air.onclick = () => api(`/api/scenes/${encodeURIComponent(s.name)}/${s.visible ? 'hide' : 'show'}`);
+        const more = el('button', { className: 'more', textContent: '⋮', title: 'Transition and Companion links' });
+        more.setAttribute('aria-label', 'Options for ' + s.label);
+        more.onclick = e => { e.stopPropagation(); openSceneMenu(s, more); };
+        pick.dataset.k = 'p:' + s.name; air.dataset.k = 'a:' + s.name; more.dataset.k = 'm:' + s.name;
+        row.append(pick, pvw, air, more);
+        out.push(row);
+      }
     }
-    if (!elLt.children.length) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'No lower thirds yet.'; elLt.appendChild(p); }
+    if (!out.length) out.push(el('p', { className: 'hint', textContent: find ? 'No scene matches "' + $('sceneFind').value.trim() + '".' : 'No scenes yet.' }));
+    list.replaceChildren(...out);
+    if (focus) { const f = [...list.querySelectorAll('[data-k]')].find(x => x.dataset.k === focus); if (f) f.focus({ preventScroll: true }); }
   }
+  $('outLink').addEventListener('click', () => note('link', 'Opened in the browser: ' + linkName($('outLink').href)));
+  $('sceneFind').oninput = () => renderScenes();
+  $('sceneFind').onkeydown = e => {
+    if (e.key === 'Enter' && found.length) { setPreview(found[0]); note('preview', 'Preview: ' + (state.scenes.find(s => s.name === found[0]) || {}).label); }
+    if (e.key === 'Escape') { e.target.value = ''; renderScenes(); e.target.blur(); }
+  };
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) || !$('setupModal').hidden) return;
+    e.preventDefault(); $('sceneFind').focus();
+  });
 
   // ---- per-scene "⋮" menu: transition + Companion links ----
   // The popup lives on <body>, so it stays open while the cards re-render on every state update.
@@ -877,7 +1184,6 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   document.body.appendChild(sceneMenu);
   let menuFor = '';
   const closeSceneMenu = () => { sceneMenu.hidden = true; menuFor = ''; };
-  const sceneFx = () => { try { return JSON.parse((state.data || {}).scene_fx || '{}'); } catch (e) { return {}; } };
   const COPY_ICON = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
   function openSceneMenu(s, btn) {
     if (menuFor === s.name) return closeSceneMenu();
@@ -887,19 +1193,6 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     const base = ips.length ? `http://${ips[0]}:${port}` : location.origin;
     const el = (tag, props) => Object.assign(document.createElement(tag), props || {});
     sceneMenu.innerHTML = '';
-
-    // which transition SHOW uses for this scene
-    const cfg = fxCfg(), pick = el('select');
-    pick.append(el('option', { value: '', textContent: 'Default' }));
-    cfg.t.forEach((x, i) => pick.append(el('option', { value: 't' + (i + 1), textContent: 'Transition ' + (i + 1) + ' · ' + (FX_TYPES.find(t => t[0] === x.type) || FX_TYPES[0])[1] })));
-    cfg.s.forEach((x, i) => pick.append(el('option', { value: 's' + (i + 1), textContent: 'Stinger ' + (i + 1) + (x.file ? ' · ' + x.file.replace(/\.[^.]+$/, '') : ' (empty)'), disabled: !x.file })));
-    pick.value = sceneFx()[s.name] || '';
-    pick.onchange = () => {
-      const all = sceneFx();
-      if (pick.value) all[s.name] = pick.value; else delete all[s.name];
-      state.data.scene_fx = JSON.stringify(all);
-      api('/api/data', post({ scene_fx: state.data.scene_fx }));
-    };
 
     const links = el('div', { className: 'smenu-links' });
     for (const [label, action] of [['Show', 'show'], ['Hide', 'hide'], ['Toggle', 'toggle']]) {
@@ -917,7 +1210,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         sceneMenu.append(el('label', { textContent: label }), input);
       }
     }
-    sceneMenu.append(el('label', { textContent: 'Transition on SHOW' }), pick, el('label', { textContent: 'Copy Companion link' }), links);
+    sceneMenu.append(el('label', { textContent: 'Copy Companion link' + (s.twin ? ' · KIC + KWS' : '') }), links);
     sceneMenu.hidden = false;
     const r = btn.getBoundingClientRect(), w = sceneMenu.offsetWidth, h = sceneMenu.offsetHeight;
     sceneMenu.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
@@ -925,7 +1218,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   }
   document.addEventListener('click', e => { if (!sceneMenu.hidden && !sceneMenu.contains(e.target)) closeSceneMenu(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSceneMenu(); });
-  addEventListener('scroll', closeSceneMenu, { passive: true });
+  addEventListener('scroll', closeSceneMenu, { passive: true, capture: true });
   addEventListener('resize', closeSceneMenu);
 
   // ---- timer ----
@@ -971,25 +1264,69 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
 
     $('addr').replaceChildren(...[['net', 'Other PCs · ' + net.replace('http://', '')], ['local', 'This PC · localhost:' + port]].map(([v, t]) => el('button', { textContent: t, className: v === addr ? 'on' : '', onclick: () => { addr = v; renderApi(); } })));
 
-    const source = (name, note, url, id) => row(name, note, el('button', { textContent: 'vMix file', title: 'Download the fail-safe file to add in vMix', onclick: () => { location.href = `/failsafe/${id}.html`; } }), el('button', { textContent: 'Open', onclick: () => window.open(url, '_blank') }), copyBtn('Copy link', url));
-    $('urls').replaceChildren(group('Recommended'), source('All-in-one output', 'every graphic in one source', base + '/output', 'output'),
+    const source = (name, info, url, id) => row(name, info, el('button', { textContent: 'vMix file', title: 'Download the fail-safe file to add in vMix', onclick: () => { location.href = `/failsafe/${id}.html`; note('link', 'Downloaded the vMix file: ' + name); } }), el('button', { textContent: 'Open', onclick: () => { window.open(url, '_blank'); note('link', 'Opened in the browser: ' + name); } }), copyBtn('Copy link', url));
+    const output = (name, note, layer) => {
+      const q = layer ? '?layer=' + layer : '';
+      const r = source(name, note, base + '/output' + q, layer ? 'output-' + layer : 'output');
+      r.querySelector('.lbtns').prepend(el('button', { textContent: 'Preview', title: 'Watch this output on a checkerboard', onclick: () => window.open(base + '/output' + (q ? q + '&' : '?') + 'bg=1', '_blank') }));
+      return r;
+    };
+    $('urls').replaceChildren(group('Separate outputs'), output('Fullscreen', 'waiting screens, countdown, end slate', 'fullscreen'), output('Lower thirds', 'names and headlines', 'l3'), output('Ingame', 'no ingame graphics yet', 'ingame'),
+      group('Everything together'), output('All-in-one output', 'every graphic in one source', ''),
       group('Single scenes'), ...state.scenes.map(x => source(x.label, x.name, `${base}/scenes/${x.name}/`, x.name)));
+
+    // what goes into the "Base URL" box of Companion's Generic: HTTP Requests connection
+    const baseRow = (name, url) => { const b = row(name, '', copyBtn('Copy', url)); b.querySelector('small').replaceWith(el('code', { textContent: url })); return b; };
+    $('baseUrl').replaceChildren(
+      ...ips.map((ip, i) => baseRow('Companion on another PC' + (ips.length > 1 ? ` · network ${i + 1}` : ''), `http://${ip}:${port}`)),
+      baseRow('Companion on the server PC', `http://127.0.0.1:${port}`));
 
     const api_ = path => net + path;
     const cmd = (name, note, path) => row(name, note, copyBtn('Copy link', api_(path)));
     $('api').replaceChildren(
-      group('Scenes'), ...state.scenes.map(x => row(x.label, x.name, ...[['Show', 'show'], ['Hide', 'hide'], ['Toggle', 'toggle']].map(([t, a]) => copyBtn(t, api_(`/api/scenes/${x.name}/${a}`))))),
-      group('General'), cmd('Clear all', 'take everything off air', '/api/hide-all'), cmd('Transition 1–4', 'change t1 and tvc to suit', '/api/transition/t1?scene=tvc'), cmd('Stinger 1–4', 'change s1 and tvc to suit', '/api/transition/s1?scene=tvc'),
-      cmd('KIC mode', '', '/api/data/set?gfx_mode=kic'), cmd('KWS mode', '', '/api/data/set?gfx_mode=kws'),
-      group('Countdown timer'), ...[['Start', '/api/timer/start'], ['Start 5 min', '/api/timer/start?min=5'], ['Pause', '/api/timer/pause'], ['Start / pause', '/api/timer/toggle'], ['Reset', '/api/timer/reset'], ['Set 10 min', '/api/timer/set?min=10'], ['+1 min', '/api/timer/add?min=1'], ['−1 min', '/api/timer/add?min=-1']].map(([n, p]) => cmd(n, '', p)));
+      group('Scenes'), ...state.scenes.filter(x => !(x.twin && x.set === 'kws')).map(x => row(x.label, x.twin ? 'one button for KIC and KWS' : x.name, ...[['Show', 'show'], ['Hide', 'hide'], ['Toggle', 'toggle']].map(([t, a]) => copyBtn(t, api_(`/api/scenes/${x.name}/${a}`))))),
+      group('General'), cmd('Clear all', 'take everything off air', '/api/hide-all'),
+      cmd('Switch KIC / KWS', 'also swaps what is on air', '/api/mode/toggle'), cmd('KIC mode', '', '/api/mode/kic'), cmd('KWS mode', '', '/api/mode/kws'),
+      group('Countdown timer'), ...[['Start', '/api/timer/start'], ['Start 5 min', '/api/timer/start?min=5'], ['Pause', '/api/timer/pause'], ['Start / pause', '/api/timer/toggle'], ['Reset', '/api/timer/reset'], ['Set 10 min', '/api/timer/set?min=10'], ['+1 min', '/api/timer/add?min=1'], ['−1 min', '/api/timer/add?min=-1'], ['+10 sec', '/api/timer/add?sec=10'], ['−10 sec', '/api/timer/add?sec=-10'], ['+5 sec', '/api/timer/add?sec=5'], ['−5 sec', '/api/timer/add?sec=-5']].map(([n, p]) => cmd(n, '', p)));
+  }
+
+  document.querySelectorAll('#pvwOuts button').forEach(b => b.onclick = () => watchOutput(b.dataset.layer));
+  for (const [label, layer] of [['Fullscreen', 'fullscreen'], ['L3', 'l3'], ['Ingame', 'ingame'], ['All', '']]) {
+    const b = document.createElement('button');
+    b.innerHTML = COPY_ICON + '<span></span>'; b.lastChild.textContent = label;
+    b.title = 'Copy the ' + (layer ? label : 'everything together') + ' output link for vMix / OBS';
+    b.onclick = () => {
+      const { ips = [], port = location.port } = state.server || {};
+      copy((ips.length ? `http://${ips[0]}:${port}` : location.origin) + '/output' + (layer ? '?layer=' + layer : ''));
+      b.classList.add('copied'); setTimeout(() => b.classList.remove('copied'), 1000);
+    };
+    $('pgmOuts').append(b);
   }
 
   // clipboard API needs https or localhost; fall back when opened via network IP
+  const note = (area, text) => { if (window.gfxNote) gfxNote(area, text); };   // to the Activity panel (report.js)
+  // what a copied link does, in words
+  function linkName(text) {
+    let u; try { u = new URL(text); } catch (e) { return text; }
+    const scene = n => { const s = state.scenes.find(x => x.name === decodeURIComponent(n)); return s ? s.label : n; };
+    let m;
+    if (u.pathname === '/') return 'Companion Base URL ' + text;
+    if (u.pathname === '/output') return ({ fullscreen: 'Fullscreen output', l3: 'L3 output', ingame: 'Ingame output' })[u.searchParams.get('layer')] || 'All-in-one output';
+    if ((m = u.pathname.match(/^\/scenes\/([^/]+)/))) return 'scene ' + scene(m[1]);
+    if ((m = u.pathname.match(/^\/api\/scenes\/([^/]+)\/(\w+)/))) return 'Companion ' + m[2].toUpperCase() + ' ' + scene(m[1]);
+    if (u.pathname.startsWith('/api/')) return 'Companion ' + u.pathname.slice(5).replace(/\//g, ' ') + u.search;
+    return text;
+  }
   function copy(text) {
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
-    const t = document.createElement('textarea');
-    t.value = text; document.body.appendChild(t); t.select();
-    document.execCommand('copy'); t.remove();
+    const said = ok => note('link', (ok ? 'Copied link: ' : 'Copying the link failed: ') + linkName(text));
+    const byHand = () => {
+      const t = document.createElement('textarea');
+      t.value = text; document.body.appendChild(t); t.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      t.remove(); said(ok);
+    };
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => said(true), byHand);
+    byHand();
   }
 
   // =====================================================================
@@ -997,9 +1334,93 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   //   Waiting TVC  -> scenes/tvc  : tvc_*, m<n>_*
   //   KWS          -> scenes/kws  : kws_*, k<n>_*
   // =====================================================================
-  const CC = [['', 'Flag: auto (from team)'], ['BR', 'Brazil'], ['CN', 'China'], ['ID', 'Indonesia'], ['IN', 'India'], ['IT', 'Italy'], ['KR', 'South Korea'], ['MY', 'Malaysia'], ['PH', 'Philippines'], ['none', 'No flag']];
+  const CC = [['', 'Auto (from team)'], ['none', 'No flag'], ...COUNTRIES];
   const editors = [];
+  // Picker: a searchable list that replaces the browser's own dropdown. The <select> stays the source of
+  // truth: picking sets its value and fires "change", so everything wired to it works as before.
+  //   o.icon(value) -> image url or ''   o.tag(value) -> short code on the right   o.hint -> search placeholder
+  const picker = (function () {
+    let box = null, sel = null, o = null, items = [], at = -1;
+    const E = (tag, props, ...kids) => { const el = document.createElement(tag); Object.assign(el, props || {}); el.append(...kids); return el; };
+    function close(refocus) {
+      if (!box) return;
+      const s = sel; box.remove(); box = sel = null; s.classList.remove('picking');
+      if (refocus) s.focus();
+    }
+    function choose(v, refocus) {
+      const s = sel; close(refocus);
+      if (s.value !== v) { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
+    const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();   // é finds e
+    const shown = () => items.filter(x => !x.hidden);
+    function mark(i) {
+      const list = shown(); at = list.length ? Math.max(0, Math.min(list.length - 1, i)) : -1;
+      items.forEach(x => x.classList.remove('at'));
+      if (at >= 0) { list[at].classList.add('at'); list[at].scrollIntoView({ block: 'nearest' }); }
+    }
+    function open(s, opt, typed) {
+      if (sel === s) return close();
+      close(); sel = s; o = opt; s.classList.add('picking');
+      const q = E('input', { type: 'text', placeholder: o.hint || 'Search', spellcheck: false, autocomplete: 'off', value: typed || '' });
+      const pins = o.pinned ? o.pinned() : null, rank = v => !pins || v === '' || v === 'none' ? -1 : pins.list.includes(v) ? pins.list.indexOf(v) : 999;
+      items = [...s.options].filter(x => !(o.skipEmpty && x.value === '')).sort((a, b) => rank(a.value) - rank(b.value)).map(x => {
+        const url = o.icon ? o.icon(x.value) : '', tag = o.tag ? o.tag(x.value) : '', name = x.textContent;
+        const b = E('button', { type: 'button', className: x.value === s.value ? 'cur' : '', title: name, onclick: () => choose(x.value) });
+        if (o.icon) { const i = E('i'); if (url) i.append(E('img', { loading: 'lazy', src: url, alt: '', onerror() { this.remove(); } })); b.append(i); }
+        b.append(E('span', { textContent: name }));
+        if (pins && x.value && x.value === pins.own) b.append(E('small', { className: 'own', textContent: 'This team' }));
+        else if (tag) b.append(E('small', { textContent: tag }));
+        b.__rank = rank(x.value);
+        b.setAttribute('role', 'option'); b.setAttribute('aria-selected', x.value === s.value); b.tabIndex = -1;
+        b.__find = plain(name + ' ' + tag + ' ' + ((o.alias || {})[x.value] || ''));
+        return b;
+      });
+      const none = E('p', { textContent: items.length ? 'No match' : 'Nothing saved yet', hidden: items.length > 0 });
+      const list = E('div', { className: 'plist' }, ...items, none), heads = [];
+      if (pins) [[pins.list.length, x => x.__rank >= 0, 'Team flags'], [1, x => x.__rank === 999, 'All countries']].forEach(([on, first, textContent]) => {
+        const x = on && items.find(first); if (x) { const t = E('h6', { textContent }); heads.push(t); x.before(t); }
+      }); list.setAttribute('role', 'listbox');
+      const two = !!o.icon && items.length > 8 && innerWidth > 560;
+      box = E('div', { id: 'picker', className: (two ? 'two' : '') + (o.flags ? ' flags' : '') }, q, list);
+      const filter = () => { const t = plain(q.value.trim()); items.forEach(x => x.hidden = !x.__find.includes(t)); heads.forEach(x => x.hidden = !!t); none.hidden = shown().length > 0; mark(t ? 0 : shown().findIndex(x => x.classList.contains('cur'))); };
+      q.oninput = filter;
+      q.onkeydown = e => {
+        const step = { ArrowDown: two ? 2 : 1, ArrowUp: two ? -2 : -1, ArrowRight: two && !q.value ? 1 : 0, ArrowLeft: two && !q.value ? -1 : 0 }[e.key];
+        if (step) { e.preventDefault(); mark(at + step); }
+        else if (e.key === 'Enter') { e.preventDefault(); const x = shown()[at]; if (x) { const s2 = sel; x.click(); s2.focus(); } }
+        else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); close(true); }
+      };
+      document.body.append(box);
+      // under the field when there is room, else above it; always inside the window
+      const f = s.getBoundingClientRect(), w = Math.min(innerWidth - 16, Math.max(two ? 500 : 270, two ? 0 : f.width)), below = innerHeight - f.bottom - 14, above = f.top - 14;
+      box.style.width = w + 'px';
+      const up = below < Math.min(box.offsetHeight, 420) && above > below;
+      list.style.maxHeight = Math.max(110, Math.min(380, (up ? above : below) - q.offsetHeight - 26)) + 'px';
+      const mid = f.width < 60 || two ? f.left + f.width / 2 - w / 2 : f.left;
+      box.style.left = Math.max(8, Math.min(innerWidth - w - 8, mid)) + 'px';
+      if (up) box.style.bottom = innerHeight - f.top + 6 + 'px'; else box.style.top = f.bottom + 6 + 'px';
+      filter(); q.focus();
+    }
+    addEventListener('mousedown', e => { if (box && !box.contains(e.target) && e.target !== sel) close(); }, true);
+    addEventListener('scroll', e => { if (box && !box.contains(e.target)) close(); }, true);
+    addEventListener('resize', () => close()); addEventListener('blur', () => close());
+    return { open };
+  })();
+  function usePicker(s, opt) {
+    s.addEventListener('mousedown', e => { if (e.button) return; e.preventDefault(); picker.open(s, opt); });
+    s.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey) return;
+      const letter = e.key.length === 1 && e.key !== ' ';
+      if (letter || [' ', 'Enter', 'ArrowDown', 'ArrowUp', 'F4'].includes(e.key)) { e.preventDefault(); picker.open(s, opt, letter ? e.key : ''); }
+    });
+  }
+
   function buildEditor(cfg) {
+    // the number of matches is free: 1 to 8 rows, kept in <prefix>_rows.  Every row exists here, only the used ones show.
+    const MAX = 8, START = cfg.rows.length, rowsKey = cfg.prefix + '_rows';
+    while (cfg.rows.length < MAX) cfg.rows.push(['MATCH ' + (cfg.rows.length + 1) + ' - BO3', 'TBC', 'TBC', 'TBC']);
+    const count = () => Math.max(1, Math.min(MAX, Number((state.data || {})[rowsKey]) || START));
+    const cards = [];
     const inputs = [];      // [key, el, default, state, paint]
     const teamSelects = []; // [select, thumbnail, flag select, flag image]
     let teams = [];
@@ -1030,7 +1451,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       if (src) fimg.src = src; else fimg.removeAttribute('src');
     }
     // TRI code: the short tag on screen. Saved per team, so it follows the team to every row.
-    const triKey = code => `${cfg.prefix}_tri_${code}`;
+    const triKey = code => `${cfg.tri || cfg.prefix}_tri_${code}`;
     function paintTri(sel, box) {
       if (document.activeElement === box) return;
       const code = sel.value, v = (state.data || {})[triKey(code)] || code;
@@ -1045,7 +1466,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       };
       box.onkeydown = e => { if (e.key === 'Enter') box.blur(); };
       triBoxes.push([sel, box]);
-      return h('td', null, box);
+      return box;
     }
     function setTeam(sel, value) {
       if (value && ![...sel.options].some(o => o.value === value)) sel.append(h('option', { value, textContent: value }));
@@ -1063,7 +1484,14 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       CC.forEach(([v, t]) => flag.append(h('option', { value: v, textContent: t })));
       flag.onchange = () => send(p + side + 'cc', flag.value);
       inputs.push([p + side + 'cc', flag, '']);
-      return h('td', null, h('div', { className: 'team' }, img, sel, h('span', { className: 'flagbox' }, fimg, flag)));
+      sel.title = 'Team ' + side.toUpperCase();
+      usePicker(sel, { hint: 'Search team', icon: v => v === 'TBC' ? '' : `/scenes/${cfg.scene}/assets/teams/${encodeURIComponent(v)}.png`, tag: v => (state.data || {})[triKey(v)] || v });
+      usePicker(flag, { hint: 'Search country', flags: true, tag: v => v === 'none' ? '' : v, alias: COUNTRY_ALIAS,
+        // this team's own flag first, then the flags of the other teams, then every country
+        pinned: () => { const own = (teams.find(t => t.code === sel.value) || {}).country; return { own, list: [...new Set([own, ...teams.map(t => t.country).sort()])].filter(Boolean) }; }, icon: v => v && v !== 'none' ? `/scenes/${cfg.scene}/assets/flags/${v}.png` : '' });
+      // mirrored around the score: logo closest to it, then name, flag and TRI code
+      const parts = [img, sel, h('span', { className: 'flagbox' }, fimg, flag), triCell(sel)];
+      return h('div', { className: 'mteam ' + side }, ...(side === 'a' ? parts.reverse() : parts));
     }
     fetch(`/scenes/${cfg.scene}/teams.json`).then(r => r.json()).then(j => {
       teams = j.teams || [];
@@ -1082,42 +1510,104 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     const tz = h('input', { spellcheck: false });
     tz.onchange = () => api('/api/data', post(Object.fromEntries(cfg.rows.map((_, i) => [`${cfg.prefix}${i + 1}_tz`, tz.value]))));
     tz.onkeydown = e => { if (e.key === 'Enter') tz.blur(); };
-    inputs.push([`${cfg.prefix}1_tz`, tz, 'GMT +8']);
+    inputs.push([`${cfg.prefix}1_tz`, tz, cfg.tz || 'GMT +8']);
     headRow.append(fld('Time zone', tz));
     $(cfg.headId).replaceWith(headRow);
 
-    const body = h('tbody');
-    const table = h('table', { className: 'mtable' });
-    table.innerHTML = '<colgroup><col style="width:26px"><col style="width:12%"><col style="width:52px"><col><col style="width:46px"><col style="width:38px"><col><col style="width:46px"><col style="width:58px"></colgroup>' +
-      '<thead><tr><th title="Show this row on screen">On</th><th>Match</th><th>Time</th><th>Team A</th><th title="Short code shown on screen">TRI</th><th>Score</th><th>Team B</th><th title="Short code shown on screen">TRI</th><th>Next</th></tr></thead>';
-    table.append(body);
+    // one card per match: Team A | score | Team B
+    const list = h('div', { className: 'mlist' + (cfg.short ? ' short' : '') });
+    list.append(h('div', { className: 'mlabels' }, ...['', cfg.short ? 'Time' : 'Match', 'Team A', cfg.short ? '' : 'Score', 'Team B', '', ...(cfg.short ? [] : [''])].map(t => h('span', { textContent: t }))));
+    const looks = [];      // repaint of each card's state
     cfg.rows.forEach((d, i) => {
       const n = i + 1, p = `${cfg.prefix}${n}_`;
-      const on = h('input', { type: 'checkbox', checked: true });
+      const on = h('input', { type: 'checkbox', className: 'sw', checked: true, title: 'Show this match on screen' });
       on.onchange = () => send(p + 'on', on.checked ? '1' : '0');
       inputs.push([p + 'on', on, '1']);
+      const time = text(p + 'time', d[3]); time.className = 'mtime'; time.title = 'Time';
+      const ta = team(p, 'a', d[1]), tb = team(p, 'b', d[2]);
+      const del = h('button', { className: 'mdel', textContent: '✕', title: 'Remove this match', onclick: () => removeMatch(n) });
+      if (cfg.short) {
+        const card = h('div', { className: 'mcard' }, on, time, ta, h('span', { className: 'mvs', textContent: 'VS' }), tb, del);
+        cards.push(card);
+        const look = () => card.classList.toggle('off', !on.checked);
+        on.addEventListener('change', look);
+        looks.push(look); list.append(card);
+        return;
+      }
+      const title = text(p + 'title', d[0]); title.className = 'mname'; title.title = 'Match name';
+      const score = text(p + 'score', '', 'VS'); score.className = 'mscore'; score.title = 'Score, for example 3-2 (empty = not played yet)';
       const nx = h('button', { className: 'nx', title: 'Highlight this match as NEXT' });
       const st = { v: n === 1 ? '1' : '0' };
-      const paint = () => { const a = st.v === '1'; nx.textContent = a ? '★ NEXT' : '☆'; nx.style.borderColor = nx.style.color = a ? cfg.accent : ''; };
+      const paint = () => { nx.textContent = st.v === '1' ? '★ NEXT' : '☆ Next'; look(); };
       nx.onclick = () => { st.v = st.v === '1' ? '0' : '1'; paint(); send(p + 'next', st.v); };
+      const card = h('div', { className: 'mcard' }, on, h('div', { className: 'mwhen' }, title, time), ta, score, tb, nx, del);
+      cards.push(card);
+      card.style.setProperty('--hot', cfg.accent);
+      function look() {
+        const s = score.value.match(/(\d+)\D+(\d+)/), a = s ? Number(s[1]) : 0, b = s ? Number(s[2]) : 0;
+        card.classList.toggle('off', !on.checked);
+        card.classList.toggle('done', !!score.value.trim());
+        card.classList.toggle('next', st.v === '1' && !score.value.trim());
+        ta.classList.toggle('lost', a < b); tb.classList.toggle('lost', b < a);
+      }
+      score.addEventListener('input', look); on.addEventListener('change', look);
       paint();
       inputs.push([p + 'next', nx, n === 1 ? '1' : '0', st, paint]);
-      const ta = team(p, 'a', d[1]), tb = team(p, 'b', d[2]);
-      body.append(h('tr', null,
-        h('td', null, on),
-        h('td', null, text(p + 'title', d[0])),
-        h('td', null, text(p + 'time', d[3])),
-        ta, triCell(ta.querySelector('select')),
-        h('td', null, text(p + 'score', '')),
-        tb, triCell(tb.querySelector('select')),
-        h('td', null, nx)));
+      looks.push(look); list.append(card);
     });
-    $(cfg.rowsId).append(table);
+    $(cfg.rowsId).append(list);
 
-    const keys = () => cfg.rows.flatMap((_, i) => ['on', 'title', 'time', 'score', 'tz', 'a', 'b', 'next', 'alogo', 'blogo', 'acc', 'bcc'].map(s => `${cfg.prefix}${i + 1}_${s}`)).concat(cfg.head.map(k => k[0]));
+    const PARTS = ['on', 'title', 'time', 'score', 'tz', 'a', 'b', 'next', 'alogo', 'blogo', 'acc', 'bcc'];
+    const keys = () => cfg.rows.flatMap((_, i) => PARTS.map(s => `${cfg.prefix}${i + 1}_${s}`)).concat(cfg.head.map(k => k[0]), rowsKey);
+    // several fields at once, painted right away so a quick second click counts from the newest state
+    function save(body) {
+      const d = Object.assign({}, state.data, body);
+      for (const k in body) if (body[k] === null) delete d[k];
+      state.data = d; renderTvc(); renderL3();
+      return api('/api/data', post(body));
+    }
+    const rowKey = (n, s) => cfg.prefix + n + '_' + s;
+    // what match n shows now, with its defaults written out (null = automatic)
+    function readMatch(n) {
+      const d = state.data || {}, r = cfg.rows[n - 1];
+      const def = { on: '1', title: r[0], a: r[1], b: r[2], time: r[3], score: '', next: n === 1 && !cfg.short ? '1' : '0', tz: tz.value || cfg.tz || 'GMT +8' };
+      return Object.fromEntries(PARTS.map(s => [s, rowKey(n, s) in d ? d[rowKey(n, s)] : s in def ? def[s] : null]));
+    }
+    const onAir = () => state.scenes.some(s => s.visible && cfg.airs.includes(s.name));
+    function addMatch() {
+      const n = count() + 1; if (n > MAX) return;
+      const prev = readMatch(n - 1), body = Object.fromEntries(PARTS.map(s => [rowKey(n, s), null]));
+      const title = /\d+/.test(prev.title) ? prev.title.replace(/\d+/, n) : 'MATCH ' + n;
+      Object.assign(body, { [rowsKey]: String(n), [rowKey(n, 'title')]: cfg.short ? null : title, [rowKey(n, 'a')]: 'TBC', [rowKey(n, 'b')]: 'TBC', [rowKey(n, 'time')]: 'TBC', [rowKey(n, 'next')]: cfg.short ? null : '0', [rowKey(n, 'tz')]: prev.tz });
+      if (onAir()) body[rowKey(n, 'on')] = '0';      // on air: fill it in first, then switch it on
+      save(body);
+      const card = cards[n - 1]; card.scrollIntoView({ block: 'nearest' }); card.classList.add('fresh'); setTimeout(() => card.classList.remove('fresh'), 1200);
+    }
+    // the matches below move up one place
+    function removeMatch(n) {
+      const c = count(), m = readMatch(n), tag = t => (state.data || {})[triKey(t)] || t; if (c < 2) return;
+      if (!confirm('Remove match ' + n + ' (' + tag(m.a) + ' vs ' + tag(m.b) + ')?')) return;
+      const body = { [rowsKey]: String(c - 1) };
+      for (let i = n; i < c; i++) {
+        const next = readMatch(i + 1);
+        if (next.title) next.title = next.title.replace(/^(\s*MATCH\s+)(\d+)/i, (all, word, num) => Number(num) === i + 1 ? word + i : all);
+        PARTS.forEach(s => body[rowKey(i, s)] = cfg.short && (s === 'title' || s === 'next') ? null : next[s]);
+      }
+      PARTS.forEach(s => body[rowKey(c, s)] = null);
+      save(body);
+    }
+    const add = h('button', { className: 'madd', onclick: addMatch }), info = h('span', { className: 'minfo' });
     const reset = h('button', { className: 'sm', textContent: 'Reset to defaults' });
-    reset.onclick = () => confirm('Reset all match-ups of this tournament to the defaults?') && api('/api/data', post(Object.fromEntries(keys().map(k => [k, null]))));
-    $(cfg.rowsId).after(h('div', { className: 'mfootbar' }, reset));
+    reset.onclick = () => confirm(cfg.short ? 'Reset tomorrow\'s matches to the defaults?' : 'Reset all match-ups of this tournament to the defaults?') && api('/api/data', post(Object.fromEntries(keys().map(k => [k, null]))));
+    $(cfg.rowsId).after(h('div', { className: 'mfootbar' }, add, info, reset));
+    function paintRows() {
+      const c = count(), shown = cards.filter((x, i) => i < c && (state.data || {})[rowKey(i + 1, 'on')] !== '0').length;
+      cards.forEach((x, i) => x.hidden = i >= c);
+      list.classList.toggle('one', c < 2); list.classList.toggle('many', c > 5);
+      add.disabled = c >= MAX; add.textContent = '+ Add match';
+      add.title = c >= MAX ? MAX + ' matches is the most that fits on screen' : 'Add a match below';
+      info.textContent = shown === c ? c + (c > 1 ? ' matches' : ' match') : shown + ' of ' + c + ' shown';
+    }
 
     function render() {
       const d = state.data || {};
@@ -1131,6 +1621,8 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       }
       teamSelects.forEach(([sel, img, flag, fimg]) => { paintTeam(sel, img); paintFlag(sel, flag, fimg); });
       triBoxes.forEach(([sel, box]) => paintTri(sel, box));
+      looks.forEach(f => f());
+      paintRows();
     }
     editors.push(render);
   }
@@ -1147,15 +1639,41 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   })();
   const renderTvc = () => editors.forEach(r => r());
   buildEditor({
-    scene: 'tvc', prefix: 'm', headId: 'tvcHead', rowsId: 'tvcRows', accent: '#60ffff',
-    head: [['tvc_stage', 'GROUP STAGE', 'Stage (also Big Countdown)'], ['tvc_day', 'DAY 1', 'Day (also Big Countdown)'], ['tvc_label', 'STARTING IN', 'Countdown label']],
+    scene: 'tvc', prefix: 'm', headId: 'tvcHead', rowsId: 'tvcRows', accent: '#60ffff', airs: ['tvc', 'today'],
+    head: [['tvc_stage', 'GROUP STAGE', 'Stage (also Big Countdown)'], ['tvc_day', 'DAY 1', 'Day (also Big Countdown)'], ['tvc_label', 'STARTING IN', 'Countdown label'], ['td_title', 'TODAY\'S MATCHES', 'Today\'s Matches headline']],
     rows: [['MATCH 1 - BO3', 'NS', 'DMT', '13:00'], ['MATCH 2 - BO3', 'NS', 'DMT', '14:00'], ['MATCH 3 - BO3', 'NS', 'DMT', '15:00'], ['MATCH 4 - BO3', 'NS', 'DMT', '16:00']],
   });
   buildEditor({
-    scene: 'kws', prefix: 'k', headId: 'kwsHead', rowsId: 'kwsRows', accent: '#4a60dc',
+    scene: 'kws', prefix: 'k', headId: 'kwsHead', rowsId: 'kwsRows', accent: '#4a60dc', airs: ['kws'],
     head: [['kws_stage', 'GROUP STAGE DAY 1', 'Schedule subtitle']],
     rows: [['MATCH 1 - BO3', 'BTR', 'AG', '13:00'], ['MATCH 2 - BO3', 'BTR', 'AG', '14:00'], ['MATCH 3 - BO3', 'BTR', 'AG', '15:00'], ['MATCH 4 - BO3', 'BTR', 'AG', '16:00']],
   });
+  // Tomorrow Matches (scenes/tomorrow): own fields tm_*, tm<n>_*; teams, logos and TRI codes shared with the KIC match-ups
+  buildEditor({
+    scene: 'tvc', prefix: 'tm', tri: 'm', short: true, tz: 'GMT+7', airs: ['tomorrow'], headId: 'tmHead', rowsId: 'tmRows',
+    head: [['tm_title', 'TOMORROW MATCHES', 'Headline']],
+    rows: [['', 'NS', 'DMT', '15:00'], ['', 'NS', 'DMT', '16:00'], ['', 'NS', 'DMT', '18:00'], ['', 'NS', 'DMT', '20:00']],
+  });
+  // Prize Pool: KIC (scenes/prizepool, 5 prizes) and KWS (scenes/kprizepool, total only), each with its own texts
+  function buildPrizes(host, prefix, title, total, prizes) {
+    const inputs = [];
+    const box = (key, def) => {
+      const el = Object.assign(document.createElement('input'), { spellcheck: false });
+      el.onchange = () => api('/api/data', post({ [key]: el.value === def ? null : el.value }));
+      el.onkeydown = e => { if (e.key === 'Enter') el.blur(); };
+      inputs.push([key, el, def]); return el;
+    };
+    const fld = (label, el) => h('label', { class: 'fld' }, h('span', {}, label), el);
+    $(host).append(
+      h('div', { class: 'pzhead' }, fld('Headline', box(prefix + '_title', title)), fld('Total', box(prefix + '_total', total))));
+    if (prizes.length) $(host).append(h('div', { class: 'pzgrid' }, prizes
+        .map(([amt, lbl], i) => h('div', { class: 'pzcell' }, fld('Prize ' + (i + 1), box(prefix + (i + 1) + '_amt', amt)), box(prefix + (i + 1) + '_lbl', lbl)))));
+    const reset = h('button', { class: 'sm', onclick: () => confirm('Reset the prize pool texts to the defaults?') && api('/api/data', post(Object.fromEntries(inputs.map(([k]) => [k, null])))) }, 'Reset to defaults');
+    $(host).append(h('div', { class: 'mfootbar' }, reset));
+    editors.push(() => { const d = state.data || {}; for (const [k, el, def] of inputs) { const v = k in d ? d[k] : def; if (document.activeElement !== el && el.value !== v) el.value = v; } });
+  }
+  buildPrizes('pzEdit', 'pz', 'PRIZE POOL', '$1,000,000', [['$300,000', 'CHAMPIONS'], ['$160,000', '2ND PLACE'], ['$100,000', '3RD-4TH PLACE'], ['$45,000', '5-8TH PLACE'], ['$20,000', '9-16TH PLACE']]);
+  buildPrizes('kpzEdit', 'kpz', 'TOTAL PRIZEPOOL', '12,000 USD', []);
 
   // =====================================================================
   //  Lower thirds editor (tables) — scenes l3-single / l3-double / l3-triple / l3-headline
@@ -1163,7 +1681,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   const L3_SCENES = [
     { scene: 'l3-single', kws: 'kl3-single', title: 'Single', slots: [['l3s_name', 'l3s_role']] },
     { scene: 'l3-double', kws: 'kl3-double', title: 'Double', slots: [['l3d1_name', 'l3d1_role'], ['l3d2_name', 'l3d2_role']] },
-    { scene: 'l3-triple', kws: 'kl3-triple', title: 'Triple', slots: [['l3t1_name', 'l3t1_role'], ['l3t2_name', 'l3t2_role'], ['l3t3_name', 'l3t3_role']] },
+    { scene: 'l3-triple', kws: 'kl3-triple', title: 'Triple', slots: [['l3t1_name', 'l3t1_role'], ['l3t2_name', 'l3t2_role'], ['l3t3_name', 'l3t3_role'], ['l3t4_name', 'l3t4_role'], ['l3t5_name', 'l3t5_role'], ['l3t6_name', 'l3t6_role']], grow: 'l3t_rows', min: 3 },
   ];
   const L3_HEADS = {
     kic: { scene: 'l3-headline', t: 'l3h_title', s: 'l3h_sub', v: 'l3h_speed', ph: '2026 HONOR OF KINGS INTERNATIONAL CHAMPIONSHIP' },
@@ -1183,6 +1701,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     l3.slotInputs.push([key, el]);
     return el;
   }
+  const l3grow = [];
   // one block per graphic (static structure)
   (function () {
     const div = (className, ...kids) => mk('div', { className }, ...kids);
@@ -1192,17 +1711,37 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     for (const g of L3_SCENES) {
       const head = div('l3bhead', mk('b', { textContent: g.title }));
       for (const [mode, sc] of [['kic', g.scene], ['kws', g.kws]]) {
-        const w = div('l3act', ...actions(sc)); w.dataset.mode = mode; head.append(w);
+        const w = div('l3act', ...actions(sc)); w.dataset.mode = mode; w.dataset.scene = sc; head.append(w);
       }
-      const block = div('l3block', head);
+      const block = div('l3block', head), lines = [];
       g.slots.forEach(([nk, rk], i) => {
         const sel = mk('select', { title: 'Pick from the roster' }); l3.rosterSels.push([sel, nk, rk]);
+        usePicker(sel, { hint: 'Search name', skipEmpty: true });
         sel.onchange = () => {
           const p = (l3.roster || [])[Number(sel.value)]; if (sel.value === '' || !p) return;
           api('/api/data', post({ [nk]: p.n, [rk]: p.r })); sel.value = '';
         };
-        block.append(div('l3row', mk('i', { textContent: String(i + 1) }), l3text(nk, 'Name'), l3text(rk, 'Role'), sel));
+        const row = div('l3row', mk('i', { textContent: String(i + 1) }), l3text(nk, 'Name'), l3text(rk, 'Role'), sel);
+        if (g.grow) row.append(mk('button', { className: 'mdel', textContent: '✕', title: 'Remove this name', onclick: () => removeName(i) }));
+        lines.push(row); block.append(row);
       });
+      // Triple can hold more names: the extra ones only show on screen once they have a name
+      const D = () => state.data || {};
+      const names = () => { let c = Math.max(g.min, Number(D()[g.grow]) || 0); g.slots.forEach(([nk], i) => { if (D()[nk]) c = Math.max(c, i + 1); }); return Math.min(g.slots.length, c); };
+      const save = body => { state.data = Object.assign({}, state.data, body); for (const k in body) if (body[k] === null) delete state.data[k]; renderL3(); return api('/api/data', post(body)); };
+      function removeName(i) {
+        const c = names(), body = { [g.grow]: c - 1 > g.min ? String(c - 1) : null };
+        for (let k = i; k < c; k++) g.slots[k].forEach((key, j) => { const from = k + 1 < c ? D()[g.slots[k + 1][j]] : undefined; body[key] = from === undefined ? null : from; });
+        save(body);
+      }
+      if (g.grow) {
+        const add = mk('button', { className: 'madd', textContent: '+ Add name', onclick: () => { const c = names(); if (c < g.slots.length) { save({ [g.grow]: String(c + 1) }); lines[c].querySelector('input').focus(); } } });
+        block.append(add);
+        l3grow.push(() => {
+          const c = names(); lines.forEach((x, i) => x.hidden = i >= c); block.classList.toggle('more', c > g.min);
+          add.disabled = c >= g.slots.length; add.title = add.disabled ? g.slots.length + ' names is the most that fits on screen' : 'Show another name next to these';
+        });
+      }
       $('l3Slots').append(block);
     }
     // headline: one block per set, each with a scrolling ticker and its own speed
@@ -1212,7 +1751,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       const block = div('l3block',
         div('l3bhead', mk('b', { textContent: set.toUpperCase() + ' headline' }), div('l3act', ...actions(H.scene))),
         div('l3hl', field('Title', l3text(H.t, H.ph)), field('Speed px/s', speed), field('Ticker text (scrolls on air)', l3text(H.s, ''))));
-      block.dataset.set = set; $('l3Head').append(block);
+      block.dataset.set = set; block.querySelector('.l3act').dataset.scene = H.scene; $('l3Head').append(block);
     }
     // KIC | KWS switch
     const tabs = [...document.querySelectorAll('#l3tabs button')];
@@ -1224,6 +1763,109 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       l3send('l3_heads', JSON.stringify([...l3json('l3_heads', []), { t: d[H.t] || '', s: d[H.s] || '' }]));
     };
   })();
+  // ---- upper third (score bug): two teams and their score, one block per tournament ----
+  const U3_SETS = {
+    kic: { scene: 'u3-score', p: 'u3_', src: 'tvc', m: 'm', tri: 'm_tri_', a: 'NS', b: 'DMT' },
+    kws: { scene: 'ku3-score', p: 'ku3_', src: 'kws', m: 'k', tri: 'k_tri_', a: 'BTR', b: 'AG' },
+  };
+  const u3paint = [];
+  for (const [set, U] of Object.entries(U3_SETS)) {
+    const div = (className, ...kids) => mk('div', { className }, ...kids);
+    const get = k => { const d = state.data || {}; return U.p + k in d ? String(d[U.p + k]) : U[k] || ''; };
+    const send = o => {
+      const body = Object.fromEntries(Object.entries(o).map(([k, v]) => [U.p + k, v]));
+      state.data = Object.assign({}, state.data, body); paint();          // quick clicks count from the newest value
+      return api('/api/data', post(body));
+    };
+    const tag = code => (state.data || {})[U.tri + code] || code;
+    const matchOf = n => { const d = state.data || {}, p = U.m + n + '_'; return { a: d[p + 'a'] || (n > 4 ? 'TBC' : U.a), b: d[p + 'b'] || (n > 4 ? 'TBC' : U.b), score: String(d[p + 'score'] || '') }; };
+    const side = k => {
+      const sel = mk('select', { title: 'Team' }), img = mk('img', { alt: '' });
+      img.onload = () => { img.style.visibility = 'visible'; };
+      sel.onchange = () => send({ [k]: sel.value });
+      usePicker(sel, { hint: 'Search team', icon: v => v === 'TBC' ? '' : '/scenes/' + U.src + '/assets/teams/' + encodeURIComponent(v) + '.png', tag });
+      const num = mk('input', { inputMode: 'numeric', maxLength: 2, placeholder: '-', title: 'Score' });
+      num.onchange = () => send({ ['s' + k]: num.value.replace(/\D/g, '') });
+      num.onkeydown = e => { if (e.key === 'Enter') num.blur(); };
+      const step = by => send({ ['s' + k]: String(Math.max(0, Math.min(99, (Number(get('s' + k)) || 0) + by))), ['s' + (k === 'a' ? 'b' : 'a')]: get('s' + (k === 'a' ? 'b' : 'a')) || '0' });
+      const el = div('u3side ' + k, div('u3team', img, sel), div('u3num', mk('button', { textContent: '−', title: 'One less', onclick: () => step(-1) }), num, mk('button', { textContent: '+', title: 'One more', onclick: () => step(1) })));
+      return { k, el, sel, img, num };
+    };
+    const A = side('a'), B = side('b');
+    const loads = [1, 2, 3, 4, 5, 6, 7, 8].map(n => mk('button', { title: 'Use the teams and score of match ' + n, onclick: () => {
+      const m = matchOf(n), s = m.score.match(/(\d+)\D+(\d+)/);
+      send({ a: m.a, b: m.b, sa: s ? s[1] : '', sb: s ? s[2] : '' });
+    } }));
+    const block = div('l3block',
+      div('l3bhead', mk('b', { textContent: 'Score' }), div('l3act',
+        mk('button', { className: 'l3show', textContent: 'Show', onclick: () => api('/api/scenes/' + U.scene + '/show') }),
+        mk('button', { textContent: 'Hide', onclick: () => api('/api/scenes/' + U.scene + '/hide') }))),
+      div('u3load', mk('span', { textContent: 'Load match' }), ...loads),
+      div('u3row', A.el, mk('i', { textContent: 'VS' }), B.el),
+      div('u3tools',
+        mk('button', { textContent: '⇄ Swap sides', onclick: () => send({ a: get('b'), b: get('a'), sa: get('sb'), sb: get('sa') }) }),
+        mk('button', { textContent: '0 - 0', title: 'Start the score at 0 - 0', onclick: () => send({ sa: '0', sb: '0' }) }),
+        mk('button', { textContent: 'Show VS', title: 'Clear the score: VS on screen', onclick: () => send({ sa: '', sb: '' }) })));
+    block.dataset.set = set; block.classList.add('u3score'); block.querySelector('.l3act').dataset.scene = U.scene; $('u3Edit').append(block);
+    function paint() {
+      for (const x of [A, B]) {
+        const v = get(x.k);
+        if (document.activeElement !== x.sel) { if (v && ![...x.sel.options].some(o => o.value === v)) x.sel.append(mk('option', { value: v, textContent: v })); x.sel.value = v; }
+        const src = v ? '/scenes/' + U.src + '/assets/teams/' + encodeURIComponent(v) + '.png' : '';
+        if (x.img.dataset.src !== src) { x.img.dataset.src = src; x.img.style.visibility = 'hidden'; x.img.src = src; }
+        if (document.activeElement !== x.num) x.num.value = get('s' + x.k);
+      }
+      loads.forEach((b, i) => { b.hidden = i >= (Number((state.data || {})[U.m + '_rows']) || 4); const m = matchOf(i + 1); b.textContent = (i + 1) + ' · ' + tag(m.a) + ' vs ' + tag(m.b); });
+    }
+    u3paint.push(paint);
+    fetch('/scenes/' + U.src + '/teams.json').then(r => r.json()).then(j => {
+      for (const x of [A, B]) x.sel.replaceChildren(...(j.teams || []).map(t => mk('option', { value: t.code, textContent: t.name || t.code })));
+      paint();
+    }).catch(() => {});
+  }
+
+  // ---- technical pause: its own clock, teams come from the score bug above ----
+  (function () {
+    const div = (className, ...kids) => mk('div', { className }, ...kids);
+    const D = () => state.data || {}, now = () => GFXHub.serverNow();
+    const send = o => {
+      state.data = Object.assign({}, state.data, o); paint();
+      return api('/api/data', post(Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v === '' ? null : v]))));
+    };
+    const parse = s => { const m = String(s).trim().match(/^(\d{1,3})(?:[:.](\d{1,2}))?$/); return m ? (Number(m[1]) * 60 + Number(m[2] || 0)) * 1000 : null; };
+    const clock = mk('b', { className: 'tpclock' });
+    const run = mk('button', { className: 'l3show', onclick: () => D().tp_at
+      ? send({ tp_ms: String(Math.round(GFXTime.pauseMs(D(), now()))), tp_at: '' })
+      : send({ tp_at: String(Math.round(now())) }) });
+    const from = mk('input', { className: 'tptime', placeholder: '00:00', title: 'Clock starts from this time (MM:SS)', spellcheck: false });
+    const zero = () => parse(from.value) || 0;
+    const setTime = () => send(D().tp_at ? { tp_ms: String(zero()), tp_at: String(Math.round(now())) } : { tp_ms: String(zero()) });
+    from.onchange = () => { const v = parse(from.value); if (v == null) from.value = ''; send({ tp_from: from.value }); setTime(); };
+    from.onkeydown = e => { if (e.key === 'Enter') from.blur(); };
+    const dir = v => mk('button', { textContent: v === 'up' ? 'Count up' : 'Count down', onclick: () => send({ tp_dir: v, tp_ms: String(Math.round(GFXTime.pauseMs(D(), now()))), tp_at: D().tp_at ? String(Math.round(now())) : '' }) });
+    const up = dir('up'), down = dir('down');
+    const label = mk('input', { placeholder: 'TECHNICAL PAUSE', spellcheck: false, title: 'Text next to the clock' });
+    label.onchange = () => send({ tp_label: label.value });
+    label.onkeydown = e => { if (e.key === 'Enter') label.blur(); };
+    const block = div('l3block',
+      div('l3bhead', mk('b', { textContent: 'Technical pause' }), div('l3act',
+        mk('button', { className: 'l3show', textContent: 'Show', onclick: () => api('/api/scenes/u3-pause/show') }),
+        mk('button', { textContent: 'Hide', onclick: () => api('/api/scenes/u3-pause/hide') }))),
+      div('tprow', clock, run, mk('button', { textContent: 'Reset', title: 'Stop and go back to the start time', onclick: () => send({ tp_ms: String(zero()), tp_at: '' }) }),
+        mk('span', { textContent: 'From' }), from, div('tpdir', up, down), label));
+    block.dataset.set = 'kic'; block.classList.add('u3pause'); block.querySelector('.l3act').dataset.scene = 'u3-pause'; $('u3Edit').append(block);
+    function tick() { const t = GFXTime.pauseText(D(), now()); if (clock.textContent !== t) clock.textContent = t; }
+    function paint() {
+      const d = D(), on = !!d.tp_at;
+      run.textContent = on ? 'Pause' : 'Start'; block.classList.toggle('tprun', on);
+      up.classList.toggle('on', d.tp_dir !== 'down'); down.classList.toggle('on', d.tp_dir === 'down');
+      if (document.activeElement !== from) from.value = d.tp_from || '';
+      if (document.activeElement !== label) label.value = d.tp_label || '';
+      tick();
+    }
+    u3paint.push(paint); setInterval(tick, 200);
+  })();
+
   function l3renderLists() {
     const roster = l3json('l3_roster', L3_DEF_ROSTER), heads = l3json('l3_heads', []);
     const focus = document.activeElement && document.activeElement.closest && document.activeElement.closest('#l3Roster, #l3Heads');
@@ -1260,113 +1902,12 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   function renderL3() {
     const d = state.data || {};
     for (const [k, el] of l3.slotInputs) if (document.activeElement !== el && el.value !== (d[k] || '')) el.value = d[k] || '';
+    l3grow.forEach(f => f());
     l3renderLists();
+    u3paint.forEach(f => f());
+    document.querySelectorAll('.l3act[data-scene]').forEach(a => a.classList.toggle('live', state.scenes.some(s => s.name === a.dataset.scene && s.visible)));
   }
 
-  // ---- transitions & stingers ----
-  const FX_DEF = {
-    t: [{ type: 'cut', ms: 0 }, { type: 'fade', ms: 500 }, { type: 'wipe', ms: 600 }, { type: 'slide', ms: 600 }],
-    s: [{ file: '', cut: 500 }, { file: '', cut: 500 }, { file: '', cut: 500 }, { file: '', cut: 500 }],
-  };
-  const FX_TYPES = [['cut', 'Cut'], ['fade', 'Fade'], ['slide', 'Slide'], ['wipe', 'Wipe'], ['zoom', 'Zoom'], ['s1', 'Stinger 1'], ['s2', 'Stinger 2'], ['s3', 'Stinger 3'], ['s4', 'Stinger 4']];
-  let fxFiles = [], fxSig = '';
-  function fxCfg() {
-    let saved = {};
-    try { saved = JSON.parse((state.data || {}).fx_config || '{}'); } catch (e) {}
-    return { t: FX_DEF.t.map((d, i) => Object.assign({}, d, (saved.t || [])[i])), s: FX_DEF.s.map((d, i) => Object.assign({}, d, (saved.s || [])[i])) };
-  }
-  const fxSave = cfg => api('/api/data', post({ fx_config: JSON.stringify(cfg) }));
-  async function fxFire(slot) {
-    if (!pvwScene) return;
-    const r = await fetch('/api/transition/' + slot + '?scene=' + encodeURIComponent(pvwScene));
-    if (!r.ok) alert((await r.json()).error);
-  }
-  function fxLoadFiles() {
-    return fetch('/api/stingers').then(r => r.json()).then(j => { fxFiles = j.files || []; fxSig = ''; renderFx(); }).catch(() => {});
-  }
-  // the list behind a transition's arrow
-  const fxMenu = document.createElement('div');
-  fxMenu.className = 'fxmenu'; fxMenu.hidden = true;
-  document.body.appendChild(fxMenu);
-  function openFxMenu(i, btn) {
-    if (!fxMenu.hidden && fxMenu.dataset.i === String(i)) { fxMenu.hidden = true; return; }
-    const cfg = fxCfg(); fxMenu.dataset.i = i; fxMenu.innerHTML = '';
-    for (const [value, label] of FX_TYPES) {
-      const item = document.createElement('button');
-      const empty = /^s[1-4]$/.test(value) && !(cfg.s[Number(value[1]) - 1] || {}).file;
-      item.textContent = label + (empty ? ' (no video)' : '');
-      item.disabled = empty;
-      item.className = cfg.t[i].type === value ? 'on' : '';
-      if (value === 's1') fxMenu.append(document.createElement('hr'));
-      item.onclick = async () => {
-        fxMenu.hidden = true;
-        cfg.t[i].type = value;
-        if (!cfg.t[i].ms) cfg.t[i].ms = 500;
-        state.data.fx_config = JSON.stringify(cfg);
-        renderFx(); await fxSave(cfg);
-      };
-      fxMenu.append(item);
-    }
-    fxMenu.hidden = false;
-    const r = btn.getBoundingClientRect(), w = fxMenu.offsetWidth, h = fxMenu.offsetHeight;
-    fxMenu.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px';
-    fxMenu.style.top = Math.max(8, Math.min(r.bottom + 4, innerHeight - h - 8)) + 'px';
-  }
-  document.addEventListener('click', e => { if (!fxMenu.hidden && !fxMenu.contains(e.target)) fxMenu.hidden = true; });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') fxMenu.hidden = true; });
-  addEventListener('resize', () => { fxMenu.hidden = true; });
-
-  function renderFx() {
-    const cfg = fxCfg(), el = (tag, props) => Object.assign(document.createElement(tag), props || {});
-    // transitions: split buttons (press = take, arrow = choose the effect), vMix style
-    const tbox = $('fxT');
-    if (!tbox.children.length) for (let i = 0; i < 4; i++) {
-      const go = el('button', { className: 'go', onclick: () => fxFire('t' + (i + 1)) });
-      const more = el('button', { className: 'dd', textContent: '▾', title: 'Choose the effect for transition ' + (i + 1) });
-      more.onclick = e => { e.stopPropagation(); openFxMenu(i, more); };
-      tbox.append(el('div', { className: 'split' }));
-      tbox.lastChild.append(go, more);
-    }
-    [...tbox.children].forEach((w, i) => {
-      const x = cfg.t[i], go = w.firstChild;
-      go.textContent = (FX_TYPES.find(t => t[0] === x.type) || FX_TYPES[0])[1];
-      const empty = /^s[1-4]$/.test(x.type) && !(cfg.s[Number(x.type[1]) - 1] || {}).file;
-      go.disabled = !pvwScene || empty;
-      go.title = empty ? 'This stinger has no video yet' : !pvwScene ? 'Press PVW on a scene first' : 'Take the previewed scene with ' + go.textContent;
-    });
-    const sbox = $('fxS');
-    if (!sbox.children.length) for (let i = 0; i < 4; i++) sbox.append(el('button', { textContent: 'S' + (i + 1), onclick: () => fxFire('s' + (i + 1)) }));
-    [...sbox.children].forEach((btn, i) => {
-      const f = cfg.s[i].file;
-      btn.disabled = !pvwScene || !f;
-      btn.title = 'Stinger ' + (i + 1) + (f ? ' - ' + f : ' - no video yet');
-    });
-    const set = $('fxSet'), sig = JSON.stringify([cfg, fxFiles]);
-    if ($('setupModal').hidden || sig === fxSig || set.contains(document.activeElement)) return;
-    fxSig = sig; set.innerHTML = '';
-    const select = (opts, value, on) => { const s = el('select', { onchange: () => on(s.value) }); opts.forEach(([v, t]) => s.append(el('option', { value: v, textContent: t }))); s.value = value; return s; };
-    const number = (value, on) => { const n = el('input', { type: 'number', min: 0, step: 50, value }); n.onchange = () => on(Number(n.value)); n.onkeydown = e => { if (e.key === 'Enter') n.blur(); }; return n; };
-    cfg.t.forEach((x, i) => {
-      const row = el('div', { className: 'fxline' });
-      row.append(el('span', { textContent: 'Transition ' + (i + 1) }), select(FX_TYPES, x.type, v => { x.type = v; fxSave(cfg); }), number(x.ms, v => { x.ms = v; fxSave(cfg); }), el('small', { textContent: 'ms' }));
-      set.append(row);
-    });
-    cfg.s.forEach((x, i) => {
-      const row = el('div', { className: 'fxline' });
-      const pick = el('input', { type: 'file', accept: '.webm,.mp4', hidden: true });
-      pick.onchange = async () => {
-        const f = pick.files[0]; if (!f) return;
-        const r = await fetch('/api/stingers/upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f });
-        const j = await r.json(); if (!r.ok) return alert(j.error);
-        x.file = j.file; await fxSave(cfg); document.activeElement.blur(); fxLoadFiles();
-      };
-      const up = el('button', { className: 'sm', textContent: 'Browse…', onclick: () => pick.click() });
-      row.append(el('span', { textContent: 'Stinger ' + (i + 1) }),
-        select([['', '— no video —'], ...fxFiles.map(f => [f, f])], x.file, v => { x.file = v; fxSave(cfg); }),
-        number(x.cut, v => { x.cut = v; fxSave(cfg); }), el('small', { textContent: 'ms cut' }), up, pick);
-      set.append(row);
-    });
-  }
   // ---- setup modal ----
   const setupTabs = [...document.querySelectorAll('#setupTabs button')];
   function openSetup(tab) {
@@ -1374,7 +1915,6 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     setupTabs.forEach(x => x.classList.toggle('on', x.dataset.t === tab));
     document.querySelectorAll('.dpane [data-pane]').forEach(p => p.hidden = p.dataset.pane !== tab);
     if (state.server) renderApi();
-    fxSig = ''; fxLoadFiles(); renderFx();
   }
   const closeSetup = () => { $('setupModal').hidden = true; document.body.style.overflow = ''; };
   setupTabs.forEach(x => x.onclick = () => openSetup(x.dataset.t));
@@ -1382,8 +1922,6 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   $('setupClose').onclick = closeSetup;
   $('setupModal').onclick = e => { if (e.target === $('setupModal')) closeSetup(); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSetup(); });
-  $('fxEdit').onclick = () => openSetup('fx');
-  fxLoadFiles();
 
   // ---- live connection ----
   GFXHub.onStatus(on => {
@@ -1396,14 +1934,13 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     state = s;
     if (!pvwRestored) {   // reopen the scene that was on PREVIEW last time
       pvwRestored = true;
-      setPreview(state.scenes.some(x => x.name === pvwScene) ? pvwScene : '');
+      setPreview(cued[pvwLayer] || '');
     }
     renderScenes();
     renderMonitorNames();
     renderTimer();
     renderTvc();
     renderL3();
-    renderFx();
     const k = state.scenes.map(x => x.name).join() + (state.server ? state.server.ips.join() : '');
     if (k !== apiKey) { apiKey = k; renderApi(); }
   });
@@ -1412,26 +1949,21 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   // page switcher (On air / Match-ups / Lower thirds / Setup)
   (function () {
     document.body.dataset.pg = 'live';
-    const pick = (btns, on) => btns.forEach(x => x.classList.toggle('on', x === on));
-    // Match-ups <> Lower thirds: two pages inside one card, stepped with the arrows
-    const PAGES = [['match', 'Match-ups'], ['l3', 'Lower thirds']];
-    let cur = 0;
-    function goPage(id) {
-      cur = Math.max(0, PAGES.findIndex(p => p[0] === id));
-      localStorage.setItem('gfx-cpage', PAGES[cur][0]);
-      document.getElementById('cpTitle').textContent = PAGES[cur][1];
-      document.getElementById('cpCount').textContent = (cur + 1) + ' / ' + PAGES.length;
-      document.querySelectorAll('.cpage').forEach(p => p.classList.toggle('on', p.dataset.cpage === PAGES[cur][0]));
+    // one row of tabs: each opens a page of the card (data-p) and, where a page has several parts, one part (data-i)
+    const tabs = [...document.querySelectorAll('#cpTabs button')];
+    const parts = { l3: [...document.querySelector('.l3grid').children], full: [...document.querySelectorAll('.fullpane')] };
+    const idOf = t => t.dataset.p + (t.dataset.i || '');
+    function open(tab) {
+      tabs.forEach(t => { const on = t === tab; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); });
+      document.querySelectorAll('.cpage').forEach(p => p.classList.toggle('on', p.dataset.cpage === tab.dataset.p));
+      (parts[tab.dataset.p] || []).forEach((x, n) => x.hidden = n !== Number(tab.dataset.i));
+      try { localStorage.setItem('gfx-cptab', idOf(tab)); } catch (e) {}
     }
-    const step = d => goPage(PAGES[(cur + d + PAGES.length) % PAGES.length][0]);
-    document.getElementById('cpPrev').onclick = () => step(-1);
-    document.getElementById('cpNext').onclick = () => step(1);
-    goPage(localStorage.getItem('gfx-cpage'));
-    const subs = [...document.querySelectorAll('#l3sub button')];
-    const goSub = i => { pick(subs, subs[i]); [...document.querySelector('.l3grid').children].forEach((x, n) => x.hidden = n !== i); };
-    subs.forEach((x, i) => x.onclick = () => goSub(i));
-    goSub(0);
+    tabs.forEach(t => t.onclick = () => open(t));
+    let last = ''; try { last = localStorage.getItem('gfx-cptab'); } catch (e) {}
+    open(tabs.find(t => idOf(t) === last) || tabs[0]);
   })();
 </script>
+<script src="/report.js"></script>
 </body>
 </html>
