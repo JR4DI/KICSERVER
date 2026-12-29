@@ -120,11 +120,18 @@
 
     async function refresh() {
       try { list = (await (await fetch('/api/media/waiting-tvc?dir=tvc')).json()).files || []; }
-      catch (e) { list = []; }
+      catch (e) { return; }
       // the hint only shows inside the control panel; on air an empty window stays see-through
       hint.style.display = !list.length && GFX.isPreview ? 'flex' : 'none';
     }
 
+    // server unreachable: keep the current picture on screen and ask again shortly
+    function advance() {
+      clearTimeout(stillTimer);
+      const retry = () => { stillTimer = setTimeout(advance, 2000); };
+      if (!list.length) return next();
+      fetch(list[(idx + 1) % list.length], { method: 'HEAD' }).then(r => r.ok ? next() : retry(), retry);
+    }
     async function next() {
       clearTimeout(stillTimer);
       if (!GFX.visible) return;
@@ -134,7 +141,7 @@
       if (/\.(png|jpe?g|webp|gif)$/i.test(src)) {
         video.pause(); video.style.display = 'none';
         image.src = src; image.style.display = '';
-        stillTimer = setTimeout(next, IMAGE_SECONDS * 1000);
+        stillTimer = setTimeout(advance, IMAGE_SECONDS * 1000);
       } else {
         image.style.display = 'none'; video.style.display = '';
         video.src = src;
@@ -143,8 +150,8 @@
       }
     }
 
-    video.addEventListener('ended', next);
-    video.addEventListener('error', () => { stillTimer = setTimeout(next, 1000); });
+    video.addEventListener('ended', advance);
+    video.addEventListener('error', () => { stillTimer = setTimeout(advance, 1000); });
 
     // keep the rotation going between airings so every sponsor gets airtime
     addEventListener('gfx:show', async () => {

@@ -17,6 +17,20 @@ const DATA_FILE = process.env.GFX_DATA_FILE ? path.resolve(ROOT, process.env.GFX
 const CONFIG_FILE = path.join(ROOT, 'config.json');
 const STATE_FILE = DATA_FILE.replace(/\.json$/, '') + '.state.json';   // what is on air + the timer
 
+// Everything the window prints is also kept in server.log, to find out later why it stopped.
+const LOG_FILE = process.env.GFX_DATA_FILE ? DATA_FILE + '.log' : path.join(ROOT, 'server.log');
+try { if (fs.statSync(LOG_FILE).size > 5e6) fs.renameSync(LOG_FILE, LOG_FILE + '.old'); } catch {}
+for (const k of ['log', 'error']) {
+  const print = console[k].bind(console);
+  console[k] = (...args) => {
+    print(...args);
+    try { fs.appendFileSync(LOG_FILE, `${new Date().toLocaleString()}  ${args.join(' ')}\n`); } catch {}
+  };
+}
+for (const [sig, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129], ['SIGBREAK', 149]]) {
+  process.on(sig, () => { console.log(`[server] stopped by ${sig} (window closed, Ctrl+C or shutdown)`); process.exit(code); });
+}
+
 // Stay on air: an unexpected error is logged and the server keeps running.
 process.on('uncaughtException', e => console.error('[error]', e && e.stack || e));
 process.on('unhandledRejection', e => console.error('[error]', e && e.stack || e));
@@ -308,10 +322,10 @@ const writeState = fileSaver(STATE_FILE, () => JSON.stringify({ savedAt: Date.no
 const saveState = () => { if (server.listening) writeState(); };
 
 // After a crash or restart, put back what was on air. Ignored if it is older than
-// 10 minutes, so yesterday's graphics never reappear by themselves.
+// 4 hours, so yesterday's graphics never reappear by themselves.
 function restoreState() {
   const s = loadJson(STATE_FILE, null);
-  if (!s || !(Date.now() - s.savedAt < 10 * 60000)) return;
+  if (!s || !(Date.now() - s.savedAt < 4 * 3600000)) return;
   Object.assign(visible, s.visible);
   Object.assign(timer, s.timer);
   const on = Object.keys(visible).filter(n => visible[n]);
@@ -345,6 +359,15 @@ setInterval(() => {
   const text = formatMs(timerRemaining());
   if (text !== lastTimerText) companionSet('timer', (lastTimerText = text));
 }, 250);
+
+// note sleeps/freezes and network address changes: both cut vMix off
+let beat = Date.now(), lastIps = lanIps().join(' ');
+setInterval(() => {
+  const gap = Date.now() - beat, ips = lanIps().join(' ');
+  beat = Date.now();
+  if (gap > 20000) console.log(`[server] computer was asleep or frozen for ${Math.round(gap / 1000)} s`);
+  if (ips !== lastIps) console.log(`[server] network address changed: ${lastIps || 'none'} -> ${(lastIps = ips) || 'none'}`);
+}, 5000);
 
 // ---------- minimal WebSocket (server -> client push) ----------
 // WebSocket instead of SSE: browsers cap SSE at ~6 connections per host, which
@@ -562,6 +585,18 @@ async function handleRequest(req, res) {
   if (p.startsWith('/api/')) return sendJson(res, 404, { ok: false, error: 'Unknown endpoint' });
 
   // ----- pages -----
+  // /failsafe/output.html or /failsafe/<scene>.html: a file to save on the vMix PC
+  m = p.match(/^\/failsafe\/([\w-]+)\.html$/);
+  if (m) {
+    const name = m[1];
+    if (name !== 'output' && !scanScenes().some(s => s.name === name)) return notFound(res);
+    const hosts = [(req.headers.host || '').replace(/[^\w.:-]/g, ''), ...lanIps().map(ip => `${ip}:${PORT}`), `localhost:${PORT}`];
+    const html = fs.readFileSync(path.join(PUBLIC_DIR, 'failsafe.html'), 'utf8')
+      .replace('__SERVERS__', JSON.stringify([...new Set(hosts.filter(Boolean))].map(h => 'http://' + h)))
+      .replace('__PAGE__', JSON.stringify(name === 'output' ? '/output' : `/scenes/${name}/`));
+    res.writeHead(200, { 'Content-Type': MIME['.html'], 'Content-Disposition': `attachment; filename="gfx-${name}.html"`, 'Cache-Control': 'no-store' });
+    return res.end(html);
+  }
   if (p === '/' || p === '/control') return serveFile(req, res, PUBLIC_DIR, 'control.html');
   if (p === '/output') return serveFile(req, res, PUBLIC_DIR, 'output.html');
   if (p.startsWith('/scenes/')) return serveFile(req, res, SCENES_DIR, p.slice('/scenes/'.length));

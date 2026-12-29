@@ -1,6 +1,6 @@
 # GFX Control · Broadcast Server
 
-Run `start.bat` (or `node server.js`). No `npm install` is needed. All scenes are 1920x1080 (16:9). If the window is a different shape, they scale and letterbox to stay 16:9.
+Run `start.bat` on Windows or `start.command` on Mac (or `node server.js`). No `npm install` is needed. All scenes are 1920x1080 (16:9). If the window is a different shape, they scale and letterbox to stay 16:9.
 
 | What | URL |
 |---|---|
@@ -10,6 +10,10 @@ Run `start.bat` (or `node server.js`). No `npm install` is needed. All scenes ar
 | Design preview (always visible) | add `?preview`, e.g. http://localhost:5000/scenes/prizepool/?preview |
 
 ## vMix
+**For live shows, add the fail-safe files to vMix, not the URLs.** A URL that loads while the server is down puts the browser's error page on air and leaves it there. In the control panel's **Browser source URLs** box, open it on the vMix PC, press **vMix file** (all-in-one or one scene), then in vMix add the saved file as a Web Browser input (1920 × 1080). It stays fully transparent until the graphic has loaded, and keeps retrying. If the server drops mid-show, what is on air stays as it is and reconnects by itself (don't reload the input while the server is down). A server that comes back within 4 hours restores what was on air. Download it again if the server PC's address changes.
+
+If the server drops, read `server.log` to see when and why.
+
 Every scene URL can be its own vMix input, and each one updates live when a button is pressed in Companion or in the panel.
 1. In vMix: **Add Input → Web Browser**, paste a URL, and set the size to **1920 × 1080**.
 2. Copy the URLs from the **Browser source URLs** box in the control panel:

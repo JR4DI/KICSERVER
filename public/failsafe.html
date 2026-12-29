@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>GFX fail-safe</title>
+<!-- Saved on the vMix PC and added as a Web Browser input, so vMix never loads the server directly.
+     The graphic stays invisible until it reports it has loaded, so a browser error page can't reach air.
+     Plain old JavaScript on purpose: vMix's browser is old. -->
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+  iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+</style>
+</head>
+<body>
+<script>
+  var SERVERS = __SERVERS__;   // tried in turn until one answers
+  var PAGE = __PAGE__;
+  var frame = null, timer = null, turn = 0, ready = false;
+
+  function load() {
+    if (frame) document.body.removeChild(frame);
+    frame = document.createElement('iframe');
+    frame.style.opacity = '0';
+    frame.setAttribute('allow', 'autoplay');
+    frame.src = SERVERS[turn++ % SERVERS.length] + PAGE;
+    document.body.appendChild(frame);
+    timer = setTimeout(load, 6000);   // no "ready" in time: throw it away and try again
+  }
+
+  window.addEventListener('message', function (e) {
+    if (ready || !frame || e.source !== frame.contentWindow || e.data !== 'gfx-ready') return;
+    ready = true;                     // from here on the page reconnects by itself
+    clearTimeout(timer);
+    frame.style.opacity = '1';
+  });
+  load();
+</script>
+</body>
+</html>

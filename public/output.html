@@ -28,9 +28,27 @@
       f.style.zIndex = i + 1;
       f.dataset.scene = s.name;
       f.setAttribute('allow', 'autoplay');
+      f.style.opacity = '0';            // shown once the scene has really loaded
+      f.loadedAt = Date.now();
+      f.onload = () => check(f);
       document.body.appendChild(f);
     });
   }
+  // a scene that failed to load (server dropped) stays invisible and is loaded again
+  function check(f) {
+    let ok = false;
+    try { ok = !!f.contentWindow.GFX; } catch (e) {}     // an error page can't be read
+    if (ok) { f.style.opacity = ''; return; }
+    f.style.opacity = '0';
+    if (Date.now() - f.loadedAt > 6000) {                // start again with a fresh frame
+      const n = f.cloneNode();
+      n.loadedAt = Date.now();
+      n.src = '/scenes/' + encodeURIComponent(n.dataset.scene) + '/';
+      n.onload = () => check(n);
+      f.replaceWith(n);
+    }
+  }
+  setInterval(() => document.querySelectorAll('iframe').forEach(f => { if (f.style.opacity === '0') check(f); }), 1000);
   // ---- transitions & stingers ----
   const video = document.getElementById('stinger');
   let preview = false;
