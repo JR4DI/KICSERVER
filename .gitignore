@@ -5,3 +5,9 @@ data.json.broken-*
 # separate data file used by the Claude preview server
 .claude/preview-data.json
 .claude/preview-data.json.*
+
+# what is on air (restored after a restart) and last good copy of data.json
+data.state.json
+data.json.bak
+*.state.json.*.tmp
+.claude/preview-data.state.json

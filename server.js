@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
+const { pipeline } = require('stream');
 
 const ROOT = __dirname;
 const PUBLIC_DIR = path.join(ROOT, 'public');
@@ -14,6 +15,11 @@ const SCENES_DIR = path.join(ROOT, 'scenes');
 // GFX_DATA_FILE lets a second (test) server keep its own data instead of sharing data.json
 const DATA_FILE = process.env.GFX_DATA_FILE ? path.resolve(ROOT, process.env.GFX_DATA_FILE) : path.join(ROOT, 'data.json');
 const CONFIG_FILE = path.join(ROOT, 'config.json');
+const STATE_FILE = DATA_FILE.replace(/\.json$/, '') + '.state.json';   // what is on air + the timer
+
+// Stay on air: an unexpected error is logged and the server keeps running.
+process.on('uncaughtException', e => console.error('[error]', e && e.stack || e));
+process.on('unhandledRejection', e => console.error('[error]', e && e.stack || e));
 
 const config = loadJson(CONFIG_FILE, {});
 const PORT = Number(process.env.PORT) || config.port || 5000;
@@ -113,15 +119,20 @@ function loadJson(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
 }
 
-// A damaged data file is kept (copied aside) rather than silently replaced by {} on the next save.
+// A damaged data file is kept (copied aside) and the last good copy is used instead.
 function loadData() {
-  if (!fs.existsSync(DATA_FILE)) return {};
-  try { return JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')); } catch (e) {
-    const backup = `${DATA_FILE}.broken-${Date.now()}`;
-    fs.copyFileSync(DATA_FILE, backup);
+  const bak = DATA_FILE + '.bak';
+  if (!fs.existsSync(DATA_FILE)) return loadJson(bak, {});
+  try {
+    const good = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    try { fs.copyFileSync(DATA_FILE, bak); } catch {}
+    return good;
+  } catch (e) {
+    const broken = `${DATA_FILE}.broken-${Date.now()}`;
+    try { fs.copyFileSync(DATA_FILE, broken); } catch {}
     console.error(`\n  !! ${path.basename(DATA_FILE)} could not be read (${e.message}).`);
-    console.error(`  !! A copy was saved as ${path.basename(backup)}; starting with empty fields.\n`);
-    return {};
+    console.error(`  !! A copy was saved as ${path.basename(broken)}; using the last good copy.\n`);
+    return loadJson(bak, {});
   }
 }
 
@@ -233,9 +244,16 @@ function snapshot() {
   return { scenes: scanScenes(), data, timer: timerSnapshot(), fx: fx && Date.now() - fx.id < 8000 ? fx : null, server: { port: PORT, ips: lanIps() } };
 }
 
+function send(socket, frame) {
+  // a client that stopped reading (sleeping laptop) is dropped instead of filling memory
+  if (socket.destroyed || socket.writableLength > 8e6) { sockets.delete(socket); return socket.destroy(); }
+  socket.write(frame);
+}
+
 function broadcast() {
   const frame = wsFrame(JSON.stringify(snapshot()));
-  for (const s of sockets) s.write(frame);
+  for (const s of sockets) send(s, frame);
+  saveState();
   pushToCompanion();
 }
 
@@ -268,22 +286,36 @@ function setData(fields) {
   broadcast();
 }
 
-// One write at a time, via temp file + rename, so overlapping saves can never
-// leave a half-written or doubled-up data.json behind.
-let saving = false, saveQueued = false;
-function saveData() {
-  if (saving) { saveQueued = true; return; }
-  saving = true;
-  const tmp = `${DATA_FILE}.${process.pid}.tmp`;
-  fs.writeFile(tmp, JSON.stringify(data, null, 2), err => {
+// One write at a time per file, via temp file + rename, so overlapping saves can never
+// leave a half-written file behind.
+function fileSaver(file, content) {
+  let saving = false, queued = false;
+  return function save() {
+    if (saving) { queued = true; return; }
+    saving = true;
+    const tmp = `${file}.${process.pid}.tmp`;
     const done = e => {
-      if (e) console.error('[data] save failed:', e.message);
+      if (e) console.error(`[save] ${path.basename(file)} failed:`, e.message);
       saving = false;
-      if (saveQueued) { saveQueued = false; saveData(); }
+      if (queued) { queued = false; save(); }
     };
-    if (err) return done(err);
-    fs.rename(tmp, DATA_FILE, done);
-  });
+    fs.writeFile(tmp, content(), err => (err ? done(err) : fs.rename(tmp, file, done)));
+  };
+}
+const saveData = fileSaver(DATA_FILE, () => JSON.stringify(data, null, 2));
+const writeState = fileSaver(STATE_FILE, () => JSON.stringify({ savedAt: Date.now(), visible, timer }));
+// only the instance that owns the port may write, so a second copy cannot wipe the state
+const saveState = () => { if (server.listening) writeState(); };
+
+// After a crash or restart, put back what was on air. Ignored if it is older than
+// 10 minutes, so yesterday's graphics never reappear by themselves.
+function restoreState() {
+  const s = loadJson(STATE_FILE, null);
+  if (!s || !(Date.now() - s.savedAt < 10 * 60000)) return;
+  Object.assign(visible, s.visible);
+  Object.assign(timer, s.timer);
+  const on = Object.keys(visible).filter(n => visible[n]);
+  console.log(`  Restored after restart: ${on.length ? on.join(', ') + ' on air' : 'nothing on air'}, timer ${formatMs(timerRemaining())}`);
 }
 
 // Optional: mirror state into Companion custom variables so buttons can light up
@@ -330,7 +362,8 @@ function wsFrame(payload, opcode = 1) {
 
 function handleUpgrade(req, socket) {
   const key = req.headers['sec-websocket-key'];
-  if (new URL(req.url, 'http://x').pathname !== '/ws' || !key) return socket.destroy();
+  socket.on('error', () => { sockets.delete(socket); socket.destroy(); });
+  if (!req.url.startsWith('/ws') || !key) return socket.destroy();
   const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
   socket.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
   socket.setNoDelay(true);
@@ -340,6 +373,7 @@ function handleUpgrade(req, socket) {
   let buf = Buffer.alloc(0);
   socket.on('data', chunk => {
     buf = Buffer.concat([buf, chunk]);
+    if (buf.length > 1e6) return socket.destroy();   // clients never send anything large
     while (buf.length >= 2) {
       const op = buf[0] & 0x0f;
       const masked = buf[1] & 0x80;
@@ -360,11 +394,11 @@ function handleUpgrade(req, socket) {
   });
   const drop = () => sockets.delete(socket);
   socket.on('close', drop);
-  socket.on('error', drop);
 }
 
 // ping keeps idle connections alive and flushes out dead ones
-setInterval(() => { for (const s of sockets) s.write(wsFrame(Buffer.alloc(0), 9)); }, 15000);
+setInterval(() => { for (const s of sockets) send(s, wsFrame(Buffer.alloc(0), 9)); }, 15000);
+setInterval(saveState, 30000);   // keeps the saved state "fresh" while nothing changes
 
 // ---------- http ----------
 
@@ -401,10 +435,10 @@ function serveFile(req, res, baseDir, relPath) {
         return res.end();
       }
       res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${st.size}`, 'Content-Length': end - start + 1 });
-      return fs.createReadStream(file, { start, end }).pipe(res);
+      return pipeline(fs.createReadStream(file, { start, end }), res, () => {});
     }
     res.writeHead(200, { ...headers, 'Content-Length': st.size });
-    fs.createReadStream(file).pipe(res);
+    pipeline(fs.createReadStream(file), res, () => {});
   });
 }
 
@@ -418,10 +452,20 @@ function readBody(req) {
     let body = '';
     req.on('data', c => { body += c; if (body.length > 1e6) req.destroy(); });
     req.on('end', () => resolve(body));
+    req.on('error', () => resolve(''));
   });
 }
 
-const server = http.createServer(async (req, res) => {
+const server = http.createServer((req, res) => {
+  // one bad request answers with an error and nothing else is affected
+  handleRequest(req, res).catch(e => {
+    console.error('[error]', req.method, req.url, e && e.stack || e);
+    if (res.headersSent) res.destroy();
+    else { res.writeHead(500, { 'Content-Type': 'text/plain' }); res.end('Server error'); }
+  });
+});
+
+async function handleRequest(req, res) {
   const url = new URL(req.url, 'http://localhost');
   let p;
   try { p = decodeURIComponent(url.pathname); } catch { return notFound(res); }
@@ -522,11 +566,37 @@ const server = http.createServer(async (req, res) => {
   if (p === '/output') return serveFile(req, res, PUBLIC_DIR, 'output.html');
   if (p.startsWith('/scenes/')) return serveFile(req, res, SCENES_DIR, p.slice('/scenes/'.length));
   return serveFile(req, res, PUBLIC_DIR, p);
-});
+}
 
 server.on('upgrade', handleUpgrade);
 
+// Windows: clicking inside the server window ("QuickEdit") pauses its output, and the server
+// freezes on its next log line until Esc is pressed. Switch that off for this window.
+function disableQuickEdit() {
+  if (process.platform !== 'win32' || !process.stdin.isTTY) return;
+  const script = [
+    "$k = Add-Type -Name Con -Namespace Gfx -PassThru -MemberDefinition '" +
+      '[DllImport("kernel32.dll")] public static extern System.IntPtr GetStdHandle(int h);' +
+      '[DllImport("kernel32.dll")] public static extern bool GetConsoleMode(System.IntPtr h, out uint m);' +
+      '[DllImport("kernel32.dll")] public static extern bool SetConsoleMode(System.IntPtr h, uint m);' + "'",
+    '$h = $k::GetStdHandle(-10); $m = 0',
+    'if ($k::GetConsoleMode($h, [ref]$m)) { [void]$k::SetConsoleMode($h, ($m -bor 0x80) -band (-bnot 0x40)) }',
+  ].join('; ');
+  require('child_process')
+    .spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { stdio: ['inherit', 'ignore', 'ignore'] })
+    .on('error', () => {});
+}
+
+server.on('error', err => {
+  if (err.code !== 'EADDRINUSE') { console.error('[server]', err.message); return process.exit(1); }
+  console.log('\n  Port ' + PORT + ' is already in use: the server is probably running in another window.');
+  console.log('  Use that one, or close it and start this again.\n');
+  setTimeout(() => process.exit(1), 15000);   // leave the message readable
+});
+
 server.listen(PORT, '0.0.0.0', () => {
+  disableQuickEdit();
+  restoreState();
   const ips = lanIps();
   console.log('\n  GFX Control · Broadcast Server');
   console.log('  -------------------------');
