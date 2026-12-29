@@ -6,5 +6,7 @@
   "k1_next": "0",
   "gfx_mode": "kic",
   "k1_a": "CE",
-  "scene_fx": "{\"endslate\":\"t2\"}"
+  "scene_fx": "{\"endslate\":\"t2\"}",
+  "m1_a": "DMT",
+  "m2_a": "JGE"
 }

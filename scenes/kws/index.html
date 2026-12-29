@@ -113,7 +113,7 @@
         setText(r.ptxt, get('title', def[0]));
         setTime(r.time, score ? score : next ? 'NEXT' : time);
         setText(r.tz, get('tz', 'GMT +8'));
-        setText(r.cl, a); setText(r.cr, b);
+        setText(r.cl, d['k_tri_' + a] || a); setText(r.cr, d['k_tri_' + b] || b);
         const ta = TEAMS[a.toUpperCase()] || {}, tb = TEAMS[b.toUpperCase()] || {};
         const flag = c => (c && c !== 'none') ? 'assets/flags/' + c + '.png' : '';
         setSrc(r.fl, flag(get('acc', '') || ta.country || '')); setSrc(r.fr, flag(get('bcc', '') || tb.country || ''));

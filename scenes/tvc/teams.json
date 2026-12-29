@@ -2,7 +2,7 @@
   "_help": "Team list for the control-panel dropdown. code = text shown on screen. country = BR | CN | ID | IN | IT | KR | MY | PH (flag). Logo: drop assets/teams/<CODE>.png (any size, transparent PNG). Teams not in this list can still be typed in the panel.",
   "teams": [
     {
-      "code": "AUR",
+      "code": "AURA",
       "country": "MY",
       "name": "Aurora Gaming"
     },
@@ -17,7 +17,7 @@
       "name": "BOOM Esports"
     },
     {
-      "code": "JGE",
+      "code": "DMT",
       "country": "ID",
       "name": "Dominator by Nemesis"
     },
@@ -27,17 +27,17 @@
       "name": "Geekay Esports"
     },
     {
-      "code": "IFR",
+      "code": "INF",
       "country": "BR",
       "name": "Influence Rage"
     },
     {
-      "code": "JG",
+      "code": "JGE",
       "country": "PH",
       "name": "JGame Esports"
     },
     {
-      "code": "KGD",
+      "code": "KAGE",
       "country": "ID",
       "name": "Kagendra"
     },

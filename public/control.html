@@ -592,6 +592,7 @@
     .monitors .split .go { min-width: 58px; }
     .monitors .fxbtns.stingers, .monitors .l3pads { margin: 0; padding: 0; border: 0; }
   }
+  .mtable input.tri { width: 100%; text-align: center; text-transform: uppercase; font-weight: 700; }
 </style>
 <script>
 window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
@@ -1002,6 +1003,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     const inputs = [];      // [key, el, default, state, paint]
     const teamSelects = []; // [select, thumbnail, flag select, flag image]
     let teams = [];
+    const triBoxes = [];    // [team select, TRI code input]
     const send = (key, value) => api('/api/data', post({ [key]: value }));
     const h = (tag, props, ...kids) => { const el = document.createElement(tag); Object.assign(el, props || {}); el.append(...kids); return el; };
     function text(key, def, ph) {
@@ -1027,6 +1029,24 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       fimg.dataset.src = src; fimg.style.visibility = 'hidden';
       if (src) fimg.src = src; else fimg.removeAttribute('src');
     }
+    // TRI code: the short tag on screen. Saved per team, so it follows the team to every row.
+    const triKey = code => `${cfg.prefix}_tri_${code}`;
+    function paintTri(sel, box) {
+      if (document.activeElement === box) return;
+      const code = sel.value, v = (state.data || {})[triKey(code)] || code;
+      if (box.value !== v) box.value = v;
+    }
+    function triCell(sel) {
+      const box = h('input', { className: 'tri', spellcheck: false, maxLength: 6, title: 'TRI code shown on screen (leave empty for the default)' });
+      box.onchange = () => {
+        const code = sel.value, v = box.value.trim().toUpperCase();
+        box.value = v || code;
+        if (code) send(triKey(code), v && v !== code ? v : null);
+      };
+      box.onkeydown = e => { if (e.key === 'Enter') box.blur(); };
+      triBoxes.push([sel, box]);
+      return h('td', null, box);
+    }
     function setTeam(sel, value) {
       if (value && ![...sel.options].some(o => o.value === value)) sel.append(h('option', { value, textContent: value }));
       sel.value = value;
@@ -1035,7 +1055,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     function team(p, side, def) {
       const sel = h('select'), img = h('img', { className: 'tlogo', alt: '' });
       img.onload = () => { img.style.visibility = 'visible'; };
-      sel.onchange = () => { flag.value = ''; paintTeam(sel, img); paintFlag(sel, flag, fimg); api('/api/data', post({ [p + side]: sel.value, [p + side + 'logo']: null, [p + side + 'cc']: null })); };
+      sel.onchange = () => { flag.value = ''; triBoxes.forEach(([s, b]) => paintTri(s, b)); paintTeam(sel, img); paintFlag(sel, flag, fimg); api('/api/data', post({ [p + side]: sel.value, [p + side + 'logo']: null, [p + side + 'cc']: null })); };
       inputs.push([p + side, sel, def]);
       const flag = h('select', { className: 'flag' }), fimg = h('img', { alt: '' });
       fimg.onload = () => { fimg.style.visibility = 'visible'; };
@@ -1068,8 +1088,8 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
 
     const body = h('tbody');
     const table = h('table', { className: 'mtable' });
-    table.innerHTML = '<colgroup><col style="width:26px"><col style="width:16%"><col style="width:64px"><col><col style="width:48px"><col><col style="width:62px"></colgroup>' +
-      '<thead><tr><th title="Show this row on screen">On</th><th>Match</th><th>Time</th><th>Team A</th><th>Score</th><th>Team B</th><th>Next</th></tr></thead>';
+    table.innerHTML = '<colgroup><col style="width:26px"><col style="width:12%"><col style="width:52px"><col><col style="width:46px"><col style="width:38px"><col><col style="width:46px"><col style="width:58px"></colgroup>' +
+      '<thead><tr><th title="Show this row on screen">On</th><th>Match</th><th>Time</th><th>Team A</th><th title="Short code shown on screen">TRI</th><th>Score</th><th>Team B</th><th title="Short code shown on screen">TRI</th><th>Next</th></tr></thead>';
     table.append(body);
     cfg.rows.forEach((d, i) => {
       const n = i + 1, p = `${cfg.prefix}${n}_`;
@@ -1082,13 +1102,14 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       nx.onclick = () => { st.v = st.v === '1' ? '0' : '1'; paint(); send(p + 'next', st.v); };
       paint();
       inputs.push([p + 'next', nx, n === 1 ? '1' : '0', st, paint]);
+      const ta = team(p, 'a', d[1]), tb = team(p, 'b', d[2]);
       body.append(h('tr', null,
         h('td', null, on),
         h('td', null, text(p + 'title', d[0])),
         h('td', null, text(p + 'time', d[3])),
-        team(p, 'a', d[1]),
+        ta, triCell(ta.querySelector('select')),
         h('td', null, text(p + 'score', '')),
-        team(p, 'b', d[2]),
+        tb, triCell(tb.querySelector('select')),
         h('td', null, nx)));
     });
     $(cfg.rowsId).append(table);
@@ -1109,6 +1130,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         else if (el.value !== v) el.value = v;
       }
       teamSelects.forEach(([sel, img, flag, fimg]) => { paintTeam(sel, img); paintFlag(sel, flag, fimg); });
+      triBoxes.forEach(([sel, box]) => paintTri(sel, box));
     }
     editors.push(render);
   }
@@ -1127,7 +1149,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   buildEditor({
     scene: 'tvc', prefix: 'm', headId: 'tvcHead', rowsId: 'tvcRows', accent: '#60ffff',
     head: [['tvc_stage', 'GROUP STAGE', 'Stage (also Big Countdown)'], ['tvc_day', 'DAY 1', 'Day (also Big Countdown)'], ['tvc_label', 'STARTING IN', 'Countdown label']],
-    rows: [['MATCH 1 - BO3', 'NS', 'JGE', '13:00'], ['MATCH 2 - BO3', 'NS', 'JGE', '14:00'], ['MATCH 3 - BO3', 'NS', 'JGE', '15:00'], ['MATCH 4 - BO3', 'NS', 'JGE', '16:00']],
+    rows: [['MATCH 1 - BO3', 'NS', 'DMT', '13:00'], ['MATCH 2 - BO3', 'NS', 'DMT', '14:00'], ['MATCH 3 - BO3', 'NS', 'DMT', '15:00'], ['MATCH 4 - BO3', 'NS', 'DMT', '16:00']],
   });
   buildEditor({
     scene: 'kws', prefix: 'k', headId: 'kwsHead', rowsId: 'kwsRows', accent: '#4a60dc',
