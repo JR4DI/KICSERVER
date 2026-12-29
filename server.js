@@ -200,6 +200,7 @@ function scanScenes() {
     .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
 }
 
+const SERVER_ID = `${os.hostname().replace(/[^\w-]/g, '')}-${PORT}`;      // the vMix files only accept the server they were made by
 function lanIps() {
   return Object.values(os.networkInterfaces()).flat()
     .filter(i => i && i.family === 'IPv4' && !i.internal).map(i => i.address);
@@ -279,7 +280,7 @@ function timerAction(action, ms) {
 // ---------- broadcast ----------
 
 function snapshot() {
-  return { scenes: scanScenes(), data, timer: timerSnapshot(), server: { port: PORT, ips: lanIps() } };
+  return { scenes: scanScenes(), data, timer: timerSnapshot(), server: { port: PORT, ips: lanIps(), id: SERVER_ID } };
 }
 
 function send(socket, frame) {
@@ -751,6 +752,7 @@ async function handleRequest(req, res) {
     const hosts = [(req.headers.host || '').replace(/[^\w.:-]/g, ''), ...lanIps().map(ip => `${ip}:${PORT}`), `localhost:${PORT}`];
     const html = fs.readFileSync(path.join(PUBLIC_DIR, 'failsafe.html'), 'utf8')
       .replace('__SERVERS__', JSON.stringify([...new Set(hosts.filter(Boolean))].map(h => 'http://' + h)))
+      .replace("'__ID__'", () => JSON.stringify(SERVER_ID))
       .replace('__PAGE__', JSON.stringify(layer ? `/output?layer=${layer}` : name === 'output' ? '/output' : `/scenes/${name}/`));
     res.writeHead(200, { 'Content-Type': MIME['.html'], 'Content-Disposition': `attachment; filename="gfx-${name}.html"`, 'Cache-Control': 'no-store' });
     return res.end(html);

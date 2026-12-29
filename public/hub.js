@@ -56,7 +56,7 @@
       last = JSON.parse(e.data);
       if (last.timer) offset = last.timer.now - Date.now();
       emit(subs, last);
-      if (!announced && window.parent !== window) { announced = true; window.parent.postMessage('gfx-ready', '*'); }
+      if (!announced && window.parent !== window) { announced = true; window.parent.postMessage('gfx-ready', '*'); if (last.server && last.server.id) window.parent.postMessage('gfx-ready:' + last.server.id, '*'); }
     };
     ws.onclose = () => {
       if (connected) { connected = false; emit(statusSubs, false); }

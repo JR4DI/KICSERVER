@@ -15,6 +15,7 @@
 <script>
   var SERVERS = __SERVERS__;   // tried in turn until one answers
   var PAGE = __PAGE__;
+  var ID = '__ID__';           // only this server counts: another GFX server on the vMix PC never gets on air by mistake
   var frame = null, timer = null, turn = 0, ready = false;
 
   function load() {
@@ -28,7 +29,7 @@
   }
 
   window.addEventListener('message', function (e) {
-    if (ready || !frame || e.source !== frame.contentWindow || e.data !== 'gfx-ready') return;
+    if (ready || !frame || e.source !== frame.contentWindow || e.data !== (ID.indexOf('__') === 0 ? 'gfx-ready' : 'gfx-ready:' + ID)) return;
     ready = true;                     // from here on the page reconnects by itself
     clearTimeout(timer);
     frame.style.opacity = '1';

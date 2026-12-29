@@ -10,7 +10,7 @@ Run `start.bat` on Windows or `start.command` on Mac (or `node server.js`). No `
 | Design preview (always visible) | add `?preview`, e.g. http://localhost:5000/scenes/prizepool/?preview |
 
 ## vMix
-**For live shows, add the fail-safe files to vMix, not the URLs.** A URL that loads while the server is down puts the browser's error page on air and leaves it there. In the control panel's **Browser source URLs** box, open it on the vMix PC, press **vMix file** (all-in-one or one scene), then in vMix add the saved file as a Web Browser input (1920 × 1080). It stays fully transparent until the graphic has loaded, and keeps retrying. If the server drops mid-show, what is on air stays as it is and reconnects by itself (don't reload the input while the server is down). A server that comes back within 4 hours restores what was on air. Download it again if the server PC's address changes.
+**For live shows, add the fail-safe files to vMix, not the URLs.** A URL that loads while the server is down puts the browser's error page on air and leaves it there. Open the control panel on the vMix PC, press **Fullscreen**, **L3** or **Ingame** above the Program monitor (or **vMix file** in **Setup → Browser sources**), then in vMix add the saved file as a Web Browser input (1920 × 1080). It stays fully transparent until the graphic has loaded, and keeps retrying. If the server drops mid-show, what is on air stays as it is and reconnects by itself (don't reload the input while the server is down). A server that comes back within 4 hours restores what was on air. Download it again if the server PC's address changes or another PC becomes the server: a file only accepts the server it came from.
 
 If the server drops, read `server.log` to see when and why.
 
@@ -53,7 +53,7 @@ All eight are in group `main`, so taking one on air takes the others off.
 The navbar at the top stays visible while you scroll. It jumps to Monitors, Scenes or Timer, opens a Show data tab directly (Match, Bracket, Prize Pool, Screens, Other), and opens the URL or Companion lists. It also has **CLEAR ALL**. The left column holds Preview/Program, the scene buttons and the URL/Companion lists; the right column holds the timer and Show data. On narrow screens the columns stack.
 
 ## Control panel: Preview / Program
-- **PROGRAM** (red) shows exactly what is on air.
+- **PROGRAM** (red) shows exactly what is on air. Everything together: fullscreen, lower thirds and ingame. The outputs for vMix/OBS stay separate, each carries only its own kind of scene.
 - **PREVIEW** (green) is only in your control panel. Press **PVW** on any scene card to check it there, with live data, without taking it on air. **↻ Replay** plays its intro again, and **TAKE ▶** puts the previewed scene on air (same as SHOW).
 
 ## Control panel: Show data

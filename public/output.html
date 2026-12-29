@@ -18,7 +18,9 @@
 <script>
   const query = new URLSearchParams(location.search);
   // which kind of graphic this output carries ('' = everything)
-  const only = { fullscreen: 'fullscreen', l3: 'lowerthird', ingame: 'ingame' }[query.get('layer')] || '';
+  const LAYERS = { fullscreen: 'fullscreen', l3: 'lowerthird', ingame: 'ingame' };
+  const asked = (query.get('layer') || '').trim().toLowerCase();
+  const only = LAYERS[asked] || (asked ? 'none' : '');      // a mistyped layer shows nothing, never everything
   if (query.has('bg')) document.documentElement.classList.add('bg');
   if (only) document.title = 'GFX Output · ' + query.get('layer');
 

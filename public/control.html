@@ -401,6 +401,7 @@
   .dpane .api .lname small { font-size: 11px; color: var(--muted); }
   .dpane .api .lbtns { display: flex; gap: 4px; flex: none; padding: 0; border: 0; }
   .dpane .api .lbtns button { min-width: 68px; padding: 6px 10px; font-size: 11px; }
+  #urls .lbtns .file { border-color: rgb(var(--a1)); background: rgba(var(--a1), .25); color: #fff; }
   .baseurl { margin: 8px 0 18px; }
   .baseurl .lrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; margin-bottom: 5px; border: 1px solid rgba(var(--a1), .45); border-radius: 9px; background: rgba(var(--a1), .1); }
   .baseurl .lname { min-width: 0; }
@@ -488,15 +489,11 @@
   .smenu-links { flex-wrap: wrap; }
   .smenu-links button { flex: 1 1 40%; }
   .smenu-links button { flex-basis: 0; }
-  .outs button.air::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: var(--live); vertical-align: 1px; }
-  .outs button.on.air::before { background: #fff; }
-  #pvwOuts button.on { background: var(--ok); border-color: var(--ok); color: #04130a; }
   #sec-timer .tpair { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
   @media (max-width: 560px) { #sec-timer .tpair { grid-template-columns: minmax(0, 1fr); } }
   #pgmOuts button { display: inline-flex; align-items: center; gap: 4px; }
   #pgmOuts button svg { flex: none; width: 11px; height: 11px; opacity: .7; }
   #pgmOuts button.copied { background: var(--ok); border-color: var(--ok); color: #04130a; }
-  #pvwOuts button.on.air::before { background: var(--live); }
 
   /* ================= layout: scene list | big monitors, timer + match-ups below ================= */
   body { --panel: rgba(18, 22, 31, .88); }
@@ -861,7 +858,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   </div>
   <div class="actions">
     <button class="sm danger" onclick="api('/api/hide-all')" title="Take every scene off air">CLEAR ALL</button>
-    <a class="out" id="outLink" href="/output?layer=fullscreen" target="_blank" title="Open the output shown on the Program monitor">Output ↗</a>
+    <a class="out" id="outLink" href="/output" target="_blank" title="Open the output shown on the Program monitor">Output ↗</a>
     <button class="gear" id="gearBtn" title="Setup" aria-label="Setup"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   </div>
@@ -875,8 +872,6 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         <div class="mon-pvw">
           <div class="mon-head">
             <span class="lbl">PREVIEW</span><span class="what" id="pvwName">nothing selected</span><span class="spacer"></span>
-            <span class="outs" id="pvwOuts">
-              <button data-layer="fullscreen" class="on" title="Show the main program on both monitors">Main</button><button data-layer="l3" title="Show the lower thirds output on both monitors">L3</button><button data-layer="ingame" title="Show the ingame output on both monitors">Ingame</button></span>
             <button class="sm" id="pvwReplay" title="Play the scene's intro animation again" aria-label="Replay" onclick="replayPreview()">↻</button>
             <button class="take" id="pvwTake" style="--c:#e11d48" title="Put the previewed scene on air" onclick="takePreview()">TAKE ▶</button>
           </div>
@@ -887,7 +882,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         <div class="mon-pgm">
           <div class="mon-head"><span class="lbl">PROGRAM</span><span class="what" id="pgmName">—</span><span class="spacer"></span>
             <span class="outs" id="pgmOuts"></span></div>
-          <div class="preview" id="preview"><iframe src="/output?layer=fullscreen" title="Program output"></iframe></div>
+          <div class="preview" id="preview"><iframe src="/output" title="Everything on air"></iframe></div>
         </div>
       </div>
     </section>
@@ -999,7 +994,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     <div class="dbody">
       <div class="dnav" id="setupTabs"><button data-t="urls" class="on">Browser sources</button><button data-t="companion">Companion</button></div>
       <div class="dpane">
-        <div data-pane="urls"><p class="hint">vMix: <b>Add Input → Web Browser</b>, paste a link, size <b>1920×1080</b>.</p><div class="addr" id="addr"></div><div class="api" id="urls"></div></div>
+        <div data-pane="urls"><p class="hint"><b>For live, use the vMix file:</b> it shows nothing when the server is down. Save it on the vMix PC, then add it in vMix as a <b>Web Browser</b> input, <b>1920×1080</b>.</p><p class="hint">A pasted link works too, but shows the browser's error page if it loads while the server is off.</p><div class="addr" id="addr"></div><div class="api" id="urls"></div></div>
         <div data-pane="companion" hidden><p class="hint">1. In Companion, add the connection <b>Generic: HTTP Requests</b> and paste this <b>Base URL</b>:</p><div class="baseurl" id="baseUrl"></div><p class="hint">2. Give a button a <b>GET</b> action and paste one of these links as the URL:</p><div class="api" id="api"></div></div>
       </div>
     </div>
@@ -1039,27 +1034,15 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
   }
 
   // ---- PREVIEW monitor: shows one scene forced visible (?preview), local to this panel only ----
-  // Every output (Main / L3 / Ingame) keeps its own previewed scene; the two monitors follow each other.
+  // One Preview for every kind of scene, one Program with everything that is on air.
+  // What vMix / OBS receives stays separate: /output?layer=fullscreen | l3 | ingame carry only their own scenes.
   const LAYER_TYPE = { fullscreen: 'fullscreen', l3: 'lowerthird', ingame: 'ingame' };
-  let pvwScene = '', pvwLayer = 'fullscreen', pgmLayer = 'fullscreen';
-  let cued = {};
-  try { cued = JSON.parse(localStorage.getItem('gfx-cued')) || {}; } catch (e) {}
-  const layerOf = name => { const s = state.scenes.find(x => x.name === name); return s ? Object.keys(LAYER_TYPE).find(l => LAYER_TYPE[l] === s.type) : ''; };
-  function watchOutput(layer) {            // '' = everything together (Program only)
-    if (layer !== pgmLayer) {
-      pgmLayer = layer;
-      $('preview').querySelector('iframe').src = $('outLink').href = '/output' + (layer ? '?layer=' + layer : '');
-    }
-    if (layer && layer !== pvwLayer) { pvwLayer = layer; setPreview(cued[layer] || ''); }
-    else renderPgm();
-  }
+  let pvwScene = '', pvwLast = '';
+  try { pvwLast = localStorage.getItem('gfx-preview') || (JSON.parse(localStorage.getItem('gfx-cued')) || {}).fullscreen || ''; localStorage.removeItem('gfx-cued'); } catch (e) {}
   function setPreview(name) {
-    if (name && !layerOf(name)) name = '';
-    const layer = name ? layerOf(name) : pvwLayer;
-    cued[layer] = name;
-    try { localStorage.setItem('gfx-cued', JSON.stringify(cued)); } catch (e) {}
-    if (layer !== pvwLayer) return pgmLayer ? watchOutput(layer) : (pvwLayer = layer, setPreview(name));   // go to that output's monitors
+    if (name && !state.scenes.some(s => s.name === name)) name = '';
     pvwScene = name;
+    try { localStorage.setItem('gfx-preview', name); } catch (e) {}
     const box = $('pvwBox');
     box.querySelectorAll('iframe').forEach(f => f.remove());
     $('pvwEmpty').style.display = name ? 'none' : '';
@@ -1082,15 +1065,8 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     $('pvwTake').style.opacity = $('pvwReplay').style.opacity = pv ? '' : '.4';
     renderPgm();
   }
-  // Program monitor: one output at a time, like the real sources. A dot marks every output that has something on air.
   function renderPgm() {
-    document.querySelectorAll('#pvwOuts button').forEach(b => b.classList.toggle('on', b.dataset.layer === pvwLayer));
-    const on = layer => state.scenes.filter(s => s.visible && (!layer || s.type === LAYER_TYPE[layer])).map(s => s.label);
-    $('pgmName').textContent = $('pgmName').title = on(pgmLayer).join(' + ') || 'nothing on air';
-    document.querySelectorAll('#pvwOuts button').forEach(b => {
-      b.classList.toggle('on', b.dataset.layer === pvwLayer);
-      b.classList.toggle('air', !!b.dataset.layer && on(b.dataset.layer).length > 0);
-    });
+    $('pgmName').textContent = $('pgmName').title = state.scenes.filter(s => s.visible).map(s => s.label).join(' + ') || 'nothing on air';
   }
 
   // ---- scenes ----
@@ -1105,12 +1081,8 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
         const b = document.querySelector(sel); if (b) b.click();
       }
       // the Preview monitor follows too
-      let changed = false;
-      for (const l of Object.keys(cued)) {
-        const pv = state.scenes.find(s => s.name === cued[l]);
-        if (pv && pv.twin && pv.set !== mode) { cued[l] = pv.twin; changed = true; }
-      }
-      if (changed) setTimeout(() => setPreview(cued[pvwLayer] || ''));
+      const pv = state.scenes.find(s => s.name === pvwScene);
+      if (pv && pv.twin && pv.set !== mode) setTimeout(() => setPreview(pv.twin));
     }
     return mode;
   }
@@ -1264,7 +1236,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
 
     $('addr').replaceChildren(...[['net', 'Other PCs · ' + net.replace('http://', '')], ['local', 'This PC · localhost:' + port]].map(([v, t]) => el('button', { textContent: t, className: v === addr ? 'on' : '', onclick: () => { addr = v; renderApi(); } })));
 
-    const source = (name, info, url, id) => row(name, info, el('button', { textContent: 'vMix file', title: 'Download the fail-safe file to add in vMix', onclick: () => { location.href = `/failsafe/${id}.html`; note('link', 'Downloaded the vMix file: ' + name); } }), el('button', { textContent: 'Open', onclick: () => { window.open(url, '_blank'); note('link', 'Opened in the browser: ' + name); } }), copyBtn('Copy link', url));
+    const source = (name, info, url, id) => row(name, info, el('button', { className: 'file', textContent: 'vMix file', title: 'Download the file to add in vMix. It shows nothing when the server is down.', onclick: () => getFile(id, name) }), el('button', { textContent: 'Open', onclick: () => { window.open(url, '_blank'); note('link', 'Opened in the browser: ' + name); } }), copyBtn('Copy link', url));
     const output = (name, note, layer) => {
       const q = layer ? '?layer=' + layer : '';
       const r = source(name, note, base + '/output' + q, layer ? 'output-' + layer : 'output');
@@ -1290,14 +1262,14 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
       group('Countdown timer'), ...[['Start', '/api/timer/start'], ['Start 5 min', '/api/timer/start?min=5'], ['Pause', '/api/timer/pause'], ['Start / pause', '/api/timer/toggle'], ['Reset', '/api/timer/reset'], ['Set 10 min', '/api/timer/set?min=10'], ['+1 min', '/api/timer/add?min=1'], ['−1 min', '/api/timer/add?min=-1'], ['+10 sec', '/api/timer/add?sec=10'], ['−10 sec', '/api/timer/add?sec=-10'], ['+5 sec', '/api/timer/add?sec=5'], ['−5 sec', '/api/timer/add?sec=-5']].map(([n, p]) => cmd(n, '', p)));
   }
 
-  document.querySelectorAll('#pvwOuts button').forEach(b => b.onclick = () => watchOutput(b.dataset.layer));
-  for (const [label, layer] of [['Fullscreen', 'fullscreen'], ['L3', 'l3'], ['Ingame', 'ingame'], ['All', '']]) {
+  // The file, not the link: a link loaded while the server is off puts the browser's error page on air
+  const getFile = (id, name) => { location.href = `/failsafe/${id}.html`; note('link', 'Downloaded the vMix file: ' + name); };
+  for (const [label, layer] of [['Fullscreen', 'fullscreen'], ['L3', 'l3'], ['Ingame', 'ingame']]) {
     const b = document.createElement('button');
-    b.innerHTML = COPY_ICON + '<span></span>'; b.lastChild.textContent = label;
-    b.title = 'Copy the ' + (layer ? label : 'everything together') + ' output link for vMix / OBS';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span></span>'; b.lastChild.textContent = label;
+    b.title = 'Download the ' + label + ' file for vMix / OBS. It shows nothing when the server is down.';
     b.onclick = () => {
-      const { ips = [], port = location.port } = state.server || {};
-      copy((ips.length ? `http://${ips[0]}:${port}` : location.origin) + '/output' + (layer ? '?layer=' + layer : ''));
+      getFile('output-' + layer, label);
       b.classList.add('copied'); setTimeout(() => b.classList.remove('copied'), 1000);
     };
     $('pgmOuts').append(b);
@@ -1934,7 +1906,7 @@ window.GFX_PREVIEW = true; /* scenes in the preview stay muted */</script>
     state = s;
     if (!pvwRestored) {   // reopen the scene that was on PREVIEW last time
       pvwRestored = true;
-      setPreview(cued[pvwLayer] || '');
+      setPreview(pvwLast);
     }
     renderScenes();
     renderMonitorNames();
