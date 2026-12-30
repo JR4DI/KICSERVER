@@ -1,12 +1,38 @@
 // Shared helper for the lower-third scenes.
 //   L3.bind([{ el, key, def, max }])   fills text from data field `key` (falls back to `def`)
-//   and shrinks the font so the text never exceeds `max` px wide.
+//   and shrinks the font so the text never exceeds `max` px wide.  The middle of the letters stays where the design has it.
+//   two: px   a long text may use two balanced lines, each up to this size, when one line would get too small
 (function () {
   const items = [];
-  function fit(el, max) {
+  const LH = 1.06;                      // line height of a two-line text
+  // where the middle of the capitals sits inside a line, as a part of the font size
+  function capMid(el) {
+    const cs = getComputedStyle(el), g = document.createElement('canvas').getContext('2d');
+    g.font = cs.fontWeight + ' 100px ' + cs.fontFamily; const m = g.measureText('H');
+    return (50 + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 - m.actualBoundingBoxAscent / 2) / 100;
+  }
+  function fit(i, force) {
+    const el = i.el, max = i.max, v = i.v == null ? el.textContent : i.v, sig = v + '|' + max;
+    if (!force && i.sig === sig) return; i.sig = sig;
     if (!el.dataset.fs) el.dataset.fs = parseFloat(getComputedStyle(el).fontSize);
-    el.style.fontSize = el.dataset.fs + 'px';
-    if (max && el.scrollWidth > max) el.style.fontSize = Math.floor(el.dataset.fs * max / el.scrollWidth * 100) / 100 + 'px';
+    const st = el.style, base = Number(el.dataset.fs), width = st.width;
+    st.width = 'max-content'; st.fontSize = base + 'px'; st.whiteSpace = st.lineHeight = st.marginTop = '';
+    const wide = t => { el.textContent = t; return el.offsetWidth; };
+    const one = wide(v); let size = max && one > max ? base * max / one : base, two = false;
+    if (i.two && size < base * .62) {
+      // the most even break; one right after a sentence or a dash wins when it is nearly as even
+      const words = v.trim().split(/\s+/); let best = null;
+      for (let n = 1; n < words.length; n++) {
+        const t = words.slice(0, n).join(' ') + '\n' + words.slice(n).join(' ');
+        st.whiteSpace = 'pre'; const w = wide(t) * (/[!?.:,|\u2013\u2014-]$/.test(words[n - 1]) ? .88 : /^\d/.test(words[n]) ? 1.2 : 1);      // keeps "DAY 1" together
+        if (!best || w < best.w) best = { t, w };
+      }
+      const s = best ? Math.min(i.two, base * max / wide(best.t)) : 0;
+      if (s > size * 1.08) { size = s; two = true; st.lineHeight = LH; } else { st.whiteSpace = ''; wide(v); }
+    }
+    size = Math.floor(size * 100) / 100; st.width = width; st.fontSize = size + 'px';
+    const c = size < base ? capMid(el) : 0;
+    st.marginTop = size < base ? (c * base - (two ? c + LH - .5 : c) * size - (two ? 7 : 0)).toFixed(2) + 'px' : '';
   }
   // ---- running-text ticker ----
   const tickers = [];
@@ -46,18 +72,18 @@
     tickers.forEach(t => drawTicker(t, d));
     items.forEach(i => {
       const v = (i.key in d && d[i.key] !== '') ? d[i.key] : i.def;
-      if (i.el.textContent !== v) i.el.textContent = v;
-      fit(i.el, i.max);
+      i.v = String(v); fit(i);
     });
   }
   window.L3 = {
     bind(list) { list.forEach(i => items.push(i)); draw(window.__l3last || {}); },
     group(g) { groups.push(g); place(g, window.__l3last || {}); },
     ticker(t) { tickers.push(t); drawTicker(t, window.__l3last || {}); },
-    refit() { items.forEach(i => fit(i.el, i.max)); },
+    refit(force) { items.forEach(i => fit(i, force)); },
   };
   window.addEventListener('gfx:data', e => { window.__l3last = e.detail || {}; draw(window.__l3last); });
-  if (document.fonts) document.fonts.ready.then(() => { window.L3.refit(); tickers.forEach(t => { t.sig = null; drawTicker(t, window.__l3last || {}); }); });
+  if (document.fonts) document.fonts.addEventListener('loadingdone', () => window.L3.refit(true));
+  if (document.fonts) document.fonts.ready.then(() => { window.L3.refit(true); tickers.forEach(t => { t.sig = null; drawTicker(t, window.__l3last || {}); }); });
 })();
 
 // Animated plates.  <div class="card" data-anim="kic-name" [data-scale=".867"]> gets its background from
