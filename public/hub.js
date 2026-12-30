@@ -49,9 +49,18 @@
 
   let announced = false;
 
+  // A page somebody opened in a normal browser window, as opposed to a vMix / OBS input (no window frame, or our vMix file
+  // around it).  The server does not raise an alarm when such a tab is closed.
+  function isTab() {
+    try { return window.parent === window && window.outerHeight - window.innerHeight > 40; } catch (e) { return false; }
+  }
+  let link = null;
+  function tellTab() { try { if (link && link.readyState === 1 && isTab()) link.send('tab'); } catch (e) { /* only for the report */ } }
+  addEventListener('pagehide', function () { tellTab(); try { if (link) link.close(1000, 'bye'); } catch (e) { /* leaving anyway */ } });
+
   function connect() {
-    const ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws?page=' + encodeURIComponent(location.pathname + location.search));
-    ws.onopen = () => { connected = true; emit(statusSubs, true); };
+    const ws = link = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws?page=' + encodeURIComponent(location.pathname + location.search));
+    ws.onopen = () => { connected = true; emit(statusSubs, true); setTimeout(tellTab, 1500); };      // the window size is not known yet while the page loads
     ws.onmessage = e => {
       last = JSON.parse(e.data);
       if (last.timer) offset = last.timer.now - Date.now();

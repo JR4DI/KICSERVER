@@ -43,7 +43,7 @@ const report = require('./monitor.js')({
   dir: process.env.GFX_DATA_FILE ? DATA_FILE + '.reports' : path.join(ROOT, 'reports'),
   root: ROOT, port: PORT, ips: lanIps,
   print: (text, bad) => console[bad ? 'error' : 'log'](text),
-  clients: () => [...sockets].map(s => s.info).filter(Boolean).map(({ key, name, kind, app, ip, since }) => ({ key, name, kind, app, ip, since })),
+  clients: () => [...sockets].map(s => s.info).filter(Boolean).map(({ key, name, kind, tab, app, ip, since }) => ({ key, name, kind, tab, app, ip, since })),
   onEvent: event => tell({ type: 'event', event }),
   onHealth: health => tell({ type: 'health', health }),
   onWake: () => { for (const s of sockets) if (s.info) s.info.pong = Date.now(); },
@@ -445,10 +445,26 @@ function describe(req) {
     else name = report.cut(url.pathname, 60);
     if (kind === 'other' && page) name += ' (preview)';
   }
-  return { key: ip + '|' + page, name, kind, app, ip, since: Date.now(), pong: Date.now() };
+  return { key: ip + '|' + page, page, name, kind, tab: false, app, ip, since: Date.now(), pong: Date.now() };
 }
 const decodeSafe = s => { try { return decodeURIComponent(s); } catch { return s; } };
 const clientName = i => `${i.name} (${[i.app, i.ip].filter(Boolean).join(', ')})`;
+
+// hub.js says so when the page is open in a normal browser window
+function isTab(info) {
+  if (info.tab || info.kind !== 'output' || info.app === 'OBS' || info.app === 'vMix') return;
+  info.tab = true; info.app = `${info.app || 'browser'} tab`;
+}
+// is something on air that this page shows right now?
+function showsNow(info) {
+  const u = new URL(info.page || '/', 'http://localhost'), scene = u.pathname.match(/^\/scenes\/([^/]+)/);
+  if (scene) return !!visible[decodeSafe(scene[1])];
+  const type = { fullscreen: 'fullscreen', l3: 'lowerthird', ingame: 'ingame' }[u.searchParams.get('layer')];
+  return scanScenes().some(s => s.visible && (!type || s.type === type));
+}
+// A vMix / OBS input that goes away always raises an alert.  A browser tab only when it vanishes without being closed
+// (crash, network) while it shows something that is on air: people open and close tabs all the time.
+const matters = info => info.kind === 'output' && (!info.tab || (!info.bye && showsNow(info)));
 
 // A page that reloads is gone for a moment: only call it lost when it stays away for 6 seconds.
 const leaving = new Map();            // key -> timers
@@ -465,14 +481,15 @@ function clientLeft(info) {
   const t = setTimeout(() => {
     list.splice(list.indexOf(t), 1);
     if (!list.length) leaving.delete(info.key);
-    if (info.kind === 'output') report.lostOutput(info.key, clientName(info));
-    else report.add('info', 'connection', `Disconnected: ${clientName(info)}`);
+    if (matters(info)) report.lostOutput(info.key, clientName(info));
+    else report.add('info', 'connection', `${info.tab ? 'Closed' : 'Disconnected'}: ${clientName(info)}`);
   }, 6000);
   list.push(t);
 }
 setInterval(() => {
   for (const { info } of sockets) {
     if (!info || info.kind !== 'output') continue;
+    if (info.tab && !showsNow(info)) { report.solve('silent:' + info.key); continue; }
     const quiet = Date.now() - info.pong;
     if (quiet > 50000) report.problem('silent:' + info.key, 'warn', `Output does not answer: ${clientName(info)}`, 'It may be frozen, asleep or cut off from the network. Look at that input in vMix / OBS.', { area: 'connection' });
     else if (quiet < 20000) report.solve('silent:' + info.key, `Output answers again: ${clientName(info)}`);
@@ -528,6 +545,8 @@ function handleUpgrade(req, socket) {
         payload = Buffer.from(payload.map((b, i) => b ^ mask[i & 3]));
       }
       buf = buf.subarray(total);
+      if (op === 8 && socket.info) socket.info.bye = true;
+      if (op === 1 && socket.info && payload.toString() === 'tab') isTab(socket.info);
       if (op === 8) socket.end(wsFrame(Buffer.alloc(0), 8));
       else if (op === 9) socket.write(wsFrame(payload, 10));
       else if (op === 10 && socket.info) socket.info.pong = Date.now();
@@ -559,6 +578,7 @@ function serveFile(req, res, baseDir, relPath) {
   const file = path.normalize(path.join(baseDir, relPath));
   if (!file.startsWith(baseDir)) return notFound(res);
   fs.stat(file, (err, st) => {
+    if (res.destroyed || !res.socket) return;      // the page was closed meanwhile: nobody to answer
     if (err) { missingFile(req); return notFound(res); }
     if (st.isDirectory()) return serveFile(req, res, baseDir, path.join(relPath, 'index.html'));
     const ext = path.extname(file).toLowerCase();

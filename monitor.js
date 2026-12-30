@@ -206,7 +206,7 @@ module.exports = function createMonitor(o) {
 
     for (const p of [...problems.values()]) if (p.until && p.until < t) solve(p.id);
     run.beat = t;
-    run.outputs = o.clients().filter(x => x.kind === 'output').map(x => ({ key: x.key, name: x.name }));
+    run.outputs = o.clients().filter(x => x.kind === 'output' && !x.tab).map(x => ({ key: x.key, name: x.name }));
     saveRun();
     pushHealth();
   }
